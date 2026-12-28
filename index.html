@@ -2401,6 +2401,7 @@
   .kpi-info::after { content: ""; position: absolute; inset: -14px; }
   .kpi-tip { position: absolute; top: 24px; left: 0; z-index: 5; width: max-content; max-width: 100%; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--text); color: var(--surface); font-size: 11px; font-weight: 600; line-height: 1.45; word-break: keep-all; }
   .kpi-tip[hidden] { display: none; }
+  .kpi-tip::before { content: ""; position: absolute; bottom: 100%; left: var(--tip-arrow, 58px); transform: translateX(-50%); border: 6px solid transparent; border-top: 0; border-bottom-color: var(--text); }
 </style>
 </head>
 <body>
@@ -3110,7 +3111,10 @@
     const btn = statsKpiGrid.querySelector(".kpi-info");
     if (!btn) return;
     btn.setAttribute("aria-expanded", String(open));
-    document.getElementById("volumeTip").hidden = !open;
+    const tip = document.getElementById("volumeTip");
+    tip.hidden = !open;
+    // 꼬리는 i 아이콘 가운데를 가리킨다
+    tip.style.setProperty("--tip-arrow", `${btn.offsetLeft + btn.offsetWidth / 2}px`);
   }
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".kpi-info");
