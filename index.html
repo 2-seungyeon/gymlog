@@ -2302,6 +2302,21 @@
   .yt-thumb-box span { display: none; }
   .yt-title { margin: 0; }
   .yt-card:not(#ytOpenHome) .yt-sub { display: none; }
+
+  /* select and date fields: same 14px inset on the text and on the trailing icon */
+  .pr-select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding: 12px 42px 12px 14px;
+    background: var(--surface-sub) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23787E89' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 18px 18px;
+    text-overflow: ellipsis;
+  }
+  .body-date-input { padding-right: 14px; }
+  .suggest-item { padding: 11px 14px; }
+  input:focus-visible, select:focus-visible {
+    outline: none;
+    border-color: var(--blue);
+  }
 </style>
 </head>
 <body>
