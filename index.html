@@ -2777,6 +2777,18 @@
     return new Date(y, m - 1, d);
   }
 
+  // Two date formats across the app: "12월 28일 (월)" for titles, "12.28" (or "25.12.28" for another year) elsewhere
+  function fmtShort(ymd) {
+    const d = parseYMD(ymd);
+    const md = `${d.getMonth() + 1}.${d.getDate()}`;
+    return d.getFullYear() === new Date().getFullYear() ? md : `${String(d.getFullYear()).slice(2)}.${md}`;
+  }
+
+  function fmtLong(ymd) {
+    const d = parseYMD(ymd);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;
+  }
+
   function addDays(ymd, delta) {
     const d = parseYMD(ymd);
     d.setDate(d.getDate() + delta);
@@ -3161,7 +3173,7 @@
     if (valid.length) {
       const latest = valid[valid.length - 1];
       const latestNum = Number(latest[bodyMetric]);
-      let diffText = latest.date.slice(5).replace("-", "/");
+      let diffText = fmtShort(latest.date);
       let diffClass = "";
       if (valid.length >= 2) {
         const prevNum = Number(valid[valid.length - 2][bodyMetric]);
@@ -3198,7 +3210,6 @@
         }
       }
 
-      const multiYear = slice.some(r => r.date.slice(0, 4) !== slice[0].date.slice(0, 4));
       const W = 320, H = 132, padL = 22, padR = 22, padT = 22, padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
@@ -3209,7 +3220,7 @@
       const pts = slice.map((r, i) => {
         const x = slice.length === 1 ? padL + plotW / 2 : padL + (i / (slice.length - 1)) * plotW;
         const y = padT + (1 - (Number(r[bodyMetric]) - minV) / span) * plotH;
-        const label = multiYear ? `${r.date.slice(2, 4)}.${r.date.slice(5, 7)}` : r.date.slice(5).replace("-", "/");
+        const label = fmtShort(r.date);
         return { x, y, val: Number(r[bodyMetric]).toFixed(1), label, isLast: i === slice.length - 1 };
       });
       const linePath = pts.length > 1 ? pts.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") : "";
@@ -3254,7 +3265,7 @@
       if (r.weight !== "" && r.weight != null) parts.push(`${Number(r.weight).toFixed(1)}kg`);
       if (r.muscle !== "" && r.muscle != null) parts.push(`근육 ${Number(r.muscle).toFixed(1)}kg`);
       if (r.fatPct !== "" && r.fatPct != null) parts.push(`지방 ${Number(r.fatPct).toFixed(1)}%`);
-      const shortDate = r.date.slice(2).replace(/-/g, ".");
+      const shortDate = fmtShort(r.date);
       return `<button type="button" class="body-row" data-bdate="${escapeHtml(r.date)}">
         <span class="body-row-date num">${escapeHtml(shortDate)}</span>
         <span class="body-row-vals num">${parts.join(" · ") || "기록"}</span>
@@ -3439,7 +3450,6 @@
     const unit = isWeight ? "kg" : "분";
     let best = { date: series[0].date, value: series[0].value };
     series.forEach(pt => { if (pt.value >= best.value) best = pt; });
-    const bestDateObj = parseYMD(best.date);
     const firstVal = series[0].value;
     const latestVal = series[series.length - 1].value;
     const diff = Math.round((latestVal - firstVal) * 10) / 10;
@@ -3450,8 +3460,8 @@
     const maxVal = Math.max(1, ...series.map(pt => pt.value));
     const W = 320;
     const H = 154;
-    const padL = 16;
-    const padR = 16;
+    const padL = 22;
+    const padR = 22;
     const padT = 26;
     const padB = 28;
     const plotW = W - padL - padR;
@@ -3461,8 +3471,7 @@
     const pts = series.map((pt, idx) => {
       const x = series.length === 1 ? W / 2 : padL + idx * stepX;
       const y = padT + plotH - (pt.value / maxVal) * plotH;
-      const dd = parseYMD(pt.date);
-      const label = `${dd.getMonth() + 1}/${dd.getDate()}`;
+      const label = fmtShort(pt.date);
       const valText = Number.isInteger(pt.value) ? String(pt.value) : pt.value.toFixed(1);
       return { x, y, label, valText, isBest: pt.date === best.date && pt.value === best.value };
     });
@@ -3485,7 +3494,7 @@
           <span class="pr-banner-label">최고</span>
           <span class="pr-banner-val num">${Number.isInteger(best.value) ? best.value : best.value.toFixed(1)}${unit}</span>
         </div>
-        <span class="pr-banner-meta num">${bestDateObj.getMonth() + 1}/${bestDateObj.getDate()} · ${diffText}</span>
+        <span class="pr-banner-meta num">${fmtShort(best.date)} · ${diffText}</span>
       </div>
       <div class="pr-chart-wrap">
         <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="날짜별 기록 추이 그래프">
@@ -3796,7 +3805,7 @@
   function renderMain() {
     const all = loadAllLogs();
     const dObj = parseYMD(selectedDate);
-    selectedDateLabel.innerHTML = `${dObj.getMonth() + 1}월 ${dObj.getDate()}일 (${DOW[dObj.getDay()]})`;
+    selectedDateLabel.textContent = fmtLong(selectedDate);
 
     const monday = getMonday(selectedDate);
     const weekDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -3840,7 +3849,7 @@
     });
 
     const dayLogs = all.filter(x => x.date === selectedDate);
-    dayListTitle.textContent = selectedDate === todayYMD ? "오늘 한 운동" : `${dObj.getMonth() + 1}월 ${dObj.getDate()}일 운동`;
+    dayListTitle.textContent = selectedDate === todayYMD ? "오늘 한 운동" : `${fmtShort(selectedDate)} 운동`;
     dayCountLabel.textContent = dayLogs.length ? `${dayLogs.length}개` : "";
 
     if (!dayLogs.length) {
@@ -3849,8 +3858,7 @@
       const lastDate = prevDates.length ? prevDates[prevDates.length - 1] : null;
       const lastCount = lastDate ? all.filter(x => x.date === lastDate).length : 0;
       const lastLabel = lastDate ? (() => {
-        const ld = parseYMD(lastDate);
-        return `${ld.getMonth() + 1}/${ld.getDate()} 루틴(${lastCount}개) 그대로 가져오기`;
+        return `${fmtShort(lastDate)} 루틴(${lastCount}개) 그대로 가져오기`;
       })() : "";
 
       logContainer.innerHTML = `
@@ -4091,8 +4099,7 @@
       prevHint.classList.add("hidden");
       return;
     }
-    const dt = parseYMD(prev.date);
-    const dStr = `${dt.getMonth() + 1}/${dt.getDate()}`;
+    const dStr = fmtShort(prev.date);
     if (prev.category === "weight" && Array.isArray(prev.sets) && prev.sets.length) {
       const s0 = prev.sets[0];
       const wStr = s0.weight ? `${s0.weight}kg` : "맨몸";
