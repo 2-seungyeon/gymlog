@@ -2330,16 +2330,16 @@
   .set-cell { flex: 0 0 72px; }
   .log-card { touch-action: pan-x pan-y; }
 
-  /* reorder mode: every card folds to its title row, the held one lifts */
-  .reordering .set-grid,
-  .reordering .log-foot,
-  .reordering .action-right { display: none; }
-  .reordering .log-card:not(.is-dragging) { opacity: 0.6; }
-  .log-card.is-dragging,
-  .quick-edit-chip.is-dragging {
-    opacity: 1;
-    box-shadow: 0 0 0 2px var(--blue), 0 16px 32px rgba(15, 23, 42, 0.22);
-    cursor: grabbing;
+
+  .today-pill {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid #CDD2DA;
+    font-weight: 700;
+    padding: 8px 15px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .today-pill { border-color: #474D59; }
   }
 </style>
 </head>
@@ -3626,24 +3626,8 @@
       }
     }
 
-    let grabX = 0, grabY = 0;
-    let lastX = 0, lastY = 0;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    function place() {
-      dragging.style.transform = "";
-      const r = dragging.getBoundingClientRect();
-      dragging.style.transform = `translate(${lastX - grabX - r.left}px, ${lastY - grabY - r.top}px) scale(1.03)`;
-    }
-
     function beginDrag(el) {
       dragging = el;
-      lastX = startX;
-      lastY = startY;
-      const before = el.getBoundingClientRect();
-      grabX = startX - before.left;
-      grabY = startY - before.top;
-      container.classList.add("reordering");
       el.classList.add("is-dragging");
       el.style.touchAction = "none";
       prevBodyOverflow = document.body.style.overflow;
@@ -3651,12 +3635,7 @@
       if (scrollParent) {
         prevParentOverflow = scrollParent.style.overflowY;
         scrollParent.style.overflowY = "hidden";
-      } else {
-        // cards just folded: bring the held one back under the finger
-        window.scrollBy(0, el.getBoundingClientRect().top - before.top);
       }
-      grabY = Math.min(grabY, el.getBoundingClientRect().height - 16);
-      place();
       try { if (navigator.vibrate) navigator.vibrate(15); } catch (_) {}
     }
 
@@ -3668,51 +3647,31 @@
         return;
       }
       if (e && e.cancelable) e.preventDefault();
-      lastX = x;
-      lastY = y;
-      if (!scrollParent) {
-        if (y < 80) window.scrollBy(0, -12);
-        else if (y > window.innerHeight - 150) window.scrollBy(0, 12);
-      }
-      place();
-
-      const items = Array.from(container.querySelectorAll(itemSelector));
       const prevPtr = dragging.style.pointerEvents;
       dragging.style.pointerEvents = "none";
       const target = document.elementFromPoint(x, y);
       dragging.style.pointerEvents = prevPtr;
-      const over = target && target.closest(itemSelector);
-      if (!over || over === dragging || !container.contains(over) || over.getAnimations().length) return;
-
-      const others = items.filter(it => it !== dragging);
-      const from = new Map(others.map(it => [it, it.getBoundingClientRect()]));
-      if (items.indexOf(dragging) < items.indexOf(over)) {
+      if (!target) return;
+      const over = target.closest(itemSelector);
+      if (!over || over === dragging || !container.contains(over)) return;
+      const items = Array.from(container.querySelectorAll(itemSelector));
+      const dragIdx = items.indexOf(dragging);
+      const overIdx = items.indexOf(over);
+      if (dragIdx < overIdx) {
         container.insertBefore(dragging, over.nextSibling);
       } else {
         container.insertBefore(dragging, over);
       }
-      place();
-      if (calm.matches) return;
-      others.forEach(it => {
-        const a = from.get(it), b = it.getBoundingClientRect();
-        if (a.left === b.left && a.top === b.top) return;
-        it.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }],
-          { duration: 180, easing: "ease-out" });
-      });
     }
 
     function finishDrag() {
       clearHold();
       if (!dragging) return;
-      const el = dragging;
-      dragging = null;
-      el.classList.remove("is-dragging");
-      container.classList.remove("reordering");
-      el.style.transform = "";
-      el.style.touchAction = "";
+      dragging.classList.remove("is-dragging");
+      dragging.style.touchAction = "";
       document.body.style.overflow = prevBodyOverflow;
       if (scrollParent) scrollParent.style.overflowY = prevParentOverflow;
-      else el.scrollIntoView({ block: "nearest" });
+      dragging = null;
       if (typeof onReorder === "function") onReorder();
     }
 
