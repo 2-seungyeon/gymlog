@@ -2342,6 +2342,10 @@
   @media (prefers-color-scheme: dark) {
     .today-pill { border-color: #474D59; }
   }
+
+  /* no page zoom: pinch and double-tap off; 16px fields so iOS doesn't zoom in on focus */
+  html { touch-action: pan-x pan-y; }
+  input, select, textarea { font-size: 16px !important; }
 </style>
 </head>
 <body>
@@ -2753,6 +2757,10 @@
 
 <script>
 (function () {
+  // iOS Safari ignores user-scalable=no, so cancel its pinch gestures directly
+  ["gesturestart", "gesturechange"].forEach(type =>
+    document.addEventListener(type, e => e.preventDefault(), { passive: false }));
+
   const PREFIX = "wlog:";
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 
