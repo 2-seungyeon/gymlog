@@ -5,78 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GymLog</title>
 <style>
-  @font-face { font-family: 'Plate'; font-weight: 600; font-display: swap; src: url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
-  @font-face { font-family: 'Plate'; font-weight: 700 800; font-display: swap; src: url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-display: swap; src: url('fonts/PretendardVariable.woff2') format('woff2'); }
 
   :root {
-    --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-    --font-num: 'Plate', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
-    --bg: #EDEFF2;
+    --font: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --font-num: var(--font);
+    --bg: #F4F5F7;
     --surface: #FFFFFF;
     --surface-sub: #F6F7F9;
-    --surface-chip: #E9ECF1;
-    --blue: #1F47B8;
-    --blue-press: #17368F;
-    --blue-weak: #E6ECFA;
-    --board: #1F47B8;
-    --text: #14213D;
-    --text-sub: #46536B;
-    --text-muted: #68738A;
-    --border: #DDE1E8;
-    --accent: #1F47B8;
-    --accent-weak: #E6ECFA;
-    --danger: #C92A35;
-    --danger-weak: #FBECEE;
-    --teal: #23805A;
-    --orange: #D23B44;
-    --warn: #8A5A00;
-    --warn-weak: #FFF1C7;
-    --cal-1: #DCE4F7;
-    --cal-2: #AFC0EC;
-    --cal-3: #5B7BD1;
-    --cal-4: #1F47B8;
+    --surface-chip: #EEF0F3;
+    --blue: #3366F0;
+    --blue-press: #2852CC;
+    --blue-weak: #EBF0FE;
+    --board: #3366F0;
+    --text: #17191E;
+    --text-sub: #50555F;
+    --text-muted: #787E89;
+    --border: #E8EAEE;
+    --accent: #3366F0;
+    --accent-weak: #EBF0FE;
+    --danger: #D9363E;
+    --danger-weak: #FCEDEE;
+    --teal: #D5D9E0;
+    --orange: #8B919C;
+    --warn: var(--text-sub);
+    --warn-weak: var(--surface-chip);
+    --cal-1: #DFE7FD;
+    --cal-2: #B5C7FA;
+    --cal-3: #6E90F4;
+    --cal-4: #3366F0;
     --cal-ink-strong: #FFFFFF;
-    --plate-red: #C92A35;
-    --plate-blue: #1F47B8;
-    --plate-yellow: #F2B807;
-    --plate-green: #23805A;
-    --plate-white: #E3E7EE;
-    --steel: #AEB6C4;
     --shadow: none;
-    --radius-card: 14px;
-    --radius-sm: 8px;
+    --radius-card: 20px;
+    --radius-sm: 12px;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #13161C;
-      --surface: #1D222B;
-      --surface-sub: #242A35;
-      --surface-chip: #2D3441;
-      --blue: #8AA8FF;
-      --blue-press: #7393F0;
-      --blue-weak: rgba(138, 168, 255, 0.16);
-      --board: #1B3587;
-      --text: #EEF1F6;
-      --text-sub: #BCC4D3;
-      --text-muted: #8F99AD;
-      --border: #323A48;
-      --accent: #8AA8FF;
-      --accent-weak: rgba(138, 168, 255, 0.16);
-      --danger: #FF747C;
-      --danger-weak: rgba(255, 116, 124, 0.16);
-      --teal: #4FBF8F;
-      --orange: #FF747C;
-      --warn: #FFCE4A;
-      --warn-weak: rgba(255, 206, 74, 0.16);
-      --cal-1: #232F52;
-      --cal-2: #2D4485;
-      --cal-3: #4E6FCB;
-      --cal-4: #8AA8FF;
-      --cal-ink-strong: #0E1630;
-      --plate-white: #C3CAD6;
-      --steel: #5C6678;
+      --bg: #101114;
+      --surface: #1A1C21;
+      --surface-sub: #22252B;
+      --surface-chip: #2A2D34;
+      --blue: #6F95FF;
+      --blue-press: #5A7FE6;
+      --blue-weak: rgba(111, 149, 255, 0.16);
+      --board: #3366F0;
+      --text: #F1F2F4;
+      --text-sub: #BDC1C9;
+      --text-muted: #8D929D;
+      --border: #2A2D34;
+      --accent: #6F95FF;
+      --accent-weak: rgba(111, 149, 255, 0.16);
+      --danger: #FF6B72;
+      --danger-weak: rgba(255, 107, 114, 0.16);
+      --teal: #3A3F49;
+      --orange: #7D838F;
+      --cal-1: #202A45;
+      --cal-2: #2B3D70;
+      --cal-3: #4668C4;
+      --cal-4: #6F95FF;
+      --cal-ink-strong: #0D1533;
     }
+    /* the icons are grayscale on white, so inverting them suits dark mode */
+    img.thumb-img { filter: invert(0.9); }
   }
 
   * {
@@ -120,22 +111,21 @@
   }
 
   .brand-title {
-    font-family: var(--font-num);
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-muted);
     margin: 0;
-    line-height: 1;
   }
 
   .today-pill {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
+    border: none;
+    background: var(--surface-chip);
+    color: var(--text-sub);
     font-family: inherit;
     font-size: 13px;
-    font-weight: 700;
-    padding: 8px 14px;
-    border-radius: 8px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
     cursor: pointer;
   }
 
@@ -217,15 +207,10 @@
   }
 
   .selected-date-label {
-    font-family: var(--font-num);
-    font-size: clamp(22px, 7.2vw, 28px);
-    font-weight: 700;
-    line-height: 1.1;
+    font-size: clamp(22px, 6.6vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
     white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
   }
 
   .week-stats {
@@ -247,86 +232,87 @@
     gap: 4px;
   }
 
+  .week-head {
+    padding: 0 2px;
+    margin-bottom: 16px;
+  }
+
+  .week-head .summary-row {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+
+  .week-head .summary-date-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 4px;
+  }
+
+  .week-head .selected-date-label {
+    order: -1;
+    justify-self: start;
+  }
+
+  .week-head .nav-arrow {
+    background: transparent;
+  }
+
+  .week-head .week-stats {
+    display: flex;
+    gap: 10px;
+    text-align: left;
+  }
+
   .day-cell {
     border: 0;
     background: transparent;
-    padding: 8px 0 6px;
-    border-radius: 8px;
+    padding: 4px 0;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    color: inherit;
+    gap: 6px;
+    color: var(--text);
     font-family: inherit;
   }
 
   .day-dow {
-    font-size: 11px;
-    font-weight: 600;
-    opacity: 0.82;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
   }
 
   .day-num {
-    font-family: var(--font-num);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
   }
 
-  .day-cell.is-today {
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.65);
+  .day-cell.is-today .day-num {
+    color: var(--blue);
+    font-weight: 800;
   }
 
-  .day-cell.active {
-    background: #FFFFFF;
-    color: #14213D;
+  .day-cell.active .day-num {
+    background: var(--text);
+    color: var(--bg);
   }
 
-  /* a logged day leaves a small plate on the bar */
   .day-dot {
-    width: 14px;
-    height: 4px;
-    border-radius: 2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
     background: transparent;
   }
 
   .day-cell.has-log .day-dot {
-    background: var(--plate-yellow);
-  }
-
-  .day-cell.has-log.active .day-dot {
-    background: #1F47B8;
-  }
-
-  .week-board {
-    background: var(--board);
-    color: #FFFFFF;
-    padding: 16px 10px 12px;
-  }
-
-  .week-board .nav-arrow {
-    background: rgba(255, 255, 255, 0.14);
-    color: #FFFFFF;
-  }
-
-  .week-board .week-stats {
-    color: rgba(255, 255, 255, 0.86);
-    display: flex;
-    justify-content: center;
-    gap: 14px;
-  }
-
-  .today-inline-badge {
-    font-family: var(--font);
-    font-size: 11px;
-    font-weight: 800;
-    color: #14213D;
-    background: var(--plate-yellow);
-    padding: 4px 7px;
-    border-radius: 4px;
-    line-height: 1;
-    white-space: nowrap;
+    background: var(--blue);
   }
 
   /* Quick Chips */
@@ -363,14 +349,14 @@
 
   .quick-chip {
     flex: 0 0 auto;
-    border: 1px solid var(--border);
+    border: none;
     background: var(--surface);
-    color: var(--text);
+    color: var(--text-sub);
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
-    padding: 9px 12px;
-    border-radius: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -385,28 +371,21 @@
   .log-list {
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border-radius: var(--radius-card);
+    gap: 10px;
   }
 
   .log-card {
     background: var(--surface);
-    padding: 16px 16px 8px;
+    border-radius: var(--radius-card);
+    padding: 18px 18px 10px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 10px;
   }
-
-  .log-card + .log-card {
-    border-top: 1px solid var(--border);
-  }
-
-  .log-card:first-child { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
-  .log-card:last-child { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
 
   .log-main {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 13px;
   }
 
@@ -465,87 +444,50 @@
 
   .cat-badge {
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
   }
 
   .log-metric {
     font-size: 13px;
-    font-weight: 600;
-    color: var(--text-sub);
+    font-weight: 500;
+    color: var(--text-muted);
+    margin: 0;
   }
 
-  /* Sets as plates on a bar: height follows weight, colour changes every 10kg */
-  .plate-scroll {
-    overflow-x: auto;
-    scrollbar-width: none;
+  .set-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 6px;
   }
 
-  .plate-scroll::-webkit-scrollbar {
-    display: none;
+  .set-cell {
+    background: var(--surface-sub);
+    border-radius: 12px;
+    padding: 9px 4px;
+    text-align: center;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
-  .plate-bar {
-    display: flex;
-    align-items: flex-start;
-    gap: 3px;
-    width: max-content;
-    min-width: 100%;
-    padding: 4px 0 0;
-    position: relative;
-  }
-
-  .plate-bar::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 36px;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--steel);
-  }
-
-  .plate-set {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 46px;
-  }
-
-  .plate-slot {
-    height: 70px;
-    display: flex;
-    align-items: center;
-  }
-
-  .plate {
-    width: 40px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-num);
-    font-size: 21px;
+  .set-kg {
+    display: block;
+    font-size: 17px;
     font-weight: 700;
-    line-height: 1;
-    color: #FFFFFF;
+    letter-spacing: -0.02em;
   }
 
-  .plate.p-red { background: var(--plate-red); }
-  .plate.p-blue { background: var(--plate-blue); }
-  .plate.p-green { background: var(--plate-green); }
-  .plate.p-yellow { background: var(--plate-yellow); color: #14213D; }
-  .plate.p-white { background: var(--plate-white); color: #14213D; }
-  .plate.p-none { background: var(--surface); color: var(--text-sub); border: 2px solid var(--steel); font-family: var(--font); font-size: 11px; }
+  .set-kg small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-left: 1px;
+  }
 
-  .plate-reps {
+  .set-reps {
+    display: block;
     font-size: 12px;
-    font-weight: 600;
-    color: var(--text-sub);
-    margin-top: 2px;
-    white-space: nowrap;
+    color: var(--text-muted);
   }
 
   .log-memo {
@@ -774,8 +716,8 @@
     transition: stroke-width 0.14s ease;
   }
   .bottom-nav .seg-tab.active {
-    color: var(--blue);
-    font-weight: 800;
+    color: var(--text);
+    font-weight: 700;
     background: transparent;
     box-shadow: none;
   }
@@ -800,9 +742,9 @@
     color: #FFFFFF;
     font-family: inherit;
     font-size: 16px;
-    font-weight: 800;
+    font-weight: 700;
     padding: 16px;
-    border-radius: 10px;
+    border-radius: 16px;
     cursor: pointer;
   }
 
@@ -813,10 +755,10 @@
   /* Timer Utility Bar (minimal monochrome editorial style) */
   .timer-mini-bar {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 15px;
-    margin-bottom: 16px;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
     cursor: pointer;
     position: relative;
     display: flex;
@@ -887,11 +829,9 @@
   }
 
   .timer-mini-clock {
-    font-family: var(--font-num);
-    font-size: 24px;
+    font-size: 17px;
     font-weight: 700;
-    line-height: 1;
-    color: var(--text);
+    color: var(--text-sub);
   }
 
   .timer-mini-clock.paused {
@@ -930,7 +870,7 @@
   }
 
   .timer-mini-progress.paused {
-    background: var(--plate-yellow);
+    background: var(--text-muted);
   }
 
   .timer-mini-progress.done {
@@ -1106,11 +1046,11 @@
   }
 
   .timer-clock {
-    font-family: var(--font-num);
-    font-size: 88px;
+    font-size: 68px;
     font-weight: 700;
+    letter-spacing: -0.04em;
     color: var(--text);
-    line-height: 1;
+    line-height: 1.1;
     display: inline-block;
     cursor: pointer;
   }
@@ -1125,7 +1065,7 @@
 
   .timer-clock.done {
     color: var(--text);
-    font-size: 88px;
+    font-size: 68px;
   }
 
   .timer-progress-track {
@@ -1146,7 +1086,7 @@
   }
 
   .timer-progress-fill.paused {
-    background: var(--plate-yellow);
+    background: var(--text-muted);
   }
 
   .timer-progress-fill.done {
@@ -1863,15 +1803,12 @@
   .stats-kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    background: var(--border);
-    border-block: 1px solid var(--border);
-    margin-bottom: 14px;
+    gap: 18px 10px;
+    margin: 0 2px 18px;
   }
 
   .stats-kpi {
-    background: var(--surface);
-    padding: 12px 8px;
+    min-width: 0;
   }
 
   .stats-kpi-label {
@@ -1882,15 +1819,14 @@
   }
 
   .stats-kpi-value {
-    font-family: var(--font-num);
-    font-size: 34px;
-    line-height: 1.05;
-    font-weight: 700;
+    font-size: 24px;
+    font-weight: 800;
     color: var(--text);
+    letter-spacing: -0.03em;
   }
 
   .stats-kpi-value.blue {
-    color: var(--blue);
+    color: var(--text);
   }
 
   .stats-kpi-sub {
@@ -1924,11 +1860,11 @@
   .cal-cell {
     aspect-ratio: 1 / 1;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     background: var(--surface-sub);
     color: var(--text-sub);
-    font-family: var(--font-num);
-    font-size: 17px;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
@@ -2086,10 +2022,7 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    background: var(--blue-weak);
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
+    margin: 4px 2px 12px;
   }
 
   .pr-banner-main {
@@ -2100,15 +2033,15 @@
 
   .pr-banner-label {
     font-size: 12px;
-    font-weight: 700;
-    color: var(--blue);
+    font-weight: 600;
+    color: var(--text-muted);
   }
 
   .pr-banner-val {
-    font-family: var(--font-num);
-    font-size: 30px;
-    font-weight: 700;
-    color: var(--blue);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
   }
 
   .pr-banner-meta {
@@ -2138,21 +2071,17 @@
   }
   .btn-body-add:active { opacity: 0.85; }
   .body-latest-box {
-    background: var(--surface-sub);
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 12px;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
+    margin: 4px 2px 12px;
   }
   .body-latest-val {
-    font-family: var(--font-num);
-    font-size: 34px;
-    line-height: 1;
-    font-weight: 700;
+    font-size: 28px;
+    font-weight: 800;
     color: var(--text);
+    letter-spacing: -0.03em;
   }
   .body-latest-val span {
     font-size: 13px;
@@ -2333,7 +2262,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--plate-yellow);
+    outline: 2px solid var(--blue);
     outline-offset: 2px;
   }
 
@@ -2351,7 +2280,7 @@
 
   <!-- TAB 1: WORKOUT LOG -->
   <div id="viewLog">
-    <div class="card week-board">
+    <div class="week-head">
       <div class="summary-row">
         <div class="summary-date-wrap">
           <button type="button" class="nav-arrow" id="btnPrevWeek" aria-label="이전 주"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
@@ -2546,7 +2475,7 @@
 
 <div class="fab-wrap" id="fabWrap">
   <div class="fab-inner">
-    <button type="button" class="btn-primary-full" id="btnOpenAdd">+ 운동 기록하기</button>
+    <button type="button" class="btn-primary-full" id="btnOpenAdd">운동 기록하기</button>
   </div>
 </div>
 
@@ -3077,15 +3006,6 @@
     const rounded = Math.round(vol);
     if (rounded >= 1000) return `${(rounded / 1000).toFixed(1)}톤`;
     return `${rounded.toLocaleString()}kg`;
-  }
-
-  function plateClass(kg) {
-    if (!(kg > 0)) return "p-none";
-    if (kg >= 50) return "p-red";
-    if (kg >= 40) return "p-blue";
-    if (kg >= 30) return "p-yellow";
-    if (kg >= 20) return "p-green";
-    return "p-white";
   }
 
   function calcCurrentStreak(allLogs) {
@@ -3907,8 +3827,7 @@
   function renderMain() {
     const all = loadAllLogs();
     const dObj = parseYMD(selectedDate);
-    selectedDateLabel.innerHTML = `${dObj.getMonth() + 1}월 ${dObj.getDate()}일 (${DOW[dObj.getDay()]})` +
-      (selectedDate === todayYMD ? `<span class="today-inline-badge">오늘</span>` : "");
+    selectedDateLabel.innerHTML = `${dObj.getMonth() + 1}월 ${dObj.getDate()}일 (${DOW[dObj.getDay()]})`;
 
     const monday = getMonday(selectedDate);
     const weekDates = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
@@ -3939,7 +3858,7 @@
       const isToday = ymd === todayYMD;
       btn.className = "day-cell" + (ymd === selectedDate ? " active" : "") + (isToday ? " is-today" : "") + (dateSet.has(ymd) ? " has-log" : "");
       btn.innerHTML = `
-        <span class="day-dow">${isToday ? "오늘" : DOW[dt.getDay()]}</span>
+        <span class="day-dow">${DOW[dt.getDay()]}</span>
         <span class="day-num num">${dt.getDate()}</span>
         <span class="day-dot"></span>
       `;
@@ -4010,18 +3929,11 @@
         const volText = vol > 0 ? `, 총 ${Math.round(vol).toLocaleString()}kg` : "";
         metricHtml = `<div class="log-metric num">총 ${sets.length}세트${volText}</div>`;
         if (sets.length) {
-          pillsHtml = `<div class="plate-scroll"><div class="plate-bar" role="list">` + sets.map((set, idx) => {
-            const kg = parseFloat(set.weight);
-            const loaded = kg > 0;
-            const height = loaded ? Math.round(36 + Math.min(kg, 80) * 0.42) : 36;
-            const face = loaded ? escapeHtml(set.weight) : "맨몸";
+          pillsHtml = `<div class="set-grid num">` + sets.map(set => {
+            const kg = set.weight !== "" && set.weight != null ? `${escapeHtml(set.weight)}<small>kg</small>` : "맨몸";
             const reps = set.reps ? `${escapeHtml(set.reps)}회` : "-";
-            const label = `${idx + 1}세트 ${loaded ? face + "kg" : face} ${reps}`;
-            return `<div class="plate-set" role="listitem" aria-label="${label}">
-              <div class="plate-slot"><span class="plate ${plateClass(kg)}" style="height:${height}px">${face}</span></div>
-              <span class="plate-reps">${reps}</span>
-            </div>`;
-          }).join("") + `</div></div>`;
+            return `<div class="set-cell"><span class="set-kg">${kg}</span><span class="set-reps">${reps}</span></div>`;
+          }).join("") + `</div>`;
         }
       } else {
         const parts = [];
@@ -4058,9 +3970,6 @@
         <div class="log-actions">
           <button type="button" class="btn-video" data-action="video">
             자세 영상
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:0.7;">
-              <path d="m9 18 6-6-6-6"></path>
-            </svg>
           </button>
           <div class="action-right">
             <button type="button" class="btn-more" data-action="more" aria-label="더보기" aria-expanded="false">
