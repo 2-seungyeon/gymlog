@@ -5,53 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GymLog</title>
 <style>
+  @font-face { font-family: 'Plate'; font-weight: 600; font-display: swap; src: url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Plate'; font-weight: 700 800; font-display: swap; src: url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2'); }
+
   :root {
-    --bg: #F2F4F6;
+    --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --font-num: 'Plate', 'Pretendard', -apple-system, 'Apple SD Gothic Neo', sans-serif;
+    --bg: #EDEFF2;
     --surface: #FFFFFF;
-    --surface-sub: #F9FAFB;
-    --surface-chip: #F2F4F6;
-    --blue: #191F28;
-    --blue-press: #0F131A;
-    --blue-weak: #F2F3F5;
-    --text: #191F28;
-    --text-sub: #4E5968;
-    --text-muted: #8B95A1;
-    --border: #E5E8EB;
-    --accent: #2F6BFF;
-    --accent-weak: #EDF3FF;
-    --danger: #E5484D;
-    --danger-weak: #FDF0F0;
-    --teal: #8E95A2;
-    --teal-weak: #F2F4F6;
-    --orange: #E5484D;
-    --orange-weak: #FDF0F0;
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    --radius-card: 20px;
-    --radius-sm: 12px;
+    --surface-sub: #F6F7F9;
+    --surface-chip: #E9ECF1;
+    --blue: #1F47B8;
+    --blue-press: #17368F;
+    --blue-weak: #E6ECFA;
+    --board: #1F47B8;
+    --text: #14213D;
+    --text-sub: #46536B;
+    --text-muted: #68738A;
+    --border: #DDE1E8;
+    --accent: #1F47B8;
+    --accent-weak: #E6ECFA;
+    --danger: #C92A35;
+    --danger-weak: #FBECEE;
+    --teal: #23805A;
+    --orange: #D23B44;
+    --warn: #8A5A00;
+    --warn-weak: #FFF1C7;
+    --cal-1: #DCE4F7;
+    --cal-2: #AFC0EC;
+    --cal-3: #5B7BD1;
+    --cal-4: #1F47B8;
+    --cal-ink-strong: #FFFFFF;
+    --plate-red: #C92A35;
+    --plate-blue: #1F47B8;
+    --plate-yellow: #F2B807;
+    --plate-green: #23805A;
+    --plate-white: #E3E7EE;
+    --steel: #AEB6C4;
+    --shadow: none;
+    --radius-card: 14px;
+    --radius-sm: 8px;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #101012;
-      --surface: #1C1C1E;
-      --surface-sub: #252528;
-      --surface-chip: #2C2C2E;
-      --blue: #525866;
-      --blue-press: #3E4450;
-      --blue-weak: rgba(242, 244, 246, 0.14);
-      --text: #F2F4F6;
-      --text-sub: #B0B8C1;
-      --text-muted: #8E8E93;
-      --border: #2C2C2E;
-      --accent: #4D82FF;
-      --accent-weak: rgba(77, 130, 255, 0.16);
-      --danger: #FF5A5F;
-      --danger-weak: rgba(255, 90, 95, 0.16);
-      --teal: #98A0AC;
-      --teal-weak: rgba(152, 160, 172, 0.16);
-      --orange: #FF5A5F;
-      --orange-weak: rgba(255, 90, 95, 0.16);
-      --shadow: none;
+      --bg: #13161C;
+      --surface: #1D222B;
+      --surface-sub: #242A35;
+      --surface-chip: #2D3441;
+      --blue: #8AA8FF;
+      --blue-press: #7393F0;
+      --blue-weak: rgba(138, 168, 255, 0.16);
+      --board: #1B3587;
+      --text: #EEF1F6;
+      --text-sub: #BCC4D3;
+      --text-muted: #8F99AD;
+      --border: #323A48;
+      --accent: #8AA8FF;
+      --accent-weak: rgba(138, 168, 255, 0.16);
+      --danger: #FF747C;
+      --danger-weak: rgba(255, 116, 124, 0.16);
+      --teal: #4FBF8F;
+      --orange: #FF747C;
+      --warn: #FFCE4A;
+      --warn-weak: rgba(255, 206, 74, 0.16);
+      --cal-1: #232F52;
+      --cal-2: #2D4485;
+      --cal-3: #4E6FCB;
+      --cal-4: #8AA8FF;
+      --cal-ink-strong: #0E1630;
+      --plate-white: #C3CAD6;
+      --steel: #5C6678;
     }
   }
 
@@ -65,7 +89,7 @@
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-family: var(--font);
     font-size: 15px;
     line-height: 1.45;
     overflow-x: hidden;
@@ -96,22 +120,23 @@
   }
 
   .brand-title {
-    font-size: 22px;
+    font-family: var(--font-num);
+    font-size: 28px;
     font-weight: 700;
-    letter-spacing: -0.02em;
     margin: 0;
+    line-height: 1;
   }
 
   .today-pill {
-    border: none;
+    border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--blue);
+    color: var(--text);
+    font-family: inherit;
     font-size: 13px;
-    font-weight: 600;
-    padding: 7px 12px;
-    border-radius: 999px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 8px;
     cursor: pointer;
-    box-shadow: var(--shadow);
   }
 
   .seg-tabs {
@@ -149,7 +174,6 @@
     background: var(--surface);
     border-radius: var(--radius-card);
     padding: 18px;
-    box-shadow: var(--shadow);
     margin-bottom: 14px;
   }
 
@@ -193,14 +217,15 @@
   }
 
   .selected-date-label {
-    font-size: 18px;
+    font-family: var(--font-num);
+    font-size: clamp(22px, 7.2vw, 28px);
     font-weight: 700;
-    letter-spacing: -0.02em;
+    line-height: 1.1;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 8px;
   }
 
   .week-stats {
@@ -212,8 +237,8 @@
   }
 
   .week-stats strong {
-    color: var(--blue);
-    font-weight: 700;
+    color: inherit;
+    font-weight: 800;
   }
 
   .week-strip {
@@ -223,83 +248,85 @@
   }
 
   .day-cell {
-    border: 1.5px solid transparent;
+    border: 0;
     background: transparent;
-    padding: 8px 2px;
-    border-radius: 12px;
+    padding: 8px 0 6px;
+    border-radius: 8px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 5px;
-    color: var(--text-sub);
+    gap: 4px;
+    color: inherit;
     font-family: inherit;
-    box-sizing: border-box;
-  }
-
-  .day-cell.active {
-    background: var(--blue-weak);
-    border-color: var(--blue-weak);
-    color: var(--blue);
-  }
-
-  .day-cell.is-today {
-    border-color: var(--blue);
-    background: var(--surface);
-    color: var(--blue);
-  }
-
-  .day-cell.is-today .day-dow {
-    color: var(--blue);
-    font-weight: 700;
-  }
-
-  .day-cell.is-today.active {
-    background: var(--blue-weak);
-    border-color: var(--blue);
-    color: var(--blue);
-  }
-
-  .day-cell.is-today.active .day-dow {
-    color: var(--blue);
-    font-weight: 700;
-  }
-
-  .day-cell.is-today.active.has-log .day-dot {
-    background: var(--blue);
-  }
-
-  .today-inline-badge {
-    display: inline-block;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--blue);
-    background: var(--blue-weak);
-    padding: 3px 8px;
-    border-radius: 999px;
-    line-height: 1;
-    white-space: nowrap;
   }
 
   .day-dow {
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
+    opacity: 0.82;
   }
 
   .day-num {
-    font-size: 14px;
+    font-family: var(--font-num);
+    font-size: 22px;
     font-weight: 700;
+    line-height: 1;
   }
 
+  .day-cell.is-today {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.65);
+  }
+
+  .day-cell.active {
+    background: #FFFFFF;
+    color: #14213D;
+  }
+
+  /* a logged day leaves a small plate on the bar */
   .day-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
+    width: 14px;
+    height: 4px;
+    border-radius: 2px;
     background: transparent;
   }
 
   .day-cell.has-log .day-dot {
-    background: var(--blue);
+    background: var(--plate-yellow);
+  }
+
+  .day-cell.has-log.active .day-dot {
+    background: #1F47B8;
+  }
+
+  .week-board {
+    background: var(--board);
+    color: #FFFFFF;
+    padding: 16px 10px 12px;
+  }
+
+  .week-board .nav-arrow {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+  }
+
+  .week-board .week-stats {
+    color: rgba(255, 255, 255, 0.86);
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .today-inline-badge {
+    font-family: var(--font);
+    font-size: 11px;
+    font-weight: 800;
+    color: #14213D;
+    background: var(--plate-yellow);
+    padding: 4px 7px;
+    border-radius: 4px;
+    line-height: 1;
+    white-space: nowrap;
   }
 
   /* Quick Chips */
@@ -338,12 +365,12 @@
     flex: 0 0 auto;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--text-sub);
+    color: var(--text);
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
-    padding: 8px 13px;
-    border-radius: 999px;
+    padding: 9px 12px;
+    border-radius: 8px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -358,18 +385,24 @@
   .log-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    background: var(--surface);
+    border-radius: var(--radius-card);
   }
 
   .log-card {
     background: var(--surface);
-    border-radius: var(--radius-card);
-    padding: 15px 16px;
-    box-shadow: var(--shadow);
+    padding: 16px 16px 8px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 6px;
   }
+
+  .log-card + .log-card {
+    border-top: 1px solid var(--border);
+  }
+
+  .log-card:first-child { border-top-left-radius: var(--radius-card); border-top-right-radius: var(--radius-card); }
+  .log-card:last-child { border-bottom-left-radius: var(--radius-card); border-bottom-right-radius: var(--radius-card); }
 
   .log-main {
     display: flex;
@@ -378,10 +411,10 @@
   }
 
   .thumb-box {
-    width: 64px;
-    height: 64px;
-    border-radius: 16px;
-    flex: 0 0 64px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    flex: 0 0 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -424,54 +457,95 @@
   }
 
   .log-name {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 800;
     letter-spacing: -0.01em;
     color: var(--text);
   }
 
   .cat-badge {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    padding: 2px 7px;
-    border-radius: 6px;
+    color: var(--text-muted);
   }
-
-  .cat-weight { background: #F2F4F6; color: #4E5968; }
-  .cat-cardio { background: #F2F4F6; color: #4E5968; }
-  .cat-recovery { background: #F2F4F6; color: #4E5968; }
 
   .log-metric {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-sub);
-    margin-bottom: 4px;
   }
 
-  .set-pills {
-    display: flex;
-    flex-wrap: nowrap;
+  /* Sets as plates on a bar: height follows weight, colour changes every 10kg */
+  .plate-scroll {
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    gap: 5px;
-    margin-top: 6px;
-    padding-bottom: 2px;
   }
 
-  .set-pills::-webkit-scrollbar {
+  .plate-scroll::-webkit-scrollbar {
     display: none;
   }
 
-  .set-pill {
-    flex: 0 0 auto;
-    white-space: nowrap;
+  .plate-bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 3px;
+    width: max-content;
+    min-width: 100%;
+    padding: 4px 0 0;
+    position: relative;
+  }
+
+  .plate-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 36px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--steel);
+  }
+
+  .plate-set {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 46px;
+  }
+
+  .plate-slot {
+    height: 70px;
+    display: flex;
+    align-items: center;
+  }
+
+  .plate {
+    width: 40px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-num);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    color: #FFFFFF;
+  }
+
+  .plate.p-red { background: var(--plate-red); }
+  .plate.p-blue { background: var(--plate-blue); }
+  .plate.p-green { background: var(--plate-green); }
+  .plate.p-yellow { background: var(--plate-yellow); color: #14213D; }
+  .plate.p-white { background: var(--plate-white); color: #14213D; }
+  .plate.p-none { background: var(--surface); color: var(--text-sub); border: 2px solid var(--steel); font-family: var(--font); font-size: 11px; }
+
+  .plate-reps {
     font-size: 12px;
     font-weight: 600;
     color: var(--text-sub);
-    background: var(--surface-chip);
-    padding: 4px 9px;
-    border-radius: 7px;
+    margin-top: 2px;
+    white-space: nowrap;
   }
 
   .log-memo {
@@ -497,22 +571,14 @@
     white-space: nowrap;
   }
 
-  .muscle-tag::before {
-    content: "#";
-    opacity: 0.6;
-    margin-right: 1px;
-  }
-
   .log-card .muscle-tags {
-    margin-top: 10px;
+    margin-top: 2px;
   }
 
   .log-actions {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-top: 1px solid var(--border);
-    padding-top: 10px;
     gap: 8px;
   }
 
@@ -637,7 +703,6 @@
     border-radius: var(--radius-card);
     padding: 34px 20px;
     text-align: center;
-    box-shadow: var(--shadow);
   }
 
   .empty-title {
@@ -659,7 +724,7 @@
     right: 0;
     bottom: calc(60px + env(safe-area-inset-bottom));
     padding: 10px 16px 12px;
-    background: linear-gradient(to top, var(--bg) 72%, rgba(242, 244, 246, 0));
+    background: var(--bg);
     pointer-events: none;
     z-index: 20;
   }
@@ -709,8 +774,8 @@
     transition: stroke-width 0.14s ease;
   }
   .bottom-nav .seg-tab.active {
-    color: var(--text);
-    font-weight: 700;
+    color: var(--blue);
+    font-weight: 800;
     background: transparent;
     box-shadow: none;
   }
@@ -722,12 +787,6 @@
     display: none !important;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .fab-wrap {
-      background: linear-gradient(to top, var(--bg) 72%, rgba(16, 16, 18, 0));
-    }
-  }
-
   .fab-inner {
     max-width: 760px;
     margin: 0 auto;
@@ -737,19 +796,18 @@
   .btn-primary-full {
     width: 100%;
     border: none;
-    background: var(--blue);
+    background: var(--board);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 800;
     padding: 16px;
-    border-radius: 16px;
+    border-radius: 10px;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(25, 31, 40, 0.20);
   }
 
   .btn-primary-full:active {
-    background: var(--blue-press);
+    filter: brightness(0.85);
   }
 
   /* Timer Utility Bar (minimal monochrome editorial style) */
@@ -812,13 +870,13 @@
 
   .timer-status-badge.paused {
     display: inline-block;
-    background: var(--orange-weak);
-    color: var(--orange);
+    background: var(--warn-weak);
+    color: var(--warn);
   }
 
   .timer-status-badge.done {
     display: inline-block;
-    background: var(--accent);
+    background: var(--board);
     color: #FFFFFF;
   }
 
@@ -829,19 +887,19 @@
   }
 
   .timer-mini-clock {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--accent);
-    letter-spacing: -0.02em;
+    font-family: var(--font-num);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
   }
 
   .timer-mini-clock.paused {
-    color: var(--orange);
+    color: var(--warn);
   }
 
   .timer-mini-clock.done {
     color: var(--text);
-    font-size: 17px;
   }
 
   .timer-mini-chevron {
@@ -872,7 +930,7 @@
   }
 
   .timer-mini-progress.paused {
-    background: var(--orange);
+    background: var(--plate-yellow);
   }
 
   .timer-mini-progress.done {
@@ -1048,11 +1106,11 @@
   }
 
   .timer-clock {
-    font-size: 54px;
-    font-weight: 800;
+    font-family: var(--font-num);
+    font-size: 88px;
+    font-weight: 700;
     color: var(--text);
-    letter-spacing: -0.04em;
-    line-height: 1.05;
+    line-height: 1;
     display: inline-block;
     cursor: pointer;
   }
@@ -1062,12 +1120,12 @@
   }
 
   .timer-clock.paused {
-    color: var(--orange);
+    color: var(--warn);
   }
 
   .timer-clock.done {
     color: var(--text);
-    font-size: 38px;
+    font-size: 88px;
   }
 
   .timer-progress-track {
@@ -1088,7 +1146,7 @@
   }
 
   .timer-progress-fill.paused {
-    background: var(--orange);
+    background: var(--plate-yellow);
   }
 
   .timer-progress-fill.done {
@@ -1181,7 +1239,7 @@
 
   .timer-apply-btn {
     border: none;
-    background: var(--blue);
+    background: var(--board);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 13px;
@@ -1212,13 +1270,13 @@
 
   .timer-action-btn {
     border: none;
-    background: #191F28;
+    background: var(--board);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 15px;
     font-weight: 700;
     padding: 14px;
-    border-radius: 14px;
+    border-radius: 10px;
     cursor: pointer;
     transition: transform 0.1s, opacity 0.15s;
   }
@@ -1229,12 +1287,12 @@
   }
 
   .timer-action-btn.warn {
-    background: var(--orange-weak);
-    color: var(--orange);
+    background: var(--warn-weak);
+    color: var(--warn);
   }
 
   .timer-action-btn.done {
-    background: var(--teal);
+    background: var(--board);
     color: #FFFFFF;
   }
 
@@ -1315,18 +1373,18 @@
   }
 
   .suggest-meta.weight {
-    background: #F2F4F6;
-    color: #4E5968;
+    background: var(--surface-chip);
+    color: var(--text-sub);
   }
 
   .suggest-meta.cardio {
-    background: #F2F4F6;
-    color: #4E5968;
+    background: var(--surface-chip);
+    color: var(--text-sub);
   }
 
   .suggest-meta.recovery {
-    background: #F2F4F6;
-    color: #4E5968;
+    background: var(--surface-chip);
+    color: var(--text-sub);
   }
 
   .btn-copy-prev {
@@ -1369,7 +1427,7 @@
 
   .btn-search {
     border: none;
-    background: var(--blue);
+    background: var(--board);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 15px;
@@ -1560,12 +1618,12 @@
   }
 
   .dialog-btn.confirm {
-    background: var(--blue);
+    background: var(--board);
     color: #FFFFFF;
   }
 
   .dialog-btn.danger {
-    background: var(--danger);
+    background: #C92A35;
     color: #FFFFFF;
   }
 
@@ -1766,7 +1824,7 @@
     margin-top: 18px;
     width: 100%;
     border: none;
-    background: var(--blue);
+    background: var(--board);
     color: #FFFFFF;
     font-family: inherit;
     font-size: 16px;
@@ -1805,14 +1863,15 @@
   .stats-kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 1px;
+    background: var(--border);
+    border-block: 1px solid var(--border);
     margin-bottom: 14px;
   }
 
   .stats-kpi {
-    background: var(--surface-sub);
-    border-radius: 14px;
-    padding: 13px 14px;
+    background: var(--surface);
+    padding: 12px 8px;
   }
 
   .stats-kpi-label {
@@ -1823,10 +1882,11 @@
   }
 
   .stats-kpi-value {
-    font-size: 20px;
-    font-weight: 800;
+    font-family: var(--font-num);
+    font-size: 34px;
+    line-height: 1.05;
+    font-weight: 700;
     color: var(--text);
-    letter-spacing: -0.02em;
   }
 
   .stats-kpi-value.blue {
@@ -1864,11 +1924,11 @@
   .cal-cell {
     aspect-ratio: 1 / 1;
     border: none;
-    border-radius: 10px;
+    border-radius: 8px;
     background: var(--surface-sub);
     color: var(--text-sub);
-    font-family: inherit;
-    font-size: 12px;
+    font-family: var(--font-num);
+    font-size: 17px;
     font-weight: 600;
     cursor: pointer;
     display: flex;
@@ -1889,58 +1949,22 @@
     cursor: default;
   }
 
-  .cal-cell.lv1 {
-    background: #ECEEEF;
-    color: #4E545E;
-    font-weight: 700;
-  }
-
-  .cal-cell.lv2 {
-    background: #C6CBD2;
-    color: #191F28;
-    font-weight: 700;
-  }
-
-  .cal-cell.lv3 {
-    background: #5E646E;
-    color: #FFFFFF;
-    font-weight: 800;
-  }
-
-  .cal-cell.lv4 {
-    background: #191F28;
-    color: #FFFFFF;
-    font-weight: 800;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .cal-cell.lv1 { background: rgba(242, 244, 246, 0.14); color: #D1D6DB; }
-    .cal-cell.lv2 { background: rgba(242, 244, 246, 0.28); color: #F2F4F6; }
-    .cal-cell.lv3 { background: #6E7684; color: #FFFFFF; }
-    .cal-cell.lv4 { background: #9CA3AF; color: #101012; }
-  }
+  .cal-cell.lv1 { background: var(--cal-1); color: var(--text); }
+  .cal-cell.lv2 { background: var(--cal-2); color: var(--text); }
+  .cal-cell.lv3 { background: var(--cal-3); color: #FFFFFF; }
+  .cal-cell.lv4 { background: var(--cal-4); color: var(--cal-ink-strong); }
 
   .cal-cell.is-today {
-    box-shadow: inset 0 0 0 2px var(--accent);
+    box-shadow: 0 0 0 2px var(--text);
     font-weight: 800;
-  }
-
-  .cal-cell.lv3.is-today,
-  .cal-cell.lv4.is-today {
-    box-shadow: 0 0 0 2px var(--blue), inset 0 0 0 2px #FFFFFF;
   }
 
   .cal-today-tag {
+    font-family: var(--font);
     font-size: 9px;
     font-weight: 800;
     line-height: 1;
     margin-top: 2px;
-    color: var(--blue);
-  }
-
-  .cal-cell.lv3.is-today .cal-today-tag,
-  .cal-cell.lv4.is-today .cal-today-tag {
-    color: rgba(255, 255, 255, 0.92);
   }
 
   .cal-legend {
@@ -1971,7 +1995,6 @@
   }
 
   .cat-bar-seg.weight { background: var(--blue); }
-  .cat-bar-seg.weight { background: var(--accent); }
   .cat-bar-seg.cardio { background: var(--orange); }
   .cat-bar-seg.recovery { background: var(--teal); }
 
@@ -2004,7 +2027,6 @@
   }
 
   .cat-dot.weight { background: var(--blue); }
-  .cat-dot.weight { background: var(--accent); }
   .cat-dot.cardio { background: var(--orange); }
   .cat-dot.recovery { background: var(--teal); }
 
@@ -2083,10 +2105,10 @@
   }
 
   .pr-banner-val {
-    font-size: 20px;
-    font-weight: 800;
+    font-family: var(--font-num);
+    font-size: 30px;
+    font-weight: 700;
     color: var(--blue);
-    letter-spacing: -0.02em;
   }
 
   .pr-banner-meta {
@@ -2126,10 +2148,11 @@
     gap: 10px;
   }
   .body-latest-val {
-    font-size: 21px;
-    font-weight: 800;
+    font-family: var(--font-num);
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 700;
     color: var(--text);
-    letter-spacing: -0.02em;
   }
   .body-latest-val span {
     font-size: 13px;
@@ -2308,6 +2331,15 @@
     height: auto;
     display: block;
   }
+
+  :focus-visible {
+    outline: 3px solid var(--plate-yellow);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; scroll-behavior: auto !important; }
+  }
 </style>
 </head>
 <body>
@@ -2319,7 +2351,7 @@
 
   <!-- TAB 1: WORKOUT LOG -->
   <div id="viewLog">
-    <div class="card">
+    <div class="card week-board">
       <div class="summary-row">
         <div class="summary-date-wrap">
           <button type="button" class="nav-arrow" id="btnPrevWeek" aria-label="이전 주"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
@@ -2335,7 +2367,7 @@
       <div class="timer-mini-row">
         <div class="timer-mini-left">
           <span class="timer-mini-icon" style="display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="13" r="8"></circle>
               <path d="M12 9v4l2.5 2"></path>
               <path d="M9 2h6"></path>
@@ -2390,10 +2422,10 @@
       <div class="cal-legend">
         <span>적음</span>
         <span class="cal-swatch" style="background:var(--surface-sub);border:1px solid var(--border);"></span>
-        <span class="cal-swatch" style="background:#ECEEEF;"></span>
-        <span class="cal-swatch" style="background:#C6CBD2;"></span>
-        <span class="cal-swatch" style="background:#5E646E;"></span>
-        <span class="cal-swatch" style="background:#191F28;"></span>
+        <span class="cal-swatch" style="background:var(--cal-1);"></span>
+        <span class="cal-swatch" style="background:var(--cal-2);"></span>
+        <span class="cal-swatch" style="background:var(--cal-3);"></span>
+        <span class="cal-swatch" style="background:var(--cal-4);"></span>
         <span>많음</span>
       </div>
     </div>
@@ -2579,7 +2611,7 @@
       <h2 class="sheet-title" id="timerModalTitle">타이머</h2>
       <div class="timer-modal-head-right">
         <button type="button" class="timer-icon-btn active" id="btnTimerSound" aria-pressed="true" title="알림 소리 켜기/끄기">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#191F28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
             <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
           </svg>
@@ -3045,6 +3077,15 @@
     const rounded = Math.round(vol);
     if (rounded >= 1000) return `${(rounded / 1000).toFixed(1)}톤`;
     return `${rounded.toLocaleString()}kg`;
+  }
+
+  function plateClass(kg) {
+    if (!(kg > 0)) return "p-none";
+    if (kg >= 50) return "p-red";
+    if (kg >= 40) return "p-blue";
+    if (kg >= 30) return "p-yellow";
+    if (kg >= 20) return "p-green";
+    return "p-white";
   }
 
   function calcCurrentStreak(allLogs) {
@@ -3888,7 +3929,7 @@
       }
     });
 
-    weekStats.innerHTML = `이번 주 <strong>${weekDaysActive.size}일</strong> · ${weekSets}세트 · ${weekMins}분`;
+    weekStats.innerHTML = `<span>이번 주 <strong>${weekDaysActive.size}일</strong></span><span>${weekSets}세트</span><span>${weekMins}분</span>`;
 
     weekStrip.innerHTML = "";
     weekDates.forEach(ymd => {
@@ -3966,14 +4007,21 @@
           const r = parseFloat(s.reps);
           if (!isNaN(w) && !isNaN(r)) vol += w * r;
         });
-        const volText = vol > 0 ? ` · 총 ${Math.round(vol).toLocaleString()}kg` : "";
+        const volText = vol > 0 ? `, 총 ${Math.round(vol).toLocaleString()}kg` : "";
         metricHtml = `<div class="log-metric num">총 ${sets.length}세트${volText}</div>`;
         if (sets.length) {
-          pillsHtml = `<div class="set-pills num">` + sets.map((s, idx) => {
-            const w = s.weight !== "" && s.weight !== null && s.weight !== undefined ? `${s.weight}kg` : "맨몸";
-            const r = s.reps ? `${s.reps}회` : "";
-            return `<span class="set-pill">${idx + 1}세트 ${w}${r ? " × " + r : ""}</span>`;
-          }).join("") + `</div>`;
+          pillsHtml = `<div class="plate-scroll"><div class="plate-bar" role="list">` + sets.map((set, idx) => {
+            const kg = parseFloat(set.weight);
+            const loaded = kg > 0;
+            const height = loaded ? Math.round(36 + Math.min(kg, 80) * 0.42) : 36;
+            const face = loaded ? escapeHtml(set.weight) : "맨몸";
+            const reps = set.reps ? `${escapeHtml(set.reps)}회` : "-";
+            const label = `${idx + 1}세트 ${loaded ? face + "kg" : face} ${reps}`;
+            return `<div class="plate-set" role="listitem" aria-label="${label}">
+              <div class="plate-slot"><span class="plate ${plateClass(kg)}" style="height:${height}px">${face}</span></div>
+              <span class="plate-reps">${reps}</span>
+            </div>`;
+          }).join("") + `</div></div>`;
         }
       } else {
         const parts = [];
@@ -4002,10 +4050,10 @@
               <span class="cat-badge ${catCls}">${catLabel}</span>
             </div>
             ${metricHtml}
-            ${pillsHtml}
-            ${memoHtml}
           </div>
         </div>
+        ${pillsHtml}
+        ${memoHtml}
         ${muscleHtml}
         <div class="log-actions">
           <button type="button" class="btn-video" data-action="video">
@@ -5105,7 +5153,7 @@
   });
 
   const BELL_ON_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>`;
-  const BELL_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8B95A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"></path><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path d="m2 2 20 20"></path></svg>`;
+  const BELL_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"></path><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path d="m2 2 20 20"></path></svg>`;
 
   btnTimerSound.addEventListener("click", () => {
     timerSoundOn = !timerSoundOn;
