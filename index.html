@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GymLog</title>
+<link rel="stylesheet" href="fonts/WantedSansVariable.css">
 <style>
-  @font-face { font-family: 'Pretendard Variable'; font-weight: 45 920; font-display: swap; src: url('fonts/PretendardVariable.woff2') format('woff2'); }
-
   :root {
-    --font: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    --font: 'Wanted Sans Variable', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
     --font-num: var(--font);
     --bg: #F4F5F7;
     --surface: #FFFFFF;
@@ -85,6 +84,10 @@
     line-height: 1.45;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
   }
 
   .num {
