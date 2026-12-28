@@ -2402,6 +2402,8 @@
   .kpi-info::after { content: ""; position: absolute; inset: -14px; }
   .kpi-tip { position: absolute; top: 24px; left: 0; z-index: 5; width: max-content; white-space: nowrap; padding: 9px 16px; border-radius: 999px; background: var(--text); color: var(--surface); font-size: 10px; font-weight: 600; line-height: 1.45; }
   .kpi-tip[hidden] { display: none; }
+  .backup-desc { margin: 6px 0 4px; font-size: 13px; color: var(--text-muted); }
+  #backupCard .body-toggle-all { height: 44px; }
   .kpi-tip::before { content: ""; position: absolute; bottom: 100%; left: var(--tip-arrow, 58px); transform: translateX(-50%); border: 6px solid transparent; border-top: 0; border-bottom-color: var(--text); }
 </style>
 </head>
@@ -2524,6 +2526,16 @@
         인바디 사진 보내서 자동 입력하기
       </a>
     </div>
+
+    <div class="card" id="backupCard">
+      <span class="section-title">데이터 백업</span>
+      <p class="backup-desc">기록은 이 브라우저에만 저장돼요. 파일로 내보내 두면 다시 가져올 수 있어요.</p>
+      <div class="body-list-actions">
+        <button type="button" class="body-toggle-all" id="btnExport">내보내기</button>
+        <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="백업 파일 선택" />
+    </div>
   </div>
 
   <!-- TAB 3: YOUTUBE VIDEO SEARCH -->
@@ -2531,7 +2543,7 @@
     <div class="card" style="padding: 16px;">
       <div class="suggest-wrap">
         <form class="search-box" id="ytForm">
-          <input type="text" class="search-input" id="ytInput" placeholder="운동 이름 검색 (예: 스미스, 힙쓰러스트)" autocomplete="off" />
+          <input type="text" class="search-input" id="ytInput" placeholder="운동 이름 검색" autocomplete="off" />
           <button type="submit" class="btn-search">검색</button>
         </form>
         <div class="suggest-list hidden" id="ytSuggestList" role="listbox" aria-label="운동 검색 추천"></div>
@@ -4109,7 +4121,7 @@
         }
       } else {
         const parts = [];
-        if (item.durationMin) parts.push(`${item.durationMin}분`);
+        if (item.durationMin) parts.push(`${escapeHtml(item.durationMin)}분`);
         if (item.subMetric) parts.push(escapeHtml(item.subMetric));
         metricHtml = `<div class="log-metric num"><span class="cat-badge ${catCls}">${catLabel}</span>, ${parts.join(", ") || "완료"}</div>`;
       }
@@ -4865,6 +4877,84 @@
   });
 
   // YouTube search
+  // ===== 백업: 내보내기 / 가져오기 =====
+  const importFile = document.getElementById("importFile");
+  const isDataKey = k => k.startsWith(PREFIX) || k.startsWith(BODY_PREFIX);
+
+  async function exportData() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!isDataKey(k) && k !== QUICK_STORAGE_KEY) continue;
+      try { data[k] = JSON.parse(localStorage.getItem(k)); } catch (_) {}
+    }
+    if (!Object.keys(data).length) { openDialog({ title: "내보낼 기록이 아직 없어요" }); return; }
+    const name = `gymlog-${toYMD(new Date())}.json`;
+    const blob = new Blob([JSON.stringify({ app: "gymlog", version: 1, data }, null, 2)], { type: "application/json" });
+    // 휴대폰에서는 공유 창(파일에 저장 등)을, 그 밖에서는 내려받기를 쓴다
+    const file = new File([blob], name, { type: blob.type });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // 앱이 그대로 읽을 수 있는 모양의 값만 받는다
+  function isValidEntry(k, v) {
+    if (k === QUICK_STORAGE_KEY) return Array.isArray(v);
+    if (!v || typeof v !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return false;
+    if (k.startsWith(BODY_PREFIX)) return k === BODY_PREFIX + v.date;
+    return k.startsWith(PREFIX) && k === PREFIX + v.id && typeof v.name === "string"
+      && ["weight", "cardio", "recovery"].includes(v.category)
+      && (v.sets === undefined || Array.isArray(v.sets) && v.sets.every(x => x && typeof x === "object"));
+  }
+
+  function importData(text) {
+    let entries = [];
+    try {
+      const file = JSON.parse(text);
+      if (file && file.app === "gymlog") entries = Object.entries(file.data).filter(([k, v]) => isValidEntry(k, v));
+    } catch (_) {}
+    if (!entries.length) {
+      openDialog({ title: "가져올 수 없는 파일이에요", desc: "GymLog에서 내보낸 파일을 골라 주세요." });
+      return;
+    }
+    const logCount = entries.filter(([k]) => k.startsWith(PREFIX)).length;
+    const bodyCount = entries.filter(([k]) => k.startsWith(BODY_PREFIX)).length;
+    openDialog({
+      title: "기록을 가져올까요?",
+      desc: `운동 ${logCount}개, 체중·인바디 ${bodyCount}개\n같은 기록은 파일 내용으로 바뀌고, 나머지는 그대로 남아요.`,
+      cancelText: "취소",
+      confirmText: "가져오기",
+      onConfirm: () => {
+        try {
+          entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
+        } catch (_) {
+          openDialog({ title: "저장 공간이 부족해 일부만 가져왔어요" });
+        }
+        QUICK_PRESETS = loadQuickPresets();
+        renderQuickChips();
+        renderMain();
+        renderStats();
+      }
+    });
+  }
+
+  document.getElementById("btnExport").addEventListener("click", exportData);
+  document.getElementById("btnImport").addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", () => {
+    const f = importFile.files[0];
+    importFile.value = "";
+    if (f) f.text().then(importData);
+  });
+
   function renderYtTags() {
     ytTags.innerHTML = "";
     YT_TAGS.forEach(tag => {
@@ -4888,6 +4978,8 @@
 
     const normQ = query.toLowerCase().replace(/\s+/g, "");
     let matchedCount = 0;
+    const generic = ["덤벨", "바벨", "스미스", "하체", "상체", "어깨", "가슴", "등", "복근", "코어", "유산소", "계단", "스트레칭"];
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     cards.forEach(a => {
       const ex = (a.dataset.ex || "").toLowerCase();
       if (ex === "__always__") {
@@ -4900,7 +4992,9 @@
         return;
       }
       const normEx = ex.replace(/\s+/g, "");
-      const ok = normEx.includes(normQ) || normQ.split("").length >= 2 && ex.split(" ").some(w => w && normQ.includes(w));
+      const ok = normEx.includes(normQ)
+        || words.every(w => normEx.includes(w))
+        || ex.split(" ").some(w => w && !generic.includes(w) && normQ.includes(w));
       a.classList.toggle("hidden", !ok);
       if (ok) matchedCount++;
     });
