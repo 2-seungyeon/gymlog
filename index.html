@@ -1564,8 +1564,9 @@
   }
 
   .dialog-btn.danger {
-    background: #C92A35;
-    color: #FFFFFF;
+    background: var(--danger-weak);
+    color: var(--danger);
+    font-weight: 700;
   }
 
   .sheet-head {
@@ -2317,6 +2318,34 @@
     outline: none;
     border-color: var(--blue);
   }
+
+  /* sets stay on one row and scroll sideways, bleeding to the card edge */
+  .set-grid {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -18px;
+    padding: 0 18px;
+  }
+  .set-grid::-webkit-scrollbar { display: none; }
+  .set-cell { flex: 0 0 72px; }
+  .log-card { touch-action: pan-x pan-y; }
+
+
+  .today-pill {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid #CDD2DA;
+    font-weight: 700;
+    padding: 8px 15px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .today-pill { border-color: #474D59; }
+  }
+
+  /* no page zoom: pinch and double-tap off; 16px fields so iOS doesn't zoom in on focus */
+  html { touch-action: pan-x pan-y; }
+  input, select, textarea { font-size: 16px !important; }
 </style>
 </head>
 <body>
@@ -2728,6 +2757,10 @@
 
 <script>
 (function () {
+  // iOS Safari ignores user-scalable=no, so cancel its pinch gestures directly
+  ["gesturestart", "gesturechange"].forEach(type =>
+    document.addEventListener(type, e => e.preventDefault(), { passive: false }));
+
   const PREFIX = "wlog:";
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -3633,6 +3666,12 @@
       const items = Array.from(container.querySelectorAll(itemSelector));
       const dragIdx = items.indexOf(dragging);
       const overIdx = items.indexOf(over);
+      // Swap only once the finger passes the other item's middle. Items differ in size, so
+      // swapping on first contact leaves the finger on the other item and they flip back and forth.
+      const box = over.getBoundingClientRect();
+      const stacked = box.width > container.clientWidth / 2;
+      const past = stacked ? y - (box.top + box.height / 2) : x - (box.left + box.width / 2);
+      if (dragIdx < overIdx ? past < 0 : past > 0) return;
       if (dragIdx < overIdx) {
         container.insertBefore(dragging, over.nextSibling);
       } else {
@@ -3934,7 +3973,6 @@
         metricHtml = `<div class="log-metric num">${parts.join(" · ") || "완료"}</div>`;
       }
 
-      const memoHtml = item.memo ? `<div class="log-memo">${escapeHtml(item.memo)}</div>` : "";
       const mTags = inferMuscleTags(item.name, item.category);
       const muscleHtml = mTags.length
         ? `<div class="muscle-tags">${mTags.map(t => `<span class="muscle-tag">${escapeHtml(t)}</span>`).join("")}</div>`
@@ -3952,7 +3990,6 @@
               <span class="cat-badge ${catCls}">${catLabel}</span>
             </div>
             ${metricHtml}
-            ${memoHtml}
           </div>
           <div class="action-right">
             <button type="button" class="btn-more" data-action="more" aria-label="더보기" aria-expanded="false">
@@ -3967,7 +4004,7 @@
         ${pillsHtml}
         <div class="log-foot">
           ${muscleHtml || "<span></span>"}
-          <button type="button" class="btn-video" data-action="video"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>자세 영상 보기</button>
+          <button type="button" class="btn-video" data-action="video"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>자세 영상</button>
         </div>
       `;
 
