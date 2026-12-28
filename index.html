@@ -16,6 +16,7 @@
     --blue: #0066FF;
     --blue-press: #0052CC;
     --blue-weak: #E5F0FF;
+    --blue-ink: #0052CC;
     --board: #0066FF;
     --text: #17191E;
     --text-sub: #50555F;
@@ -48,6 +49,7 @@
       --blue: #4D94FF;
       --blue-press: #3D80E6;
       --blue-weak: rgba(77, 148, 255, 0.16);
+      --blue-ink: #7FB1FF;
       --board: #0066FF;
       --text: #F1F2F4;
       --text-sub: #BDC1C9;
@@ -444,7 +446,7 @@
   }
 
   .cat-badge {
-    font-size: 12px;
+    font-size: inherit;
     font-weight: 500;
     color: var(--text-muted);
   }
@@ -808,7 +810,7 @@
   .timer-status-badge.running {
     display: inline-block;
     background: var(--accent-weak);
-    color: var(--accent);
+    color: var(--blue-ink);
   }
 
   .timer-status-badge.paused {
@@ -1240,7 +1242,7 @@
   .prev-hint {
     font-size: 12px;
     font-weight: 600;
-    color: var(--blue);
+    color: var(--blue-ink);
     background: var(--blue-weak);
     padding: 7px 11px;
     border-radius: 10px;
@@ -1310,7 +1312,7 @@
 
   .suggest-meta.recent {
     background: var(--blue-weak);
-    color: var(--blue);
+    color: var(--blue-ink);
   }
 
   .suggest-meta.weight {
@@ -1332,7 +1334,7 @@
     margin-top: 14px;
     border: none;
     background: var(--blue-weak);
-    color: var(--blue);
+    color: var(--blue-ink);
     font-family: inherit;
     font-size: 14px;
     font-weight: 700;
@@ -1617,7 +1619,7 @@
   .cat-tab.active {
     border: 1.5px solid var(--blue);
     background: var(--blue-weak);
-    color: var(--blue);
+    color: var(--blue-ink);
   }
 
   .field-label {
@@ -2286,7 +2288,6 @@
   .log-memo { margin-top: 3px; font-size: 13px; }
   .log-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
   .log-card .muscle-tags { margin: 0 0 7px; gap: 4px 8px; }
-  .muscle-tag { color: #9AA0AB; }
   .muscle-tag::before { content: "#"; margin-right: 1px; }
   .btn-video { flex: 0 0 auto; background: var(--surface-chip); color: var(--text); padding: 8px 13px 8px 10px; border-radius: 999px; gap: 5px; }
 
@@ -2365,8 +2366,9 @@
   }
 
   .btn-add-set { color: var(--text); }
+  .cal-cell.lv3, .cal-cell.lv3 .cal-today-tag { color: #06152E; }
   @media (prefers-color-scheme: dark) {
-    .cal-cell.lv3 .cal-today-tag { color: #FFFFFF; }
+    .cal-cell.lv3, .cal-cell.lv3 .cal-today-tag { color: #FFFFFF; }
   }
 
   /* touch targets: at least about 44px to the finger, without making the controls look bigger */
@@ -2381,6 +2383,18 @@
   .quick-chip { min-height: 40px; }
   .cat-tab, .btn-add-set, .btn-copy-prev { min-height: 44px; }
   .quick-reset-link { padding: 11px 8px; }
+
+  /* save stays in reach while the log form scrolls */
+  #modalBackdrop .sheet { scroll-padding-bottom: 90px; }
+  .sheet-foot { position: sticky; bottom: -22px; z-index: 20; margin: 8px -18px -22px; padding: 10px 18px 22px; background: var(--surface); }
+  .sheet-foot .btn-save { margin-top: 0; }
+
+  .pr-chart-wrap { max-width: 420px; margin: 0 auto; }
+
+  .sheet:focus, .timer-modal-card:focus, .dialog-card:focus { outline: none; }
+
+  #logContainer .empty-box { padding: 22px 20px; }
+  .empty-box .btn-copy-prev { margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -2446,13 +2460,13 @@
       </div>
       <div class="stats-kpi-grid" id="statsKpiGrid"></div>
       <div class="cal-dow-row">
-        <span class="cal-dow">일</span>
         <span class="cal-dow">월</span>
         <span class="cal-dow">화</span>
         <span class="cal-dow">수</span>
         <span class="cal-dow">목</span>
         <span class="cal-dow">금</span>
         <span class="cal-dow">토</span>
+        <span class="cal-dow">일</span>
       </div>
       <div class="cal-grid" id="statsCalGrid"></div>
       <div class="cal-legend">
@@ -2737,7 +2751,7 @@
     <label class="field-label" for="inpMemo">메모 (선택)</label>
     <input type="text" class="text-input" id="inpMemo" placeholder="예: 자극 좋음, 종아리 집중 풀기" />
 
-    <button type="button" class="btn-save" id="btnSaveLog">저장하기</button>
+    <div class="sheet-foot"><button type="button" class="btn-save" id="btnSaveLog">저장하기</button></div>
   </div>
 </div>
 
@@ -3135,7 +3149,7 @@
     `;
 
     // Calendar grid
-    const firstDay = new Date(statsYear, statsMonth, 1).getDay();
+    const firstDay = (new Date(statsYear, statsMonth, 1).getDay() + 6) % 7; // Monday first, like the week strip
     const lastDate = new Date(statsYear, statsMonth + 1, 0).getDate();
     statsCalGrid.innerHTML = "";
     for (let i = 0; i < firstDay; i++) {
@@ -3314,7 +3328,7 @@
         { k: "all", label: "전체" }
       ].map(b => `<button type="button" class="body-range-btn${bodyRange === b.k ? " active" : ""}" data-brange="${b.k}">${b.label}</button>`).join("");
 
-      const noteText = sampled ? `${filtered.length}건 중 주요 ${MAX_PTS}개 지점` : `${filtered.length}건`;
+      const noteText = sampled ? `${filtered.length}건 중 ${MAX_PTS}건 표시` : `${filtered.length}건`;
 
       chartHtml = `
         <div class="body-range-row">
@@ -3405,6 +3419,7 @@
       inpBodyMemo.value = "";
       btnDeleteBody.classList.add("hidden");
     }
+    bodySnapshot = bodyFormState();
     bodyModalBackdrop.classList.add("open");
     fabWrap.classList.add("hidden");
   }
@@ -3427,7 +3442,7 @@
   if (btnCloseBodyModal) btnCloseBodyModal.addEventListener("click", closeBodyModal);
   if (bodyModalBackdrop) {
     bodyModalBackdrop.addEventListener("click", e => {
-      if (e.target === bodyModalBackdrop) closeBodyModal();
+      if (e.target === bodyModalBackdrop) leaveBodyForm();
     });
   }
   if (btnSaveBody) {
@@ -3535,7 +3550,7 @@
     const latestVal = series[series.length - 1].value;
     const diff = Math.round((latestVal - firstVal) * 10) / 10;
     const diffText = series.length >= 2
-      ? (diff > 0 ? `+${diff}${unit}` : diff < 0 ? `${diff}${unit}` : "유지")
+      ? `최근 ${series.length}회 ` + (diff > 0 ? `+${diff}${unit}` : diff < 0 ? `${diff}${unit}` : "유지")
       : `${series.length}회 기록`;
 
     const maxVal = Math.max(1, ...series.map(pt => pt.value));
@@ -3951,7 +3966,7 @@
       logContainer.innerHTML = `
         <div class="empty-box">
           <div class="empty-title">아직 기록이 없어요</div>
-          <p class="empty-desc">아래 버튼이나 위 빠른 추가를 눌러 운동을 남겨보세요</p>
+          ${lastDate ? "" : `<p class="empty-desc">아래 버튼이나 위 빠른 추가를 눌러 운동을 남겨보세요</p>`}
           ${lastDate ? `<button type="button" class="btn-copy-prev" id="btnCopyPrev">${lastLabel}</button>` : ""}
         </div>
       `;
@@ -3991,7 +4006,7 @@
           if (!isNaN(w) && !isNaN(r)) vol += w * r;
         });
         const volText = vol > 0 ? `, 총 ${Math.round(vol).toLocaleString()}kg` : "";
-        metricHtml = `<div class="log-metric num">${sets.length}세트${volText}</div>`;
+        metricHtml = `<div class="log-metric num"><span class="cat-badge ${catCls}">${catLabel}</span>, ${sets.length}세트${volText}</div>`;
         if (sets.length) {
           pillsHtml = `<div class="set-grid num">` + sets.map(set => {
             const kg = set.weight !== "" && set.weight != null ? `${escapeHtml(set.weight)}<small>kg</small>` : "맨몸";
@@ -4003,7 +4018,7 @@
         const parts = [];
         if (item.durationMin) parts.push(`${item.durationMin}분`);
         if (item.subMetric) parts.push(escapeHtml(item.subMetric));
-        metricHtml = `<div class="log-metric num">${parts.join(", ") || "완료"}</div>`;
+        metricHtml = `<div class="log-metric num"><span class="cat-badge ${catCls}">${catLabel}</span>, ${parts.join(", ") || "완료"}</div>`;
       }
 
       const mTags = inferMuscleTags(item.name, item.category);
@@ -4020,7 +4035,6 @@
           <div class="log-info">
             <div class="log-title-row">
               <span class="log-name">${escapeHtml(item.name)}</span>
-              <span class="cat-badge ${catCls}">${catLabel}</span>
             </div>
             ${metricHtml}
           </div>
@@ -4116,7 +4130,7 @@
     autoBtn.type = "button";
     autoBtn.className = "thumb-opt" + (!thumbManuallyPicked ? " active" : "");
     autoBtn.innerHTML = `
-      <div class="thumb-box" style="width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--blue-weak);color:var(--blue);font-weight:700;font-size:12px;">자동</div>
+      <div class="thumb-box" style="width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--blue-weak);color:var(--blue-ink);font-weight:700;font-size:12px;">자동</div>
       <span>자동</span>
     `;
     autoBtn.addEventListener("click", () => {
@@ -4550,11 +4564,11 @@
       row.innerHTML = `
         <span class="set-idx num">${idx + 1}세트</span>
         <div class="unit-box">
-          <input type="text" inputmode="decimal" placeholder="0" value="${escapeHtml(s.weight)}" data-field="weight" />
+          <input type="text" inputmode="decimal" placeholder="0" value="${escapeHtml(s.weight)}" data-field="weight" aria-label="${idx + 1}세트 무게(kg)" />
           <span class="unit-label">kg</span>
         </div>
         <div class="unit-box">
-          <input type="text" inputmode="text" placeholder="12" value="${escapeHtml(s.reps)}" data-field="reps" />
+          <input type="text" inputmode="text" placeholder="12" value="${escapeHtml(s.reps)}" data-field="reps" aria-label="${idx + 1}세트 횟수" />
           <span class="unit-label">회</span>
         </div>
         <button type="button" class="btn-rm-set" aria-label="세트 삭제" style="display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l14 0" /></svg></button>
@@ -4599,6 +4613,7 @@
     renderModalMuscleTags();
     renderSets();
     if (preset) applyLastRecordHint(preset.name);
+    logSnapshot = logFormState();
     modalBackdrop.classList.add("open");
     fabWrap.classList.add("hidden");
   }
@@ -4626,9 +4641,24 @@
     setModalCategory(item.category || "weight");
     renderThumbPicker();
     renderModalMuscleTags();
+    logSnapshot = logFormState();
     modalBackdrop.classList.add("open");
     fabWrap.classList.add("hidden");
   }
+
+  // Leaving by the backdrop or Esc asks first when something was typed
+  let logSnapshot = "";
+  let bodySnapshot = "";
+  const logFormState = () => JSON.stringify([modalCategory, inpName.value, inpMemo.value, inpCardioMin.value,
+    inpCardioSub.value, inpRecMin.value, modalSets, thumbManuallyPicked && modalThumb]);
+  const bodyFormState = () => JSON.stringify([inpBodyDate, inpBodyWeight, inpBodyMuscle, inpBodyFat, inpBodyMemo].map(el => el.value));
+
+  function leaveForm(dirty, close) {
+    if (!dirty) { close(); return; }
+    openDialog({ title: "작성을 그만둘까요?", desc: "입력한 내용은 저장되지 않아요.", cancelText: "계속 작성", confirmText: "그만두기", danger: true, onConfirm: close });
+  }
+  const leaveLogForm = () => leaveForm(logFormState() !== logSnapshot, closeModal);
+  const leaveBodyForm = () => leaveForm(bodyFormState() !== bodySnapshot, closeBodyModal);
 
   function closeModal() {
     hideSuggestions();
@@ -4639,7 +4669,7 @@
   document.getElementById("btnOpenAdd").addEventListener("click", () => openAddModal(null));
   document.getElementById("btnCloseModal").addEventListener("click", closeModal);
   modalBackdrop.addEventListener("click", e => {
-    if (e.target === modalBackdrop) closeModal();
+    if (e.target === modalBackdrop) leaveLogForm();
   });
 
   document.getElementById("btnSaveLog").addEventListener("click", () => {
@@ -4766,7 +4796,8 @@
     customBox.innerHTML = `
       <div class="card" style="padding:14px 16px;margin-bottom:12px;">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;">${matchedCount > 0 ? "일치하는 바로가기 링크를 아래에 추렸어요" : "직접 입력한 운동 검색어"}</div>
-        <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;">목록에 없는 검색어는 아래 문구를 길게 눌러 복사한 뒤 <b>유튜브 바로 열기</b>에 붙여넣어 주세요.</div>
+        <a class="btn-save" href="https://www.youtube.com/results?search_query=${encodeURIComponent(searchPhrase)}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin:8px 0 10px;">유튜브에서 검색</a>
+        <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;">열리지 않으면 아래 문구를 길게 눌러 복사한 뒤 <b>유튜브 바로 열기</b>에 붙여넣어 주세요.</div>
         <div style="background:var(--surface-chip);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--text);user-select:text;-webkit-user-select:text;">${escapeHtml(searchPhrase)}</div>
       </div>
     `;
@@ -5169,7 +5200,46 @@
       lockedAt = null;
     }
   }
-  const popupWatcher = new MutationObserver(syncScrollLock);
+  // Move focus into a popup, keep it there, and give it back on close
+  const openStack = [];
+  function syncPopupFocus() {
+    popups.forEach(el => {
+      const at = openStack.findIndex(x => x.el === el);
+      if (el.classList.contains("open") && at < 0) {
+        openStack.push({ el, from: document.activeElement });
+      } else if (!el.classList.contains("open") && at >= 0) {
+        const [gone] = openStack.splice(at, 1);
+        setInert();
+        if (gone.from && gone.from.isConnected) gone.from.focus({ preventScroll: true });
+      }
+    });
+    setInert();
+    const top = openStack[openStack.length - 1];
+    if (top && !top.el.contains(document.activeElement)) {
+      const card = top.el.firstElementChild;
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+    }
+  }
+  function setInert() {
+    const top = openStack[openStack.length - 1];
+    document.querySelectorAll(".app, .bottom-nav, .fab-wrap").forEach(el => { el.inert = !!top; });
+    popups.forEach(el => { el.inert = !!top && el !== top.el && el.classList.contains("open"); });
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || e.isComposing) return;
+    const top = openStack[openStack.length - 1];
+    if (!top) return;
+    const list = top.el.querySelector(".suggest-list:not(.hidden)");
+    if (list) { list.classList.add("hidden"); return; }
+    if (top.el === dialogBackdrop) (dialogCancel.classList.contains("hidden") ? dialogConfirm : dialogCancel).click();
+    else if (top.el === modalBackdrop) leaveLogForm();
+    else if (top.el.id === "bodyModalBackdrop") leaveBodyForm();
+    else top.el.querySelector(".btn-close").click();
+  });
+
+  const popupWatcher = new MutationObserver(() => { syncScrollLock(); syncPopupFocus(); });
   popups.forEach(el => popupWatcher.observe(el, { attributes: true, attributeFilter: ["class"] }));
 
   renderTimer();
