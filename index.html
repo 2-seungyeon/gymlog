@@ -2396,7 +2396,8 @@
   #logContainer .empty-box { padding: 22px 20px; }
   .empty-box .btn-copy-prev { margin-top: 6px; }
 
-  .stats-kpi { position: relative; }
+  .stats-kpi, .pr-head { position: relative; }
+  .kpi-info.hidden { display: none; }
   .kpi-info { position: relative; display: inline-flex; vertical-align: -3px; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
   .kpi-info::after { content: ""; position: absolute; inset: -14px; }
   .kpi-tip { position: absolute; top: 24px; left: 0; z-index: 5; width: max-content; white-space: nowrap; padding: 9px 16px; border-radius: 999px; background: var(--text); color: var(--surface); font-size: 10px; font-weight: 600; line-height: 1.45; }
@@ -2478,7 +2479,6 @@
       <div class="cal-grid" id="statsCalGrid"></div>
       <div class="cal-legend">
         <span>적음</span>
-        <span class="cal-swatch" style="background:var(--surface-sub);border:1px solid var(--border);"></span>
         <span class="cal-swatch" style="background:var(--cal-1);"></span>
         <span class="cal-swatch" style="background:var(--cal-2);"></span>
         <span class="cal-swatch" style="background:var(--cal-3);"></span>
@@ -2498,7 +2498,8 @@
 
     <div class="card">
       <div class="pr-head">
-        <span class="section-title">운동별 최고 기록</span>
+        <div class="pr-title"><span class="section-title">운동별 최고 기록</span><button type="button" class="kpi-info pr-info hidden" aria-label="최고 기록 설명" aria-expanded="false" aria-controls="prTip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg></button></div>
+        <div class="kpi-tip" id="prTip" role="status" hidden></div>
         <div class="pr-metric-tabs hidden" id="prMetricTabs">
           <button type="button" class="pr-metric-btn active" data-metric="maxWeight">최고 무게</button>
           <button type="button" class="pr-metric-btn" data-metric="volume">총 볼륨</button>
@@ -3107,21 +3108,34 @@
   }
 
   // 설명 말풍선: i를 누르면 열고, 다른 곳을 누르거나 Esc로 닫기
-  function setKpiTip(open) {
-    const btn = statsKpiGrid.querySelector(".kpi-info");
-    if (!btn) return;
-    btn.setAttribute("aria-expanded", String(open));
-    const tip = document.getElementById("volumeTip");
-    tip.hidden = !open;
-    // 꼬리는 i 아이콘 가운데를 가리킨다
-    tip.style.setProperty("--tip-arrow", `${btn.offsetLeft + btn.offsetWidth / 2}px`);
+  function setKpiTip(target) {
+    document.querySelectorAll(".kpi-info").forEach(btn => {
+      const tip = document.getElementById(btn.getAttribute("aria-controls"));
+      const open = btn === target;
+      btn.setAttribute("aria-expanded", String(open));
+      tip.hidden = !open;
+      if (open) placeKpiTip(btn, tip);
+    });
+  }
+  // 말풍선은 카드 밖으로 나가지 않게 두고, 꼬리는 i 아이콘 가운데를 가리킨다
+  function placeKpiTip(btn, tip) {
+    const box = tip.offsetParent.getBoundingClientRect();
+    const card = btn.closest(".card").getBoundingClientRect();
+    const icon = btn.getBoundingClientRect();
+    const center = icon.left + icon.width / 2;
+    const width = tip.offsetWidth;
+    const want = btn.closest(".stats-kpi") ? box.left : center - width / 2;
+    const left = Math.max(card.left + 12, Math.min(want, card.right - 12 - width));
+    tip.style.left = `${left - box.left}px`;
+    tip.style.top = `${icon.bottom - box.top + 9}px`;
+    tip.style.setProperty("--tip-arrow", `${center - left}px`);
   }
   document.addEventListener("click", (e) => {
     const btn = e.target.closest(".kpi-info");
-    setKpiTip(!!btn && btn.getAttribute("aria-expanded") !== "true");
+    setKpiTip(btn && btn.getAttribute("aria-expanded") !== "true" ? btn : null);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") setKpiTip(false);
+    if (e.key === "Escape") setKpiTip(null);
   });
 
   function renderStats() {
@@ -3159,8 +3173,9 @@
         <div class="stats-kpi-sub num">총 ${monthLogs.length}개 기록</div>
       </div>
       <div class="stats-kpi">
-        <div class="stats-kpi-label">연속 출석</div>
+        <div class="stats-kpi-label">연속 출석<button type="button" class="kpi-info" aria-label="연속 출석 설명" aria-expanded="false" aria-controls="streakTip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg></button></div>
         <div class="stats-kpi-value num">${streak}일</div>
+        <div class="kpi-tip" id="streakTip" role="status" hidden>오늘 기록 전에는 어제까지로 계산</div>
               </div>
       <div class="stats-kpi">
         <div class="stats-kpi-label">월 총 볼륨<button type="button" class="kpi-info" aria-label="월 총 볼륨 설명" aria-expanded="false" aria-controls="volumeTip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg></button></div>
@@ -3513,6 +3528,16 @@
     });
   }
 
+  // 최고 기록 설명은 보고 있는 지표에 맞춰 바꾼다 (기록이 없으면 버튼을 숨김)
+  function setPrInfo(text) {
+    const btn = document.querySelector(".pr-info");
+    const tip = document.getElementById("prTip");
+    btn.classList.toggle("hidden", !text);
+    btn.setAttribute("aria-expanded", "false");
+    tip.hidden = true;
+    tip.textContent = text;
+  }
+
   function renderPrSection(allLogs) {
     const byName = new Map();
     allLogs.forEach(item => {
@@ -3530,6 +3555,7 @@
 
     if (!entries.length) {
       prMetricTabs.classList.add("hidden");
+      setPrInfo("");
       prContent.innerHTML = `<div class="empty-box" style="padding:20px 12px;"><div class="empty-title">기록이 쌓이면 그래프가 열려요</div><p class="empty-desc">운동을 추가하면 최고 기록과 날짜별 추이를 보여드려요</p></div>`;
       return;
     }
@@ -3541,6 +3567,9 @@
     const current = byName.get(prSelectedName);
     const isWeight = current.category === "weight";
     prMetricTabs.classList.toggle("hidden", !isWeight);
+    setPrInfo(!isWeight ? "하루 운동 시간이 가장 길었던 기록"
+      : prMetric === "volume" ? "하루 무게 × 횟수 합이 가장 컸던 기록"
+      : "가장 무거웠던 무게 기록");
     prMetricTabs.querySelectorAll(".pr-metric-btn").forEach(b => {
       b.classList.toggle("active", b.dataset.metric === prMetric);
     });
