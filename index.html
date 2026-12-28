@@ -2397,7 +2397,6 @@
   .empty-box .btn-copy-prev { margin-top: 6px; }
 
   .stats-kpi, .pr-head { position: relative; }
-  .kpi-info.pr-info { margin-left: auto; }
   .kpi-info.hidden { display: none; }
   .kpi-info { position: relative; display: inline-flex; vertical-align: -3px; margin-left: 4px; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
   .kpi-info::after { content: ""; position: absolute; inset: -14px; }
@@ -2499,9 +2498,8 @@
 
     <div class="card">
       <div class="pr-head">
-        <span class="section-title">운동별 최고 기록</span>
-        <button type="button" class="kpi-info pr-info hidden" aria-label="총 볼륨 설명" aria-expanded="false" aria-controls="prVolumeTip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg></button>
-        <div class="kpi-tip" id="prVolumeTip" role="status" hidden>하루 동안의 무게 × 횟수 합</div>
+        <div class="pr-title"><span class="section-title">운동별 최고 기록</span><button type="button" class="kpi-info pr-info hidden" aria-label="최고 기록 설명" aria-expanded="false" aria-controls="prTip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 9h.01" /><path d="M11 12h1v4h1" /></svg></button></div>
+        <div class="kpi-tip" id="prTip" role="status" hidden></div>
         <div class="pr-metric-tabs hidden" id="prMetricTabs">
           <button type="button" class="pr-metric-btn active" data-metric="maxWeight">최고 무게</button>
           <button type="button" class="pr-metric-btn" data-metric="volume">총 볼륨</button>
@@ -3530,14 +3528,14 @@
     });
   }
 
-  // "총 볼륨" 탭을 볼 때만 설명 버튼을 보여준다
-  function setPrInfo(show) {
+  // 최고 기록 설명은 보고 있는 지표에 맞춰 바꾼다 (기록이 없으면 버튼을 숨김)
+  function setPrInfo(text) {
     const btn = document.querySelector(".pr-info");
-    btn.classList.toggle("hidden", !show);
-    if (!show) {
-      btn.setAttribute("aria-expanded", "false");
-      document.getElementById("prVolumeTip").hidden = true;
-    }
+    const tip = document.getElementById("prTip");
+    btn.classList.toggle("hidden", !text);
+    btn.setAttribute("aria-expanded", "false");
+    tip.hidden = true;
+    tip.textContent = text;
   }
 
   function renderPrSection(allLogs) {
@@ -3557,7 +3555,7 @@
 
     if (!entries.length) {
       prMetricTabs.classList.add("hidden");
-      setPrInfo(false);
+      setPrInfo("");
       prContent.innerHTML = `<div class="empty-box" style="padding:20px 12px;"><div class="empty-title">기록이 쌓이면 그래프가 열려요</div><p class="empty-desc">운동을 추가하면 최고 기록과 날짜별 추이를 보여드려요</p></div>`;
       return;
     }
@@ -3569,7 +3567,9 @@
     const current = byName.get(prSelectedName);
     const isWeight = current.category === "weight";
     prMetricTabs.classList.toggle("hidden", !isWeight);
-    setPrInfo(isWeight && prMetric === "volume");
+    setPrInfo(!isWeight ? "하루 운동 시간이 가장 길었던 기록"
+      : prMetric === "volume" ? "하루 무게 × 횟수 합이 가장 컸던 기록"
+      : "가장 무거웠던 무게 기록");
     prMetricTabs.querySelectorAll(".pr-metric-btn").forEach(b => {
       b.classList.toggle("active", b.dataset.metric === prMetric);
     });
