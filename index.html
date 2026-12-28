@@ -2346,6 +2346,8 @@
   /* no page zoom: pinch and double-tap off; 16px fields so iOS doesn't zoom in on focus */
   html { touch-action: pan-x pan-y; }
   input, select, textarea { font-size: 16px !important; }
+
+  .modal-backdrop, .timer-modal-backdrop, .dialog-backdrop { overscroll-behavior: contain; }
 </style>
 </head>
 <body>
@@ -5117,6 +5119,27 @@
       resetAndStart(false);
     });
   });
+
+  // Freeze the page behind any open popup. iOS ignores overflow:hidden for touch, so pin the body.
+  const popups = Array.from(document.querySelectorAll(".modal-backdrop, .timer-modal-backdrop, .dialog-backdrop"));
+  let lockedAt = null;
+  function syncScrollLock() {
+    const open = popups.some(el => el.classList.contains("open"));
+    const st = document.body.style;
+    if (open && lockedAt === null) {
+      lockedAt = window.scrollY;
+      st.position = "fixed";
+      st.top = `-${lockedAt}px`;
+      st.left = "0";
+      st.right = "0";
+    } else if (!open && lockedAt !== null) {
+      st.position = st.top = st.left = st.right = "";
+      window.scrollTo(0, lockedAt);
+      lockedAt = null;
+    }
+  }
+  const popupWatcher = new MutationObserver(syncScrollLock);
+  popups.forEach(el => popupWatcher.observe(el, { attributes: true, attributeFilter: ["class"] }));
 
   renderTimer();
 
