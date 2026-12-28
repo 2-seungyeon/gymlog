@@ -19,7 +19,7 @@
     --board: #0066FF;
     --text: #17191E;
     --text-sub: #50555F;
-    --text-muted: #787E89;
+    --text-muted: #666D79;
     --border: #E8EAEE;
     --accent: #0066FF;
     --accent-weak: #E5F0FF;
@@ -51,7 +51,7 @@
       --board: #0066FF;
       --text: #F1F2F4;
       --text-sub: #BDC1C9;
-      --text-muted: #8D929D;
+      --text-muted: #9AA0AB;
       --border: #2A2D34;
       --accent: #4D94FF;
       --accent-weak: rgba(77, 148, 255, 0.16);
@@ -2363,6 +2363,24 @@
     }
     .timer-preset-btn.active { background: #545B69; }
   }
+
+  .btn-add-set { color: var(--text); }
+  @media (prefers-color-scheme: dark) {
+    .cal-cell.lv3 .cal-today-tag { color: #FFFFFF; }
+  }
+
+  /* touch targets: at least about 44px to the finger, without making the controls look bigger */
+  .today-pill, .nav-arrow, .btn-section-edit, .btn-more, .btn-video, .btn-close,
+  .btn-rm-set, .quick-edit-del, .body-range-btn, .pr-metric-btn, .btn-body-add { position: relative; }
+  .today-pill::after, .nav-arrow::after, .btn-more::after, .btn-video::after,
+  .btn-close::after, .btn-rm-set::after, .btn-body-add::after { content: ""; position: absolute; inset: -6px; }
+  .btn-section-edit::after { content: ""; position: absolute; inset: -13px -10px; }
+  .quick-edit-del::after { content: ""; position: absolute; inset: -11px -9px; }
+  .body-range-btn::after, .pr-metric-btn::after { content: ""; position: absolute; inset: -7px 0; }
+  .body-range-btn, .pr-metric-btn { padding-top: 8px; padding-bottom: 8px; }
+  .quick-chip { min-height: 40px; }
+  .cat-tab, .btn-add-set, .btn-copy-prev { min-height: 44px; }
+  .quick-reset-link { padding: 11px 8px; }
 </style>
 </head>
 <body>
@@ -2459,7 +2477,7 @@
 
     <div class="card">
       <div class="pr-head">
-        <span class="section-title">운동별 최고 기록 · 추이</span>
+        <span class="section-title">운동별 최고 기록</span>
         <div class="pr-metric-tabs hidden" id="prMetricTabs">
           <button type="button" class="pr-metric-btn active" data-metric="maxWeight">최고 무게</button>
           <button type="button" class="pr-metric-btn" data-metric="volume">총 볼륨</button>
@@ -3104,8 +3122,7 @@
       <div class="stats-kpi">
         <div class="stats-kpi-label">연속 출석</div>
         <div class="stats-kpi-value num">${streak}일</div>
-        <div class="stats-kpi-sub">${streak > 0 ? "꾸준히 잘 하고 있어요" : "오늘부터 시작해 봐요"}</div>
-      </div>
+              </div>
       <div class="stats-kpi">
         <div class="stats-kpi-label">월 총 볼륨</div>
         <div class="stats-kpi-value num">${formatVolume(totalVol)}</div>
@@ -3114,8 +3131,7 @@
       <div class="stats-kpi">
         <div class="stats-kpi-label">유산소 · 몸풀기</div>
         <div class="stats-kpi-value num">${Math.round(totalMin)}분</div>
-        <div class="stats-kpi-sub num">합산 시간</div>
-      </div>
+              </div>
     `;
 
     // Calendar grid
@@ -3333,7 +3349,7 @@
       const shortDate = fmtShort(r.date);
       return `<button type="button" class="body-row" data-bdate="${escapeHtml(r.date)}">
         <span class="body-row-date num">${escapeHtml(shortDate)}</span>
-        <span class="body-row-vals num">${parts.join(" · ") || "기록"}</span>
+        <span class="body-row-vals num">${parts.join("&ensp; ") || "기록"}</span>
       </button>`;
     }).join("") + `</div>` + (remaining > 0 || bodyListLimit > 5
       ? `<div class="body-list-actions">
@@ -3920,7 +3936,7 @@
     });
 
     const dayLogs = all.filter(x => x.date === selectedDate);
-    dayListTitle.textContent = selectedDate === todayYMD ? "오늘 한 운동" : `${fmtShort(selectedDate)} 운동`;
+    dayListTitle.textContent = selectedDate === todayYMD ? "오늘 한 운동" : "이날 한 운동";
     dayCountLabel.textContent = dayLogs.length ? `${dayLogs.length}개` : "";
 
     if (!dayLogs.length) {
@@ -3935,7 +3951,7 @@
       logContainer.innerHTML = `
         <div class="empty-box">
           <div class="empty-title">아직 기록이 없어요</div>
-          <p class="empty-desc">아래 버튼이나 위 빠른 추가를 눌러 오늘 운동을 남겨보세요</p>
+          <p class="empty-desc">아래 버튼이나 위 빠른 추가를 눌러 운동을 남겨보세요</p>
           ${lastDate ? `<button type="button" class="btn-copy-prev" id="btnCopyPrev">${lastLabel}</button>` : ""}
         </div>
       `;
@@ -3975,7 +3991,7 @@
           if (!isNaN(w) && !isNaN(r)) vol += w * r;
         });
         const volText = vol > 0 ? `, 총 ${Math.round(vol).toLocaleString()}kg` : "";
-        metricHtml = `<div class="log-metric num">총 ${sets.length}세트${volText}</div>`;
+        metricHtml = `<div class="log-metric num">${sets.length}세트${volText}</div>`;
         if (sets.length) {
           pillsHtml = `<div class="set-grid num">` + sets.map(set => {
             const kg = set.weight !== "" && set.weight != null ? `${escapeHtml(set.weight)}<small>kg</small>` : "맨몸";
@@ -3987,7 +4003,7 @@
         const parts = [];
         if (item.durationMin) parts.push(`${item.durationMin}분`);
         if (item.subMetric) parts.push(escapeHtml(item.subMetric));
-        metricHtml = `<div class="log-metric num">${parts.join(" · ") || "완료"}</div>`;
+        metricHtml = `<div class="log-metric num">${parts.join(", ") || "완료"}</div>`;
       }
 
       const mTags = inferMuscleTags(item.name, item.category);
