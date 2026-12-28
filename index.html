@@ -3666,6 +3666,12 @@
       const items = Array.from(container.querySelectorAll(itemSelector));
       const dragIdx = items.indexOf(dragging);
       const overIdx = items.indexOf(over);
+      // Swap only once the finger passes the other item's middle. Items differ in size, so
+      // swapping on first contact leaves the finger on the other item and they flip back and forth.
+      const box = over.getBoundingClientRect();
+      const stacked = box.width > container.clientWidth / 2;
+      const past = stacked ? y - (box.top + box.height / 2) : x - (box.left + box.width / 2);
+      if (dragIdx < overIdx ? past < 0 : past > 0) return;
       if (dragIdx < overIdx) {
         container.insertBefore(dragging, over.nextSibling);
       } else {
