@@ -13,26 +13,26 @@
     --surface: #FFFFFF;
     --surface-sub: #F6F7F9;
     --surface-chip: #EEF0F3;
-    --blue: #3366F0;
-    --blue-press: #2852CC;
-    --blue-weak: #EBF0FE;
-    --board: #3366F0;
+    --blue: #0066FF;
+    --blue-press: #0052CC;
+    --blue-weak: #E5F0FF;
+    --board: #0066FF;
     --text: #17191E;
     --text-sub: #50555F;
     --text-muted: #787E89;
     --border: #E8EAEE;
-    --accent: #3366F0;
-    --accent-weak: #EBF0FE;
+    --accent: #0066FF;
+    --accent-weak: #E5F0FF;
     --danger: #D9363E;
     --danger-weak: #FCEDEE;
-    --teal: #D5D9E0;
-    --orange: #8B919C;
+    --teal: var(--cal-2);
+    --orange: var(--cal-3);
     --warn: var(--text-sub);
     --warn-weak: var(--surface-chip);
-    --cal-1: #DFE7FD;
-    --cal-2: #B5C7FA;
-    --cal-3: #6E90F4;
-    --cal-4: #3366F0;
+    --cal-1: #E5F0FF;
+    --cal-2: #B8D4FF;
+    --cal-3: #3D8BFF;
+    --cal-4: #0066FF;
     --cal-ink-strong: #FFFFFF;
     --shadow: none;
     --radius-card: 20px;
@@ -45,28 +45,26 @@
       --surface: #1A1C21;
       --surface-sub: #22252B;
       --surface-chip: #2A2D34;
-      --blue: #6F95FF;
-      --blue-press: #5A7FE6;
-      --blue-weak: rgba(111, 149, 255, 0.16);
-      --board: #3366F0;
+      --blue: #4D94FF;
+      --blue-press: #3D80E6;
+      --blue-weak: rgba(77, 148, 255, 0.16);
+      --board: #0066FF;
       --text: #F1F2F4;
       --text-sub: #BDC1C9;
       --text-muted: #8D929D;
       --border: #2A2D34;
-      --accent: #6F95FF;
-      --accent-weak: rgba(111, 149, 255, 0.16);
+      --accent: #4D94FF;
+      --accent-weak: rgba(77, 148, 255, 0.16);
       --danger: #FF6B72;
       --danger-weak: rgba(255, 107, 114, 0.16);
-      --teal: #3A3F49;
-      --orange: #7D838F;
-      --cal-1: #202A45;
-      --cal-2: #2B3D70;
-      --cal-3: #4668C4;
-      --cal-4: #6F95FF;
-      --cal-ink-strong: #0D1533;
+      --teal: var(--cal-2);
+      --orange: var(--cal-3);
+      --cal-1: #14294A;
+      --cal-2: #1B4584;
+      --cal-3: #2868C2;
+      --cal-4: #4D94FF;
+      --cal-ink-strong: #06152E;
     }
-    /* the icons are grayscale on white, so inverting them suits dark mode */
-    img.thumb-img { filter: invert(0.9); }
   }
 
   * {
@@ -715,7 +713,7 @@
   .bottom-nav .seg-tab svg {
     width: 22px;
     height: 22px;
-    stroke-width: 1.9;
+    stroke-width: 1.8;
     transition: stroke-width 0.14s ease;
   }
   .bottom-nav .seg-tab.active {
@@ -725,7 +723,7 @@
     box-shadow: none;
   }
   .bottom-nav .seg-tab.active svg {
-    stroke-width: 2.3;
+    stroke-width: 1.8;
   }
   body.kb-open .bottom-nav,
   body.kb-open .fab-wrap {
@@ -2272,6 +2270,38 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; scroll-behavior: auto !important; }
   }
+
+  body { word-break: keep-all; }
+
+  .thumb-box { background: var(--surface-chip); color: var(--text-sub); }
+  .thumb-box svg { width: 26px; height: 26px; }
+  .thumb-opt .thumb-box { width: 44px; height: 44px; flex: 0 0 44px; }
+
+  .nav-arrow { background: transparent; }
+
+  .log-main .action-right { align-self: flex-start; margin: -4px -6px 0 0; }
+  .more-menu { top: calc(100% + 4px); bottom: auto; }
+  .log-card { padding-bottom: 16px; }
+  .log-memo { margin-top: 3px; font-size: 13px; }
+  .log-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .log-card .muscle-tags { margin: 0 0 7px; gap: 4px 8px; }
+  .muscle-tag { color: #9AA0AB; }
+  .muscle-tag::before { content: "#"; margin-right: 1px; }
+  .btn-video { flex: 0 0 auto; background: var(--surface-chip); color: var(--text); padding: 8px 13px 8px 10px; border-radius: 999px; gap: 5px; }
+
+  .cal-cell.is-today { box-shadow: none; }
+  .cal-today-tag { color: var(--blue); }
+  .cal-cell.lv3 .cal-today-tag, .cal-cell.lv4 .cal-today-tag { color: var(--cal-ink-strong); }
+
+  .btn-body-add { background: var(--surface-chip); color: var(--text); }
+  .btn-add-set, .body-photo-link { border: none; background: var(--surface-chip); }
+
+  #ytTags .quick-chip { background: var(--surface-chip); }
+  .yt-card { align-items: center; padding: 12px 16px; }
+  .yt-thumb-wrap { width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; }
+  .yt-thumb-box span { display: none; }
+  .yt-title { margin: 0; }
+  .yt-card:not(#ytOpenHome) .yt-sub { display: none; }
 </style>
 </head>
 <body>
@@ -2286,9 +2316,9 @@
     <div class="week-head">
       <div class="summary-row">
         <div class="summary-date-wrap">
-          <button type="button" class="nav-arrow" id="btnPrevWeek" aria-label="이전 주"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+          <button type="button" class="nav-arrow" id="btnPrevWeek" aria-label="이전 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg></button>
           <span class="selected-date-label num" id="selectedDateLabel"></span>
-          <button type="button" class="nav-arrow" id="btnNextWeek" aria-label="다음 주"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+          <button type="button" class="nav-arrow" id="btnNextWeek" aria-label="다음 주"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></button>
         </div>
         <div class="week-stats num" id="weekStats"></div>
       </div>
@@ -2299,19 +2329,14 @@
       <div class="timer-mini-row">
         <div class="timer-mini-left">
           <span class="timer-mini-icon" style="display:inline-flex;align-items:center;justify-content:center;">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="13" r="8"></circle>
-              <path d="M12 9v4l2.5 2"></path>
-              <path d="M9 2h6"></path>
-              <path d="M12 2v3"></path>
-            </svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 13a7 7 0 1 0 14 0a7 7 0 0 0 -14 0" /><path d="M14.5 10.5l-2.5 2.5" /><path d="M17 8l1 -1" /><path d="M14 3h-4" /></svg>
           </span>
           <span class="timer-label">타이머</span>
           <span class="timer-status-badge" id="timerStatusBadge"></span>
         </div>
         <div class="timer-mini-right">
           <span class="timer-mini-clock num" id="timerMiniClock">01:00</span>
-          <span class="timer-mini-chevron" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
+          <span class="timer-mini-chevron" style="display:inline-flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
         </div>
       </div>
       <div class="timer-mini-track hidden" id="timerMiniTrack">
@@ -2336,9 +2361,9 @@
   <div id="viewStats" class="hidden">
     <div class="card">
       <div class="stats-month-head">
-        <button type="button" class="nav-arrow" id="btnPrevMonth" aria-label="이전 달"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <button type="button" class="nav-arrow" id="btnPrevMonth" aria-label="이전 달"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M15 6l-6 6l6 6" /></svg></button>
         <span class="stats-month-title num" id="statsMonthTitle"></span>
-        <button type="button" class="nav-arrow" id="btnNextMonth" aria-label="다음 달"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+        <button type="button" class="nav-arrow" id="btnNextMonth" aria-label="다음 달"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></button>
       </div>
       <div class="stats-kpi-grid" id="statsKpiGrid"></div>
       <div class="cal-dow-row">
@@ -2394,7 +2419,7 @@
       </div>
       <div id="bodyContent"></div>
       <a class="body-photo-link" href="prompt:방금 찍은 인바디 또는 체중계 사진 보낼게요. GymLog 앱 체중·인바디 기록에 추가해 주세요.">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2" /><path d="M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></svg>
         인바디 사진 보내서 자동 입력하기
       </a>
     </div>
@@ -2416,59 +2441,59 @@
       <div id="ytCustomAction" class="hidden"></div>
       <div class="yt-list" id="ytStaticList">
         <a class="yt-card" data-ex="바벨 스쿼트 스쿼트 하체" href="https://www.youtube.com/results?search_query=%EB%B0%94%EB%B2%A8+%EC%8A%A4%EC%BF%BC%ED%8A%B8+%EC%9A%B4%EB%8F%99+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">바벨 스쿼트 운동 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="힙쓰러스트 엉덩이 둔근 하체" href="https://www.youtube.com/results?search_query=%ED%9E%99%EC%93%B0%EB%9F%AC%EC%8A%A4%ED%8A%B8+%EC%9A%B4%EB%8F%99+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">힙쓰러스트 운동 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="루마니안 데드리프트 데드리프트 햄스트링 하체" href="https://www.youtube.com/results?search_query=%EB%A3%A8%EB%A7%88%EB%8B%88%EC%95%88+%EB%8D%B0%EB%93%9C%EB%A6%AC%ED%94%84%ED%8A%B8+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">루마니안 데드리프트 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="레그프레스 하체" href="https://www.youtube.com/results?search_query=%EB%A0%88%EA%B7%B8%ED%94%84%EB%A0%88%EC%8A%A4+%EC%9A%B4%EB%8F%99+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">레그프레스 운동 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="스미스 오버헤드프레스 스미스 어깨 상체" href="https://www.youtube.com/results?search_query=%EC%8A%A4%EB%AF%B8%EC%8A%A4+%EC%98%A4%EB%B2%84%ED%97%A4%EB%93%9C%ED%94%84%EB%A0%88%EC%8A%A4+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">스미스 오버헤드프레스 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="덤벨 숄더프레스 숄더프레스 어깨 상체" href="https://www.youtube.com/results?search_query=%EB%8D%A4%EB%B2%A8+%EC%88%84%EB%8D%94%ED%94%84%EB%A0%88%EC%8A%A4+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">덤벨 숄더프레스 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="덤벨 인클라인 체스트프레스 벤치프레스 가슴 상체" href="https://www.youtube.com/results?search_query=%EB%8D%A4%EB%B2%A8+%EC%9D%B8%ED%81%B4%EB%9D%BC%EC%9D%B8+%EC%B2%B4%EC%8A%A4%ED%8A%B8%ED%94%84%EB%A0%88%EC%8A%A4+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">덤벨 인클라인 체스트프레스 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="렛풀다운 랫풀다운 등 상체" href="https://www.youtube.com/results?search_query=%EB%9E%AB%ED%92%80%EB%8B%A4%EC%9A%B4+%EC%9A%B4%EB%8F%99+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">랫풀다운 운동 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="풀오버 레그레이즈 복근 상체" href="https://www.youtube.com/results?search_query=%ED%92%80%EC%98%A4%EB%B2%84+%EB%A0%88%EA%B7%B8%EB%A0%88%EC%9D%B4%EC%A6%88+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">풀오버 레그레이즈 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="마운틴클라이머 플랭크 코어 복근" href="https://www.youtube.com/results?search_query=%EB%A7%88%EC%9A%B4%ED%8B%B4%ED%81%B4%EB%9D%BC%EC%9D%B4%EB%A8%B8+%EC%9A%B4%EB%8F%99+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">마운틴클라이머 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="런닝머신 러닝 트레드밀 유산소" href="https://www.youtube.com/results?search_query=%EB%9F%B0%EB%8B%9D%EB%A8%B8%EC%8B%A0+%EC%9A%B4%EB%8F%99%EB%B2%95+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">런닝머신 올바른 자세</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="천국의계단 스텝밀 계단 유산소" href="https://www.youtube.com/results?search_query=%EC%B2%9C%EA%B5%AD%EC%9D%98%EA%B3%84%EB%8B%A8+%EC%9E%90%EC%84%B8">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">천국의계단 자세 가이드</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" data-ex="폼롤러 스트레칭 몸풀기" href="https://www.youtube.com/results?search_query=%ED%8F%BC%EB%A1%A4%EB%9F%AC+%EC%8A%A4%ED%8A%B8%EB%A0%88%EC%B9%AD+%EB%A3%A8%ED%8B%B4">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>영상 보기</span><span class="yt-dur">YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">폼롤러 스트레칭 루틴</div><div class="yt-sub">유튜브 검색 결과 바로 열기</div></div>
         </a>
         <a class="yt-card" id="ytOpenHome" data-ex="__always__" href="https://www.youtube.com/">
-          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5L8 5.5z"/></svg><span>YouTube</span></div>
+          <div class="yt-thumb-wrap yt-thumb-box"><svg class="yt-play-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg><span>YouTube</span></div>
           <div class="yt-meta"><div class="yt-title">유튜브 바로 열기</div><div class="yt-sub">직접 입력한 운동은 검색어를 복사해 붙여넣어 주세요</div></div>
         </a>
       </div>
@@ -2485,27 +2510,15 @@
 <nav class="bottom-nav" role="tablist" aria-label="하단 메뉴">
   <div class="bottom-nav-inner">
     <button type="button" class="seg-tab active" data-tab="log" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M6.5 6.5h11"></path>
-        <path d="M6.5 11.5h11"></path>
-        <path d="M6.5 16.5h7"></path>
-        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18" /><path d="M13 8l2 0" /><path d="M13 12l2 0" /></svg>
       <span>기록</span>
     </button>
     <button type="button" class="seg-tab" data-tab="stats" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M6 20V14"></path>
-        <path d="M12 20V8"></path>
-        <path d="M18 20V4"></path>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></svg>
       <span>통계</span>
     </button>
     <button type="button" class="seg-tab" data-tab="video" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="14" rx="4"></rect>
-        <path d="m10 9 5 3-5 3V9Z"></path>
-      </svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>
       <span>영상</span>
     </button>
   </div>
@@ -2517,10 +2530,7 @@
     <div class="sheet-head">
       <h2 class="sheet-title" id="quickEditTitle">빠른 추가 편집</h2>
       <button type="button" class="btn-close" id="btnCloseQuickEdit" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
     </div>
     <div class="quick-edit-list" id="quickEditList"></div>
@@ -2543,16 +2553,10 @@
       <h2 class="sheet-title" id="timerModalTitle">타이머</h2>
       <div class="timer-modal-head-right">
         <button type="button" class="timer-icon-btn active" id="btnTimerSound" aria-pressed="true" title="알림 소리 켜기/끄기">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
-            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></svg>
         </button>
         <button type="button" class="btn-close" id="btnCloseTimerModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 6 6 18"></path>
-            <path d="m6 6 12 12"></path>
-          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
         </button>
       </div>
     </div>
@@ -2597,10 +2601,7 @@
     <div class="sheet-head">
       <h2 class="sheet-title" id="sheetTitle">운동 기록하기</h2>
       <button type="button" class="btn-close" id="btnCloseModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
     </div>
 
@@ -2667,10 +2668,7 @@
     <div class="sheet-head">
       <h2 class="sheet-title" id="bodyModalTitle">체중 · 인바디 기록</h2>
       <button type="button" class="btn-close" id="btnCloseBodyModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
     </div>
 
@@ -2719,46 +2717,14 @@
   const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 
   const THUMBS = {
-    lower: {
-      label: "하체",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><rect x="4" y="17" width="32" height="6" rx="3" fill="#3182F6"/><rect x="7" y="10" width="5" height="20" rx="2.5" fill="#1B64DA"/><rect x="28" y="10" width="5" height="20" rx="2.5" fill="#1B64DA"/><rect x="2" y="13" width="4" height="14" rx="2" fill="#64A8FF"/><rect x="34" y="13" width="4" height="14" rx="2" fill="#64A8FF"/></svg>`
-    },
-    upper: {
-      label: "상체",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><rect x="11" y="17.5" width="18" height="5" rx="2.5" fill="#4E5968"/><rect x="6" y="11" width="7" height="18" rx="3.5" fill="#3182F6"/><rect x="27" y="11" width="7" height="18" rx="3.5" fill="#3182F6"/></svg>`
-    },
-    treadmill: {
-      label: "런닝",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><path d="M7 29H33L30 23H11L7 29Z" fill="#FF7A00"/><path d="M27 23L31 11H24" stroke="#4E5968" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="21" y="9" width="7" height="4" rx="2" fill="#3182F6"/></svg>`
-    },
-    stairs: {
-      label: "계단",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><path d="M7 31H15V24H23V17H31V10" stroke="#F04452" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15" cy="14" r="3" fill="#FF7A00"/></svg>`
-    },
-    cycle: {
-      label: "사이클",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><circle cx="11" cy="27" r="6" stroke="#4E5968" stroke-width="3"/><circle cx="29" cy="27" r="6" stroke="#4E5968" stroke-width="3"/><path d="M11 27L19 16H25L29 27M19 16L16 11H21" stroke="#3182F6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    },
-    roller: {
-      label: "폼롤러",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="13" width="28" height="14" rx="7" fill="#4E5968"/><ellipse cx="12" cy="20" rx="3" ry="5" fill="#F2F4F6"/><path d="M19 13V27M25 13V27" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2"/></svg>`
-    },
-    stretch: {
-      label: "스트레칭",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="23" width="28" height="7" rx="3.5" fill="#6C5CE7"/><circle cx="13" cy="15" r="3.5" fill="#A29BFE"/><path d="M16 19C20 17 25 18 29 21" stroke="#6C5CE7" stroke-width="3" stroke-linecap="round"/></svg>`
-    },
-    custom: {
-      label: "기본",
-      bg: "#F2F4F6",
-      svg: `<svg viewBox="0 0 40 40" fill="none"><path d="M7 21H13L17 12L23 28L27 18L33 21" stroke="#3182F6" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    }
+    lower: { label: "하체", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M2 12h1" /><path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2" /><path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /><path d="M9 12h6" /><path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1" /><path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2" /><path d="M22 12h-1" /></svg>` },
+    upper: { label: "상체", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6.835 9h10.33a1 1 0 0 1 .984 .821l1.637 9a1 1 0 0 1 -.984 1.179h-13.604a1 1 0 0 1 -.984 -1.179l1.637 -9a1 1 0 0 1 .984 -.821" /></svg>` },
+    treadmill: { label: "런닝", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M3 14l4 1l.5 -.5" /><path d="M12 18v-3l-3 -2.923l.75 -5.077" /><path d="M6 10v-2l4 -1l2.5 2.5l2.5 .5" /><path d="M21 22a1 1 0 0 0 -1 -1h-16a1 1 0 0 0 -1 1" /><path d="M18 21l1 -11l2 -1" /></svg>` },
+    stairs: { label: "계단", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M22 6h-5v5h-5v5h-5v5h-5" /><path d="M6 10v-7" /><path d="M3 6l3 -3l3 3" /></svg>` },
+    cycle: { label: "사이클", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M12 19v-4l-3 -3l5 -4l2 3h3" /><path d="M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></svg>` },
+    roller: { label: "폼롤러", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 6a7 3 0 1 0 14 0a7 3 0 1 0 -14 0" /><path d="M5 6v12c0 1.657 3.134 3 7 3s7 -1.343 7 -3v-12" /></svg>` },
+    stretch: { label: "스트레칭", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 20h4l1.5 -3" /><path d="M17 20l-1 -5h-5l1 -7" /><path d="M4 10l4 -1l4 -1l4 1.5l4 1.5" /><path d="M10.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></svg>` },
+    custom: { label: "기본", svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12h4l3 8l4 -16l3 8h4" /></svg>` }
   };
 
   const QUICK_STORAGE_KEY = "gymlog_quick_presets";
@@ -3709,7 +3675,7 @@
       const chip = document.createElement("span");
       chip.className = "quick-edit-chip";
       chip.dataset.idx = String(idx);
-      chip.innerHTML = `<span>${escapeHtml(p.name)}</span><button type="button" class="quick-edit-del" aria-label="${escapeHtml(p.name)} 삭제"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>`;
+      chip.innerHTML = `<span>${escapeHtml(p.name)}</span><button type="button" class="quick-edit-del" aria-label="${escapeHtml(p.name)} 삭제"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg></button>`;
       chip.querySelector(".quick-edit-del").addEventListener("click", () => {
         draftQuickPresets.splice(idx, 1);
         renderQuickEditDraft();
@@ -3956,37 +3922,29 @@
       card.dataset.id = item.id;
       card.innerHTML = `
         <div class="log-main">
-          <div class="thumb-box" style="background: ${th.bg};">
-            <img class="thumb-img" src="icons/${thKey}.png" alt="${escapeHtml(th.label)}" />
-          </div>
+          <div class="thumb-box">${th.svg}</div>
           <div class="log-info">
             <div class="log-title-row">
               <span class="log-name">${escapeHtml(item.name)}</span>
               <span class="cat-badge ${catCls}">${catLabel}</span>
             </div>
             ${metricHtml}
+            ${memoHtml}
           </div>
-        </div>
-        ${pillsHtml}
-        ${memoHtml}
-        ${muscleHtml}
-        <div class="log-actions">
-          <button type="button" class="btn-video" data-action="video">
-            자세 영상
-          </button>
           <div class="action-right">
             <button type="button" class="btn-more" data-action="more" aria-label="더보기" aria-expanded="false">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="5" cy="12" r="2"></circle>
-                <circle cx="12" cy="12" r="2"></circle>
-                <circle cx="19" cy="12" r="2"></circle>
-              </svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg>
             </button>
             <div class="more-menu hidden" role="menu">
               <button type="button" class="more-menu-item" role="menuitem" data-action="edit">수정</button>
               <button type="button" class="more-menu-item danger" role="menuitem" data-action="del">삭제</button>
             </div>
           </div>
+        </div>
+        ${pillsHtml}
+        <div class="log-foot">
+          ${muscleHtml || "<span></span>"}
+          <button type="button" class="btn-video" data-action="video"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>자세 영상 보기</button>
         </div>
       `;
 
@@ -4080,7 +4038,7 @@
       btn.type = "button";
       btn.className = "thumb-opt" + (thumbManuallyPicked && modalThumb === key ? " active" : "");
       btn.innerHTML = `
-        <div class="thumb-box" style="width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:${th.bg};"><img class="thumb-img" src="icons/${key}.png" alt="${escapeHtml(th.label)}" /></div>
+        <div class="thumb-box">${th.svg}</div>
         <span>${th.label}</span>
       `;
       btn.addEventListener("click", () => {
@@ -4507,7 +4465,7 @@
           <input type="text" inputmode="text" placeholder="12" value="${escapeHtml(s.reps)}" data-field="reps" />
           <span class="unit-label">회</span>
         </div>
-        <button type="button" class="btn-rm-set" aria-label="세트 삭제" style="display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+        <button type="button" class="btn-rm-set" aria-label="세트 삭제" style="display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l14 0" /></svg></button>
       `;
       row.querySelector('[data-field="weight"]').addEventListener("input", e => {
         modalSets[idx].weight = e.target.value;
@@ -4714,10 +4672,10 @@
     const searchPhrase = `${query} 운동 자세`;
     customBox.classList.remove("hidden");
     customBox.innerHTML = `
-      <div class="card" style="padding:14px 16px;margin-bottom:12px;border:1.5px solid var(--blue-weak);background:var(--blue-weak);">
+      <div class="card" style="padding:14px 16px;margin-bottom:12px;">
         <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px;">${matchedCount > 0 ? "일치하는 바로가기 링크를 아래에 추렸어요" : "직접 입력한 운동 검색어"}</div>
         <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;">목록에 없는 검색어는 아래 문구를 길게 눌러 복사한 뒤 <b>유튜브 바로 열기</b>에 붙여넣어 주세요.</div>
-        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--blue);user-select:text;-webkit-user-select:text;">${escapeHtml(searchPhrase)}</div>
+        <div style="background:var(--surface-chip);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--text);user-select:text;-webkit-user-select:text;">${escapeHtml(searchPhrase)}</div>
       </div>
     `;
   }
@@ -5064,8 +5022,8 @@
     resetAndStart(false);
   });
 
-  const BELL_ON_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>`;
-  const BELL_OFF_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"></path><path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path><path d="m2 2 20 20"></path></svg>`;
+  const BELL_ON_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></svg>`;
+  const BELL_OFF_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /><path d="M3 3l18 18" /></svg>`;
 
   btnTimerSound.addEventListener("click", () => {
     timerSoundOn = !timerSoundOn;
