@@ -3154,7 +3154,7 @@
       <button type="button" class="btn-close" id="btnCloseIbAdd" aria-label="닫기">✕</button>
     </div>
     <button type="button" class="ib-way" id="btnIbManual"><b>직접 입력</b><span>체중만 적어도 저장돼요</span></button>
-    <button type="button" class="ib-way" id="btnIbCsv"><b>CSV 파일 가져오기</b></button>
+    <button type="button" class="ib-way" id="btnIbCsv"><b>인바디 데이터 연동하기</b><span>인바디 앱에서 받은 CSV 파일을 추가해요</span></button>
     <a class="ib-way" id="ibPhotoLink" href="prompt:방금 첨부하는 인바디 결과지 또는 체중계 사진을 GymLog 앱 인바디 기록에 추가해 주세요. localStorage의 bstat:날짜_시분초 키에 date, time, weight, muscle(골격근량), fatPct와 결과지에서 읽히는 나머지 항목(leanMuscle, fatMass, bmi, bmr, score, 부위별 값 등 앱의 필드 이름)을 저장해 주세요."><b>결과지 사진 보내기</b><span>피클에서 사진을 첨부하면 입력해 줘요</span></a>
   </div>
 </div>
@@ -3163,7 +3163,7 @@
 <div class="modal-backdrop" id="csvGuideBackdrop" role="dialog" aria-modal="true" aria-labelledby="csvGuideTitle">
   <div class="sheet">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="csvGuideTitle">CSV 파일 가져오기</h2>
+      <h2 class="sheet-title" id="csvGuideTitle">인바디 데이터 연동하기</h2>
       <button type="button" class="btn-close" id="btnCloseCsvGuide" aria-label="닫기">✕</button>
     </div>
     <div class="csvg-track" id="csvGuideTrack">
@@ -3807,7 +3807,7 @@
     document.querySelectorAll("#ibTabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ib === ibView)));
     const records = loadAllBodyRecords();
     if (!records.length) {
-      bodyContent.innerHTML = `<div class="card"><div class="body-empty">아직 인바디 기록이 없어요.<br/><b>+ 기록 추가</b>에서 체중을 적거나 CSV 파일을 가져오세요.</div></div>`;
+      bodyContent.innerHTML = `<div class="card"><div class="body-empty">아직 인바디 기록이 없어요.<br/><b>+ 기록 추가</b>에서 체중을 적거나 인바디 데이터를 연동하세요.</div></div>`;
       return;
     }
     ({ detail: renderIbDetail, trend: renderIbTrend, compare: renderIbCompare })[ibView](records);
