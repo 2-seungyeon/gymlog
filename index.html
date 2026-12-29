@@ -5460,7 +5460,7 @@
     if (parseInbodyCsv(decodeCsv(buffer)).length) {
       openDialog({
         title: "인바디 CSV 파일이에요",
-        desc: `GymLog 백업 파일이 아니에요.\n${INBODY_GUIDE}`,
+        desc: "인바디 기록으로 가져올까요?",
         cancelText: "닫기", confirmText: "지금 가져오기",
         onConfirm: () => { closeBackupModal(); switchTab("body"); importInbodyCsv(buffer); }
       });
