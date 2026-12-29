@@ -3756,7 +3756,7 @@
   let ibView = "detail";          // detail | trend | compare
   let ibCurrent = null;           // 상세에서 보는 기록 id (null = 최신)
   let ibMetric = "weight";
-  let ibRange = "1y";             // 1m | 3m | 1y | all | custom
+  let ibRange = "1y";             // 1m | 3m | 1y | all | custom(날짜 직접 입력)
   let ibFrom = "", ibTo = "";
   let ibPicked = null;            // 선택 삭제 중이면 Set
   let ibCmp = [null, null];
@@ -3900,16 +3900,18 @@
   }
 
   // ----- 변화 -----
-  function inRange(records) {
-    if (ibRange === "all") return records;
-    if (ibRange === "custom") return records.filter(r => (!ibFrom || r.date >= ibFrom) && (!ibTo || r.date <= ibTo));
+  // 기간 버튼은 시작일·종료일 칸을 채운다. 날짜를 직접 바꾸면 "custom"이 되어 버튼 선택이 풀린다.
+  function fillRange(records) {
+    if (ibRange === "custom") return;
+    const today = toYMD(new Date()), newest = records[records.length - 1].date;
     // 기간은 오늘부터 거슬러 센다
-    const from = addDays(toYMD(new Date()), -({ "1m": 31, "3m": 92, "1y": 366 }[ibRange]));
-    return records.filter(r => r.date >= from);
+    ibFrom = ibRange === "all" ? records[0].date : addDays(today, -({ "1m": 31, "3m": 92, "1y": 366 }[ibRange]));
+    ibTo = newest > today ? newest : today;
   }
+  const inRange = records => records.filter(r => (!ibFrom || r.date >= ibFrom) && (!ibTo || r.date <= ibTo));
 
   function renderIbTrend(records) {
-    if (ibRange === "custom" && !ibFrom) { ibFrom = addDays(records[records.length - 1].date, -183); ibTo = records[records.length - 1].date; }
+    fillRange(records);
     const shown = inRange(records);
     const [, label, unit] = IB_FIELD[ibMetric];
     const pts = shown.filter(r => has(r, ibMetric));
@@ -3930,10 +3932,10 @@
     const none = `<div class="body-empty">이 기간에 측정한 기록이 없어요.<br/>마지막 측정은 ${ibDate(newest)}이에요.</div>
       <button type="button" class="ib-btn ib-all" id="ibShowAll">전체 기록 보기</button>`;
 
-    const range = `${ibPicker("ib-range", "range", "보는 기간", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"], ["custom", "직접 선택"]], ibRange)}
-      ${ibRange === "custom" ? `<div class="ib-dates">
+    const range = `${ibPicker("ib-range", "range", "보는 기간", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"]], ibRange)}
+      <div class="ib-dates">
         <label>시작일<input type="date" id="ibFrom" value="${ibFrom}"></label>
-        <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>` : ""}`;
+        <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>`;
 
     bodyContent.innerHTML = `
       ${shown.length ? `<div class="card">
@@ -3955,8 +3957,8 @@
     bodyContent.querySelectorAll("[data-range]").forEach(b => b.onclick = () => { ibRange = b.dataset.range; ibPicked = null; ibZoom = null; redraw(); });
     bodyContent.querySelectorAll("[data-metric]").forEach(b => b.onclick = () => { ibMetric = b.dataset.metric; redraw(); });
     const from = document.getElementById("ibFrom"), to = document.getElementById("ibTo");
-    if (from) from.onchange = () => { ibFrom = from.value; ibPicked = null; redraw(); };
-    if (to) to.onchange = () => { ibTo = to.value; ibPicked = null; redraw(); };
+    const setDates = () => { ibFrom = from.value; ibTo = to.value; ibRange = "custom"; ibPicked = null; ibZoom = null; redraw(); };
+    from.onchange = to.onchange = setDates;
     const sel = document.getElementById("ibSelect");
     if (sel) sel.onclick = () => { ibPicked = ibPicked ? null : new Set(); redraw(); };
     bodyContent.querySelectorAll(".ib-row[data-id]").forEach(b => b.onclick = () => {
