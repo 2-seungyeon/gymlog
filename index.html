@@ -2605,10 +2605,10 @@
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
   .ib-dates + .card { margin-top: 8px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-  .ib-dates input { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
-  /* 아이폰 날짜칸은 기본 모양을 꺼야 칸 너비를 따름 */
-  .ib-dates input[type="date"] { -webkit-appearance: none; appearance: none; line-height: 44px; }
-  .ib-dates input::-webkit-date-and-time-value { margin: 0; text-align: center; }
+  /* 날짜는 앱의 다른 곳과 같은 26.12.29 모양으로 보이고, 위에 겹친 투명한 날짜칸이 눌림을 받음 */
+  .ib-date { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 4px; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font-size: 15px; }
+  .ib-date input { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .ib-date:focus-within { outline: 2px solid var(--accent); }
   .ib-sel { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 4px; padding: 0 24px 0 6px; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 14px; white-space: nowrap; }
   .ib-sel::after { content: ""; position: absolute; right: 16px; top: 17px; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
   .ib-sel select { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -3934,8 +3934,8 @@
 
     const range = `${ibPicker("ib-range", "range", "보는 기간", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"]], ibRange)}
       <div class="ib-dates">
-        <label>시작일<input type="date" id="ibFrom" value="${ibFrom}"></label>
-        <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>`;
+        ${[["ibFrom", "시작일", ibFrom], ["ibTo", "종료일", ibTo]].map(([id, name, v]) =>
+          `<label>${name}<span class="ib-date"><span aria-hidden="true">${v ? ibDate({ date: v }) : "–"}</span><input type="date" id="${id}" value="${v}"></span></label>`).join("")}</div>`;
 
     bodyContent.innerHTML = `
       ${shown.length ? `<div class="card">
@@ -3959,6 +3959,8 @@
     const from = document.getElementById("ibFrom"), to = document.getElementById("ibTo");
     const setDates = () => { ibFrom = from.value; ibTo = to.value; ibRange = "custom"; ibPicked = null; ibZoom = null; redraw(); };
     from.onchange = to.onchange = setDates;
+    // 투명한 날짜칸은 컴퓨터 브라우저에서 눌러도 달력이 안 열려서 직접 연다
+    from.onclick = to.onclick = e => { try { e.target.showPicker(); } catch (_) {} };
     const sel = document.getElementById("ibSelect");
     if (sel) sel.onclick = () => { ibPicked = ibPicked ? null : new Set(); redraw(); };
     bodyContent.querySelectorAll(".ib-row[data-id]").forEach(b => b.onclick = () => {
