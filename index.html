@@ -2610,6 +2610,8 @@
   .ib-part b small { font-size: 11px; font-weight: 600; margin-left: 1px; color: var(--text-sub); }
   .ib-part span, .ib-part em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--text-sub); }
   .ib-h { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+  .ib-h-row { white-space: nowrap; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .ib-device { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 400; color: var(--text-muted); }
   .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 20px 0 6px; }
   .ib-line { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-sub); }
   .ib-line b { color: var(--text); }
@@ -3877,8 +3879,7 @@
       <em>지방 ${has(r, "f" + p) ? `${ibNum("f" + p, r["f" + p])}kg` : "–"}</em></div>`).join("");
     const rest = IB_GROUPS.filter((g, gi) => gi !== 1 && gi !== 2).map(([name, fields]) => {
       const rows = fields.filter(f => !IB_MAIN.includes(f[0]) && has(r, f[0]));
-      const device = name === "기본" && r.device ? `<div class="ib-line"><span>측정 장비</span><b>${escapeHtml(r.device)}</b></div>` : "";
-      return rows.length || device ? `<div class="ib-sub">${name}</div>${rows.map(line).join("")}${device}` : "";
+      return rows.length ? `<div class="ib-sub">${name}</div>${rows.map(line).join("")}` : "";
     }).join("");
 
     bodyContent.innerHTML = `
@@ -3893,7 +3894,7 @@
       <div class="ib-sum">${tiles}</div>
       ${r.memo ? `<div class="card ib-k">${escapeHtml(r.memo)}</div>` : ""}
       ${hasSeg ? `<div class="card"><div class="ib-h">부위별 근육량 · 지방</div><div class="ib-body">${body}</div></div>` : ""}
-      ${rest ? `<div class="card"><div class="ib-h">전체 항목</div>${rest}</div>` : ""}
+      ${rest ? `<div class="card"><div class="ib-h ib-h-row">전체 항목${r.device ? `<span class="ib-device">${escapeHtml(r.device)}</span>` : ""}</div>${rest}</div>` : ""}
       <div class="ib-actions">
         <button type="button" class="ib-btn" data-act="edit">수정</button>
         <button type="button" class="ib-btn danger" data-act="delete">삭제</button>
