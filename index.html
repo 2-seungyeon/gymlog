@@ -1576,6 +1576,8 @@
     padding: 22px 20px 18px;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
     text-align: center;
+    max-height: 100%;
+    overflow-y: auto;
   }
 
   .dialog-title {
@@ -1592,6 +1594,9 @@
     color: var(--text-sub);
     white-space: pre-line;
   }
+
+  #dialogChoices:not(:empty) { margin: -6px 0 16px; text-align: left; }
+  #dialogWhy:not(:empty) { margin: -4px 0 14px; }
 
   .dialog-actions {
     display: flex;
@@ -1617,6 +1622,8 @@
     background: var(--board);
     color: #FFFFFF;
   }
+
+  .dialog-btn:disabled { opacity: 0.4; cursor: default; }
 
   .dialog-btn.danger {
     background: var(--danger-weak);
@@ -3233,6 +3240,8 @@
   <div class="dialog-card">
     <h3 class="dialog-title" id="dialogTitle"></h3>
     <p class="dialog-desc" id="dialogDesc"></p>
+    <div id="dialogChoices"></div>
+    <p class="backup-why" id="dialogWhy" role="status"></p>
     <div class="dialog-actions">
       <button type="button" class="dialog-btn cancel hidden" id="dialogCancel">취소</button>
       <button type="button" class="dialog-btn confirm" id="dialogConfirm">확인</button>
@@ -3392,9 +3401,11 @@
   const dialogDesc = document.getElementById("dialogDesc");
   const dialogCancel = document.getElementById("dialogCancel");
   const dialogConfirm = document.getElementById("dialogConfirm");
+  const dialogChoices = document.getElementById("dialogChoices");
+  const dialogWhy = document.getElementById("dialogWhy");
   let dialogOnConfirm = null;
 
-  function openDialog({ title, desc = "", confirmText = "확인", cancelText = null, danger = false, onConfirm = null }) {
+  function openDialog({ title, desc = "", confirmText = "확인", cancelText = null, danger = false, onConfirm = null, choices = [], check = null }) {
     dialogTitle.textContent = title;
     dialogDesc.textContent = desc;
     dialogDesc.classList.toggle("hidden", !desc);
@@ -3406,9 +3417,23 @@
     } else {
       dialogCancel.classList.add("hidden");
     }
+    // choices: 고를 항목(첫 번째가 기본값). check가 이유를 돌려주면 확인 버튼을 막는다
+    dialogChoices.innerHTML = choices.map(c => `
+      <fieldset class="backup-conflict"><legend>${c.legend}</legend>${c.options.map(([value, label], i) => `
+        <label class="backup-choice"><input type="radio" name="${c.name}" value="${value}"${i ? "" : " checked"}><span>${label}</span></label>`).join("")}
+      </fieldset>`).join("");
+    const sync = () => {
+      const why = check ? check(dialogValues()) : "";
+      dialogWhy.textContent = why;
+      dialogConfirm.disabled = !!why;
+    };
+    dialogChoices.onchange = sync;
+    sync();
     dialogOnConfirm = onConfirm;
     dialogBackdrop.classList.add("open");
   }
+
+  const dialogValues = () => Object.fromEntries([...dialogChoices.querySelectorAll("input:checked")].map(i => [i.name, i.value]));
 
   function closeDialog() {
     dialogBackdrop.classList.remove("open");
@@ -3418,8 +3443,9 @@
   dialogCancel.addEventListener("click", closeDialog);
   dialogConfirm.addEventListener("click", () => {
     const fn = dialogOnConfirm;
+    const values = dialogValues();
     closeDialog();
-    if (fn) fn();
+    if (fn) fn(values);
   });
   dialogBackdrop.addEventListener("click", e => {
     if (e.target === dialogBackdrop) closeDialog();
@@ -4062,27 +4088,53 @@
   }
 
   // ----- 인바디 CSV 가져오기 -----
+  // 따옴표 안의 쉼표는 칸 구분이 아니다. 따옴표가 안 닫힌 줄은 null
+  function csvCells(line) {
+    const out = [];
+    let cur = "", quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (quoted) {
+        if (c !== '"') cur += c;
+        else if (line[i + 1] === '"') { cur += c; i++; }
+        else quoted = false;
+      } else if (c === '"' && !cur.trim()) { cur = ""; quoted = true; }
+      else if (c === ",") { out.push(cur.trim()); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur.trim());
+    return quoted ? null : out;
+  }
+
   function parseInbodyCsv(text) {
-    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-    const cells = l => l.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
-    const head = cells(lines[0] || "");
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => /[^\s,]/.test(l));
+    const head = csvCells(lines[0] || "") || [];
     const col = name => head.indexOf(name);
-    if (col("날짜") < 0 || col("체중(kg)") < 0) return [];
-    return lines.slice(1).map(line => {
-      const c = cells(line);
-      const m = /^(\d{4})(\d{2})(\d{2})(\d{6})?$/.exec(c[col("날짜")] || "");
-      if (!m) return null;
-      const rec = { date: `${m[1]}-${m[2]}-${m[3]}`, time: m[4] || "" };
+    if (col("날짜") < 0 || col("체중(kg)") < 0) return { isInbody: false, list: [], skipped: 0, merged: 0 };
+    const byId = new Map();
+    let skipped = 0, merged = 0;
+    lines.slice(1).forEach(line => {
+      const c = csvCells(line);
+      const m = c && /^(\d{4})(\d{2})(\d{2})(\d{6})?$/.exec(c[col("날짜")] || "");
+      const date = m && `${m[1]}-${m[2]}-${m[3]}`;
+      // 없는 날짜이거나 칸이 밀린 줄은 저장하지 않는다
+      if (!m || toYMD(new Date(m[1], m[2] - 1, m[3])) !== date || c.slice(head.length).some(Boolean)) { skipped++; return; }
+      const rec = { date, time: m[4] || "" };
       IB_FIELDS.forEach(([k, , , name]) => {
-        const v = c[col(name)];
+        let v = c[col(name)];
+        if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, "");
         if (v !== undefined && v !== "" && v !== "-" && !isNaN(Number(v))) rec[k] = Number(v);
       });
       const device = c[col("측정장비")];
       if (device) rec.device = device;
       // 'Etc' 기기의 '골격근량' 칸에는 결과지의 근육량 값이 들어 있다
       if (device === "Etc" && has(rec, "muscle") && !has(rec, "leanMuscle")) { rec.leanMuscle = rec.muscle; delete rec.muscle; }
-      return has(rec, "weight") ? rec : null;
-    }).filter(Boolean);
+      if (!has(rec, "weight")) { skipped++; return; }
+      // 파일 안에서 날짜·시각이 겹치면 뒤의 줄을 남긴다
+      if (byId.has(bodyId(rec))) merged++;
+      byId.set(bodyId(rec), rec);
+    });
+    return { isInbody: true, list: [...byId.values()], skipped, merged };
   }
 
   // 엑셀에서 다시 저장한 파일은 EUC-KR일 수 있다
@@ -4091,27 +4143,79 @@
     catch (_) { return new TextDecoder("euc-kr").decode(buffer); }
   }
 
-  function importInbodyCsv(buffer) {
-    const text = decodeCsv(buffer);
-    const list = parseInbodyCsv(text);
+  // 새 기록 / 내용이 다른 기록 / 똑같은 기록 / 시각 없이 적어 둔 같은 날 기록
+  function compareInbody(list) {
+    const result = { fresh: [], diff: [], same: [], sameDay: [] };
+    const paired = new Set();
+    [...list].sort((a, b) => bodyId(a).localeCompare(bodyId(b))).forEach(r => {
+      const now = readBodyRecord(bodyId(r));
+      if (now) result[Object.keys(r).every(k => now[k] === r[k]) ? "same" : "diff"].push(r);
+      else if (r.time && !paired.has(r.date) && readBodyRecord(r.date)) { paired.add(r.date); result.sameDay.push(r); }
+      else result.fresh.push(r);
+    });
+    return result;
+  }
+
+  const countLines = rows => rows.filter(([, n]) => n).map(([label, n, unit = "건"]) => `${label} ${n}${unit}`).join("\n");
+
+  function saveInbody({ fresh, diff, same, sameDay }, { conflict, day }, { skipped, merged }) {
+    const put = rec => localStorage.setItem(BODY_PREFIX + bodyId(rec), JSON.stringify({ memo: "", ...rec, updatedAt: Date.now() }));
+    const replaced = conflict === "replace" ? diff : [];
+    const joined = day && day !== "apart" ? sameDay : [];
+    const added = joined.length ? fresh : fresh.concat(sameDay);
+    let title = "가져왔어요";
+    let desc = countLines([["새로 추가", added.length], ["덮어쓰기", replaced.length], ["같은 날 기록과 합침", joined.length],
+      ["그대로 둔 기록", diff.length - replaced.length], ["이미 똑같은 기록", same.length],
+      ["파일 안에서 겹쳐 합친 줄", merged, "개"], ["읽지 못해 뺀 줄", skipped, "개"]]);
+    try {
+      added.forEach(put);
+      // 덮어써도 메모와 파일에 없는 값은 남긴다
+      replaced.forEach(r => put({ ...readBodyRecord(bodyId(r)), ...r }));
+      joined.forEach(r => {
+        const typed = readBodyRecord(r.date);
+        const filled = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== null && v !== ""));
+        put(day === "mine" ? { ...typed, ...r, ...filled, time: r.time } : { ...typed, ...r });
+        localStorage.removeItem(BODY_PREFIX + r.date);
+      });
+    } catch (_) {
+      title = "저장 공간이 부족해 일부만 가져왔어요"; desc = "";
+    }
+    ibCurrent = null; ibPicked = null; ibCmp = [null, null];
+    renderBodySection();
+    return { title, desc };
+  }
+
+  function importInbodyCsv(buffer, onDone) {
+    const parsed = parseInbodyCsv(decodeCsv(buffer));
+    const { list, skipped, merged } = parsed;
+    const dropped = countLines([["읽지 못해 뺀 줄", skipped, "개"]]);
     if (!list.length) {
-      openDialog({ title: "가져올 수 없는 파일이에요", desc: "인바디 앱의 '데이터 내보내기'로 받은 CSV 파일을 골라 주세요." });
+      openDialog({ title: "가져올 수 없는 파일이에요",
+        desc: ["인바디 앱의 '데이터 내보내기'로 받은 CSV 파일을 골라 주세요.", dropped].filter(Boolean).join("\n"),
+        cancelText: "닫기", confirmText: "파일 다시 선택", onConfirm: () => ibCsvFile.click() });
       return;
     }
-    const same = list.filter(r => readBodyRecord(bodyId(r))).length;
+    const groups = compareInbody(list);
+    const { fresh, diff, same, sameDay } = groups;
+    const desc = countLines([["새 기록", fresh.length], ["내용이 다른 기록", diff.length], ["이미 똑같은 기록", same.length],
+      ["파일 안에서 겹쳐 합친 줄", merged, "개"], ["읽지 못해 뺀 줄", skipped, "개"]]);
+    if (!fresh.length && !diff.length && !sameDay.length) {
+      openDialog({ title: "이미 모두 있는 기록이에요", desc });
+      return;
+    }
+    const choices = [];
+    if (diff.length) choices.push({ name: "conflict", legend: "내용이 다른 기록은",
+      options: [["keep", "지금 기록 그대로 두기"], ["replace", "파일 내용으로 덮어쓰기"]] });
+    if (sameDay.length) choices.push({ name: "day", legend: `시각 없이 적어 둔 같은 날 기록 ${sameDay.length}건은`,
+      options: [["apart", "따로 두기"], ["mine", "합치기 (겹치면 지금 값)"], ["file", "합치기 (겹치면 파일 값)"]] });
     openDialog({
-      title: `${list.length}건을 가져올까요?`,
-      desc: same ? `새 기록 ${list.length - same}건, 이미 있는 기록 ${same}건\n이미 있는 기록은 파일의 값으로 바뀌어요.` : "",
+      title: `인바디 기록 ${list.length}건을 가져올까요?`, desc, choices,
       cancelText: "취소", confirmText: "가져오기",
-      onConfirm: () => {
-        try {
-          list.forEach(r => localStorage.setItem(BODY_PREFIX + bodyId(r),
-            JSON.stringify({ memo: "", ...readBodyRecord(bodyId(r)), ...r, updatedAt: Date.now() })));
-        } catch (_) {
-          openDialog({ title: "저장 공간이 부족해 일부만 가져왔어요" });
-        }
-        ibCurrent = null; ibPicked = null; ibCmp = [null, null];
-        renderBodySection();
+      check: v => fresh.length || sameDay.length || v.conflict === "replace" ? "" : "덮어쓰기를 고르면 가져올 수 있어요.",
+      onConfirm: v => {
+        const done = saveInbody(groups, v, parsed);
+        if (onDone) onDone();
+        openDialog(done);
       }
     });
   }
@@ -4141,7 +4245,7 @@
   };
   const goCsvStep = i => csvTrack.scrollTo({ left: i * csvTrack.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const closeCsvGuide = () => csvGuide.classList.remove("open");
-  const pickCsv = () => { closeCsvGuide(); ibCsvFile.click(); };
+  const pickCsv = () => ibCsvFile.click();
   csvTrack.addEventListener("scroll", () => {
     if (!csvTrack.clientWidth) return;
     const i = Math.round(csvTrack.scrollLeft / csvTrack.clientWidth);
@@ -4161,7 +4265,9 @@
   ibCsvFile.addEventListener("change", () => {
     const f = ibCsvFile.files[0];
     ibCsvFile.value = "";
-    if (f) f.arrayBuffer().then(importInbodyCsv);
+    if (!f) return;
+    closeCsvGuide();
+    f.arrayBuffer().then(b => importInbodyCsv(b));
   });
   // standalone web(github.io)에서는 prompt: 링크가 동작하지 않는다
   const ibPhotoLink = document.getElementById("ibPhotoLink");
@@ -5484,6 +5590,7 @@
   let exportPeriod = "all";
   let importEntries = [];
   let importPicked = new Set();
+  let importSkipped = 0;
 
   // 내보낼 수 있는 전체 기록
   function storedEntries() {
@@ -5645,7 +5752,8 @@
     const { fresh, same, diff } = compareImport();
     document.getElementById("importNote").textContent =
       [["새 기록", fresh], ["내용이 다른 기록", diff], ["이미 똑같은 기록", same]]
-        .filter(([, list]) => list.length).map(([label, list]) => `${label} ${list.length}건`).join(", ");
+        .filter(([, list]) => list.length).map(([label, list]) => `${label} ${list.length}건`)
+        .concat(importSkipped ? [`읽지 못해 뺀 기록 ${importSkipped}건`] : []).join(", ");
     document.getElementById("importConflict").classList.toggle("hidden", !diff.length);
     const disabled = !fresh.length && !(diff.length && replaceChosen());
     document.getElementById("btnImportRun").disabled = disabled;
@@ -5659,7 +5767,11 @@
     let entries = [];
     try {
       const file = JSON.parse(text);
-      if (file && file.app === "gymlog") entries = Object.entries(file.data).filter(([k, v]) => isValidEntry(k, v));
+      if (file && file.app === "gymlog") {
+        const all = Object.entries(file.data);
+        entries = all.filter(([k, v]) => isValidEntry(k, v));
+        importSkipped = all.length - entries.length;
+      }
     } catch (_) {}
     if (entries.length) {
       importEntries = entries;
@@ -5672,14 +5784,9 @@
       showImportPanel(true);
       return;
     }
-    // 인바디 앱에서 받은 CSV라면 바로 인바디 기록으로 넣을 수 있게 안내한다
-    if (parseInbodyCsv(decodeCsv(buffer)).length) {
-      openDialog({
-        title: "인바디 CSV 파일이에요",
-        desc: "인바디 기록으로 가져올까요?",
-        cancelText: "닫기", confirmText: "지금 가져오기",
-        onConfirm: () => { closeBackupModal(); switchTab("body"); importInbodyCsv(buffer); }
-      });
+    // 인바디 앱에서 받은 CSV라면 여기서도 바로 인바디 기록 확인 창을 띄운다
+    if (parseInbodyCsv(decodeCsv(buffer)).isInbody) {
+      importInbodyCsv(buffer, () => { closeBackupModal(); switchTab("body"); });
       return;
     }
     openDialog({ title: "가져올 수 없는 파일이에요", desc: `GymLog에서 내보낸 .json 파일을 골라 주세요.\n${INBODY_GUIDE}` });
@@ -5692,7 +5799,8 @@
     if (!entries.length) return;
     let title = "가져왔어요";
     let desc = [fresh.length && `새로 추가 ${fresh.length}건`, replaced.length && `덮어쓰기 ${replaced.length}건`,
-      diff.length - replaced.length && `그대로 둔 기록 ${diff.length - replaced.length}건`].filter(Boolean).join(", ");
+      diff.length - replaced.length && `그대로 둔 기록 ${diff.length - replaced.length}건`,
+      importSkipped && `읽지 못해 뺀 기록 ${importSkipped}건`].filter(Boolean).join(", ");
     try {
       entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
     } catch (_) {
