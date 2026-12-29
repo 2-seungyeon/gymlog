@@ -2805,7 +2805,7 @@
       </button>
       <button type="button" class="settings-menu-row" id="btnOpenBackupModal">
         <span class="settings-menu-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg></span>
-        <span class="settings-menu-label">데이터 백업</span>
+        <span class="settings-menu-label">데이터</span>
         <span class="settings-menu-value" id="backupMenuValue"></span>
         <span class="settings-menu-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
       </button>
@@ -2898,7 +2898,7 @@
 <div class="timer-modal-backdrop" id="backupModalBackdrop">
   <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="backupModalTitle">데이터 백업</h2>
+      <h2 class="sheet-title" id="backupModalTitle">데이터</h2>
       <button type="button" class="btn-close" id="btnCloseBackupModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
@@ -5463,7 +5463,6 @@
   const INBODY_GUIDE = "인바디 기록은 인바디 앱 > 상세 > 맨 아래 '데이터 내보내기'에서 원하는 기간의 CSV를 받은 뒤, GymLog 인바디 탭 > + 기록 추가 > CSV 파일 가져오기에서 넣어요.";
 
   function showImportPanel(on) {
-    document.getElementById("backupModalTitle").textContent = on ? "가져오기" : "데이터 백업";
     document.getElementById("backupExport").classList.toggle("hidden", on);
     document.getElementById("backupImport").classList.toggle("hidden", !on);
     if (!on) renderExportPanel();
