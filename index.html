@@ -2902,11 +2902,11 @@
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기</button>
         <div class="backup-restore">
-          <button type="button" class="body-toggle-all" id="btnImport">백업 파일에서 복원</button>
+          <button type="button" class="body-toggle-all" id="btnImport">불러오기</button>
         </div>
       </div>
       <div id="backupImport" class="hidden">
-        <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
+        <p class="backup-desc">파일에서 불러올 항목을 골라 주세요.</p>
         <div id="importChoices"></div>
         <p class="backup-note" id="importNote"></p>
         <fieldset class="backup-conflict hidden" id="importConflict">
@@ -2916,7 +2916,7 @@
         </fieldset>
         <div class="body-list-actions">
           <button type="button" class="body-toggle-all" id="btnImportCancel">취소</button>
-          <button type="button" class="body-toggle-all" id="btnImportRun">가져오기</button>
+          <button type="button" class="body-toggle-all" id="btnImportRun">불러오기</button>
         </div>
       </div>
       <input type="file" id="importFile" accept=".json,application/json,.csv,text/csv" class="hidden" aria-label="백업 파일 선택" />
@@ -5466,7 +5466,7 @@
       });
       return;
     }
-    openDialog({ title: "가져올 수 없는 파일이에요", desc: `GymLog에서 내보낸 .json 파일을 골라 주세요.\n${INBODY_GUIDE}` });
+    openDialog({ title: "불러올 수 없는 파일이에요", desc: `GymLog에서 내보낸 .json 파일을 골라 주세요.\n${INBODY_GUIDE}` });
   }
 
   function runImport() {
@@ -5474,13 +5474,13 @@
     const replaced = replaceChosen() ? diff : [];
     const entries = fresh.concat(replaced);
     if (!entries.length) return;
-    let title = "가져왔어요";
+    let title = "불러왔어요";
     let desc = [fresh.length && `새로 추가 ${fresh.length}건`, replaced.length && `덮어쓰기 ${replaced.length}건`,
       diff.length - replaced.length && `그대로 둔 기록 ${diff.length - replaced.length}건`].filter(Boolean).join(", ");
     try {
       entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
     } catch (_) {
-      title = "저장 공간이 부족해 일부만 가져왔어요"; desc = "";
+      title = "저장 공간이 부족해 일부만 불러왔어요"; desc = "";
     }
     renderMain();
     renderStats();
