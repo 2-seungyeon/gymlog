@@ -25,6 +25,8 @@
     --blue-press: #0052CC;
     --blue-weak: #E5F0FF;
     --blue-ink: #0052CC;
+    --up: #B9594A;      /* 인바디 증감: 늘면 코랄, 줄면 민트 */
+    --down: #3F807A;
     --board: #0066FF;
     --text: #17191E;
     --text-sub: #50555F;
@@ -62,6 +64,8 @@
       --blue-press: #3D80E6;
       --blue-weak: rgba(77, 148, 255, 0.16);
       --blue-ink: #7FB1FF;
+      --up: #F2AE9E;
+      --down: #8CCBC0;
       --board: #0066FF;
       --text: #F1F2F4;
       --text-sub: #BDC1C9;
@@ -93,6 +97,8 @@
     --blue-press: #3D80E6;
     --blue-weak: rgba(77, 148, 255, 0.16);
     --blue-ink: #7FB1FF;
+    --up: #F2AE9E;
+    --down: #8CCBC0;
     --board: #0066FF;
     --text: #F1F2F4;
     --text-sub: #BDC1C9;
@@ -2577,7 +2583,23 @@
   .ib-pick { position: relative; flex: 1; text-align: center; font-weight: 700; font-size: 15px; color: var(--text); padding: 10px 0; }
   .ib-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
   .ib-pick:focus-within { outline: 2px solid var(--accent); border-radius: 8px; }
-  .ib-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  /* 체중은 크게 왼쪽에, 골격근량·체지방률은 오른쪽에 위아래로 */
+  .ib-sum { display: grid; grid-template-columns: 1.1fr 1fr; gap: 10px; margin-bottom: 10px; font-variant-numeric: proportional-nums; }
+  .ib-tile { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 90px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--surface); }
+  .ib-tile.main { grid-row: span 2; }
+  .ib-tile.main:only-child { grid-column: 1 / -1; gap: 14px; }
+  .ib-tile .ib-k { font-size: 14px; }
+  .ib-tile .ib-v { font-size: 25px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .ib-tile .ib-v small { margin-left: 2px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+  .ib-tile .ib-v.none { color: var(--text-muted); font-size: 15px; font-weight: 500; letter-spacing: 0; line-height: 30px; }
+  .ib-tile.main .ib-v { margin-top: 2px; font-size: min(48px, 12.3vw); }
+  .ib-tile.main .ib-v.long { font-size: min(38px, 9.2vw); }
+  .ib-tile.main .ib-v small { font-size: 17px; }
+  .ib-tile .ib-d { min-height: 0; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .ib-tile .ib-d.same { color: var(--text-muted); font-weight: 500; }
+  .ib-tile.main .ib-d { font-size: 16px; }
+  .ib-pair { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 6px; }
+  .ib-tile .ib-since { font-size: 13px; font-weight: 500; color: var(--text-muted); }
   .ib-k { font-size: 13px; font-weight: 600; color: var(--text-sub); }
   .ib-v { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .ib-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
@@ -2647,12 +2669,9 @@
   .ib-table td.ib-sub { height: auto; padding-top: 20px; padding-bottom: 6px; border-top: 0; color: var(--text-sub); font-size: 13px; }
   .ib-table td.old { color: var(--text-sub); }
   .ib-table td.chg { font-weight: 700; }
-  .good { color: var(--blue-ink); }
-  :root[data-theme="dark"] .good { color: var(--accent); }
-  .ib-table td.chg.bad, .bad { color: var(--danger); }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
   .ib-table td.chg.same { color: var(--text-muted); font-weight: 500; }
-  .ib-since { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
-  .ib-since-each { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
   .ib-all { width: 100%; margin-top: 8px; }
   .ib-way { display: block; width: 100%; text-align: left; text-decoration: none; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font-family: var(--font); padding: 14px; margin-bottom: 8px; cursor: pointer; }
   .ib-way b { display: block; font-size: 15px; }
@@ -3781,14 +3800,10 @@
     return (unit === "kg" || unit === "%" || unit === "L" || k === "bmi") && Number.isInteger(+(n * 10).toFixed(6)) ? n.toFixed(1) : String(n);
   }
   const ibDiff = (a, b) => { const d = +(Number(b) - Number(a)).toFixed(3); return d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "0"; };
-  // 늘면 좋은 항목 / 줄면 좋은 항목. 나머지(체중 등)는 색을 칠하지 않는다
-  const IB_UP = ["muscle", "leanMuscle", "score", "mRA", "mLA", "mTR", "mRL", "mLL", "legMuscle", "legLevel"];
-  const IB_DOWN = ["fatPct", "fatMass", "fRA", "fLA", "fTR", "fRL", "fLL", "whr", "waist", "vfa", "vfl", "inbodyAge"];
-  function ibTone(k, a, b) {
+  // 증감 색: 항목과 상관없이 늘면 up, 줄면 down
+  function ibTone(a, b) {
     const d = +(Number(b) - Number(a)).toFixed(3);
-    if (!d) return "same";
-    const dir = IB_UP.includes(k) ? 1 : IB_DOWN.includes(k) ? -1 : 0;
-    return !dir ? "" : d * dir > 0 ? "good" : "bad";
+    return d > 0 ? "up" : d < 0 ? "down" : "same";
   }
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
   // 지난 측정과의 차이: 상세·비교와 같은 부호에 단위를 붙인다
@@ -3839,12 +3854,18 @@
     const r = records[i];
     ibCurrent = bodyId(r);
     const earlier = records.slice(0, i).reverse();
-    const three = IB_MAIN.map(k => {
-      const [, label, unit] = IB_FIELD[k];
-      const prev = earlier.find(x => has(x, k));
-      return `<div><div class="ib-k">${label}</div>
-        <div class="ib-v">${has(r, k) ? `${ibNum(k, r[k])}<small>${unit}</small>` : "–"}</div>
-        <div class="ib-d ${has(r, k) && prev ? ibTone(k, prev[k], r[k]) : ""}">${has(r, k) && prev ? ibDiff(prev[k], r[k]) : ""}${has(r, k) && prev && prev !== earlier[0] ? `<span class="ib-since-each">${ibDate(prev)} 대비</span>` : ""}</div></div>`;
+    // 체중만 적은 기록은 체중 칸 하나만 넓게 보여 준다
+    const tiles = IB_MAIN.filter((k, n) => n === 0 || IB_MAIN.slice(1).some(x => has(r, x))).map(k => {
+      const [, label, unit] = IB_FIELD[k], main = k === IB_MAIN[0], on = has(r, k);
+      const prev = on && earlier.find(x => has(x, k));
+      const text = on ? ibNum(k, r[k]) : "";
+      const value = on ? `<div class="ib-v${text.length > 4 ? " long" : ""}">${text}<small>${unit}</small></div>` : `<div class="ib-v none">기록 없음</div>`;
+      const change = prev ? `<div class="ib-d ${ibTone(prev[k], r[k])}">${ibChange(k, prev[k], r[k])}</div>` : "";
+      // 비교한 날짜는 체중 칸에 적고, 다른 날과 비교한 칸에만 따로 적는다
+      const since = prev && (main || prev !== earlier[0]) ? `<div class="ib-since">${ibDate(prev)} 대비</div>`
+        : main && !earlier.length ? `<div class="ib-since">첫 기록</div>` : "";
+      return main ? `<div class="ib-tile main"><div><div class="ib-k">${label}</div>${value}</div><div>${change}${since}</div></div>`
+        : `<div class="ib-tile"><div class="ib-k">${label}</div><div><div class="ib-pair">${value}${change}</div>${since}</div></div>`;
     }).join("");
 
     const line = ([k, label, unit]) => `<div class="ib-line"><span>${label}</span><b>${ibNum(k, r[k])}${unit ? `<small>${unit}</small>` : ""}</b></div>`;
@@ -3869,7 +3890,7 @@
         </div>
         <button type="button" data-step="1" aria-label="다음 기록"${i === records.length - 1 ? " disabled" : ""}>${ibIcon(IB_NEXT)}</button>
       </div>
-      <div class="card ib-three">${three}${earlier.length ? `<div class="ib-since">지난 측정(${ibDate(earlier[0])})과 비교</div>` : ""}</div>
+      <div class="ib-sum">${tiles}</div>
       ${r.memo ? `<div class="card ib-k">${escapeHtml(r.memo)}</div>` : ""}
       ${hasSeg ? `<div class="card"><div class="ib-h">부위별 근육량 · 지방</div><div class="ib-body">${body}</div></div>` : ""}
       ${rest ? `<div class="card"><div class="ib-h">전체 항목</div>${rest}</div>` : ""}
@@ -4052,7 +4073,7 @@
         <g clip-path="url(#ibPlotClip)">${marks}${sel ? `<line x1="${x(at)}" x2="${x(at)}" y1="0" y2="${H - B}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>
           <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="var(--accent)" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
         ${marksX.map(([i, t, a]) => `<text x="${x(i)}" y="${H - 7}" text-anchor="${a}">${t}</text>`).join("")}`;
-      readout.innerHTML = `<span class="ib-k">${ibLabel(pts[at])}</span><span class="ib-v">${ibNum(key, vals[at])}<small>${unit || "점"}</small></span>${at ? `<span class="ib-d ${ibTone(key, vals[at - 1], vals[at])}">${ibChange(key, vals[at - 1], vals[at])}</span>` : ""}`;
+      readout.innerHTML = `<span class="ib-k">${ibLabel(pts[at])}</span><span class="ib-v">${ibNum(key, vals[at])}<small>${unit || "점"}</small></span>${at ? `<span class="ib-d ${ibTone(vals[at - 1], vals[at])}">${ibChange(key, vals[at - 1], vals[at])}</span>` : ""}`;
     };
 
     // 가운데 위치(mid)를 고정한 채 구간 길이를 바꾼다
@@ -4146,7 +4167,7 @@
       const rows = fields.filter(([k]) => has(a, k) || has(b, k)).map(([k, label, unit]) => `<tr${extra}>
         <td>${label}${unit && unit !== "점" && unit !== "세" ? ` (${unit})` : ""}</td>
         <td class="old">${has(a, k) ? ibNum(k, a[k]) : "–"}</td><td><b>${has(b, k) ? ibNum(k, b[k]) : "–"}</b></td>
-        <td class="chg ${has(a, k) && has(b, k) ? ibTone(k, a[k], b[k]) : ""}">${has(a, k) && has(b, k) ? ibDiff(a[k], b[k]) : ""}</td></tr>`).join("");
+        <td class="chg ${has(a, k) && has(b, k) ? ibTone(a[k], b[k]) : ""}">${has(a, k) && has(b, k) ? ibDiff(a[k], b[k]) : ""}</td></tr>`).join("");
       return rows ? `${name === "기본" ? "" : `<tr${extra}><td class="ib-sub">${name}</td><td class="ib-sub">${ibDate(a)}</td><td class="ib-sub">${ibDate(b)}</td><td class="ib-sub"></td></tr>`}${rows}` : "";
     }).join("");
     bodyContent.innerHTML = `
