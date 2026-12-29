@@ -35,7 +35,6 @@
     --danger: #D9363E;
     --danger-weak: #FCEDEE;
     --chart-lo: #6A55E0;
-    --chart-hi: #E98A00;
     --chart-bg: var(--surface);
     --chart-grid: #ECEEF1;
     --chart-link: #DADDE3;
@@ -72,7 +71,6 @@
       --accent: #4D94FF;
       --accent-weak: rgba(77, 148, 255, 0.16);
       --chart-lo: #A393FF;
-      --chart-hi: #FFB02E;
       --chart-bg: #23262E;
       --chart-grid: #2C3038;
       --chart-link: #4A505C;
@@ -105,7 +103,6 @@
     --accent: #4D94FF;
     --accent-weak: rgba(77, 148, 255, 0.16);
     --chart-lo: #A393FF;
-    --chart-hi: #FFB02E;
     --chart-bg: #23262E;
     --chart-grid: #2C3038;
     --chart-link: #4A505C;
@@ -2610,11 +2607,7 @@
   .ib-plot { background: var(--chart-bg); border-radius: var(--radius-sm); margin: 8px -6px 0; padding: 0 6px; }
   .ib-chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
   .ib-chart text { font: 600 11px var(--font); fill: var(--text-muted); }
-  .ib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
-  .ib-tools label { display: flex; align-items: center; gap: 6px; }
-  .ib-tools input { width: 76px; height: 44px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 700 16px var(--font); text-align: center; }
-  .ib-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 0 8px; background: var(--chart-lo); }
-  .ib-legend i.hi { background: var(--chart-hi); }
+  .ib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 8px; }
   .ib-tools [hidden] { display: none; }
   .ib-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 13.5px var(--font); text-align: left; cursor: pointer; padding: 0; }
   .ib-row.head { min-height: 0; border-top: 0; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: default; padding: 8px 0 0; }
@@ -3916,8 +3909,6 @@
         ${ibPills("metric", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
         ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div class="ib-plot" id="ibChartBox"></div>
           <div class="ib-tools">
-            <label>기준선<input type="number" step="any" inputmode="decimal" id="ibLine" placeholder="없음" value="${readIbLine(ibMetric) ?? ""}">${unit || "점"}</label>
-            <span class="ib-legend" id="ibLegend"><i></i>기준 이하<i class="hi"></i>기준 초과</span>
             <button type="button" class="ib-link" id="ibZoomReset" hidden>전체 보기</button>
           </div>`
           : `<div class="body-empty">이 기간에는 ${label} 기록이 없어요.</div>`}
@@ -3930,15 +3921,7 @@
       </div>` : `<div class="card">${none}</div>`}
       ${ibPicked ? `<div class="ib-space"></div><div class="ib-bar"><button type="button" class="ib-btn danger" id="ibDeletePicked"${ibPicked.size ? "" : " disabled"}>${ibPicked.size}건 삭제</button></div>` : ""}`;
 
-    if (pts.length) {
-      drawIbChart(pts, ibMetric, label, unit);
-      // 기준선은 항목마다 따로 저장한다. 비우면 한 가지 색
-      document.getElementById("ibLine").onchange = e => {
-        const v = e.target.value.trim();
-        try { v === "" ? localStorage.removeItem("pref:ibLine:" + ibMetric) : localStorage.setItem("pref:ibLine:" + ibMetric, Number(v)); } catch (_) {}
-        drawIbChart(pts, ibMetric, label, unit);
-      };
-    }
+    if (pts.length) drawIbChart(pts, ibMetric, label, unit);
     const redraw = () => { const y = window.scrollY; renderBodySection(); window.scrollTo(0, y); };
     bodyContent.querySelectorAll("[data-range]").forEach(b => b.onclick = () => { ibRange = b.dataset.range; ibPicked = null; redraw(); });
     bodyContent.querySelectorAll("[data-metric]").forEach(b => b.onclick = () => { ibMetric = b.dataset.metric; redraw(); });
@@ -3961,11 +3944,6 @@
     if (del) del.onclick = () => deleteBodyRecords([...ibPicked], `고른 기록 ${ibPicked.size}건을 삭제할까요?`, () => { ibPicked = null; });
   }
 
-  const readIbLine = key => {
-    const v = localStorage.getItem("pref:ibLine:" + key);
-    return v === null || isNaN(Number(v)) ? null : Number(v);
-  };
-
   // 측정마다 같은 간격으로 놓는다. 두 손가락으로 기간을 좁히고, 좁힌 상태에서는 밀어서 옮긴다.
   let ibZoom = null;              // { key, a, b }: 보이는 구간 (기록 순번)
   let ibRedrawChart = null;
@@ -3973,7 +3951,7 @@
     const box = document.getElementById("ibChartBox");
     const readout = document.getElementById("ibReadout");
     const reset = document.getElementById("ibZoomReset");
-    const n = pts.length, vals = pts.map(r => Number(r[key])), line = readIbLine(key);
+    const n = pts.length, vals = pts.map(r => Number(r[key]));
     const full = Math.max(n - 1, 1), minSpan = Math.min(full, 5), H = 180, L = 6, R = 34, T = 12, B = 24;
     const zoomKey = [key, n, bodyId(pts[0]), bodyId(pts[n - 1])].join("|");
     if (!ibZoom || ibZoom.key !== zoomKey) ibZoom = { key: zoomKey, a: 0, b: full };
@@ -3982,9 +3960,7 @@
     const svg = box.firstElementChild;
     const W = Math.round(svg.getBoundingClientRect().width) || 320;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    document.getElementById("ibLegend").hidden = line === null;
     const x = i => n === 1 ? (L + W - R) / 2 : L + 6 + (i - Z.a) / (Z.b - Z.a) * (W - L - R - 12);
-    const color = v => line !== null && v > line ? "var(--chart-hi)" : "var(--chart-lo)";
     let at = n - 1, y;
 
     const curve = () => {
@@ -4005,9 +3981,6 @@
       const from = Math.max(0, Math.ceil(Z.a - 0.01)), to = Math.min(n - 1, Math.floor(Z.b + 0.01));
       const seen = vals.slice(from, to + 1);
       let lo = Math.min(...seen), hi = Math.max(...seen);
-      // 기준선이 값과 가까우면 눈금 안에 넣는다
-      const near = Math.max(hi - lo, Math.abs(hi) * 0.1, 1);
-      if (line !== null && line > lo - near && line < hi + near) { lo = Math.min(lo, line); hi = Math.max(hi, line); }
       const rough = ((hi - lo) || 1) / 3, pow = Math.pow(10, Math.floor(Math.log10(rough)));
       const step = [1, 2, 5, 10].map(m => m * pow).find(m => m >= rough);
       const min = Math.floor((lo - step * 0.2) / step) * step, max = Math.ceil((hi + step * 0.2) / step) * step;
@@ -4021,24 +3994,10 @@
       let marks;
       if (dots) {
         marks = `<path d="${d}" fill="none" stroke="var(--chart-link)" stroke-width="2"/>` +
-          vals.map((v, i) => i < from - 1 || i > to + 1 ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${color(v)}" stroke="var(--chart-bg)" stroke-width="1.5"/>`).join("");
+          vals.map((v, i) => i < from - 1 || i > to + 1 ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="var(--chart-lo)" stroke="var(--chart-bg)" stroke-width="1.5"/>`).join("");
       } else {
-        // 같은 색이 이어지는 구간은 사각형 하나로 묶어야 이음새 줄이 안 생긴다
-        const clip = (name, over) => {
-          let rects = "", start = null;
-          vals.forEach((v, i) => {
-            if ((line !== null && v > line) !== over) return;
-            if (start === null) start = i ? (x(i - 1) + x(i)) / 2 : 0;
-            if (i < n - 1 && (line !== null && vals[i + 1] > line) === over) return;
-            const end = i < n - 1 ? (x(i) + x(i + 1)) / 2 : W;
-            rects += `<rect x="${start}" y="0" width="${end - start}" height="${H}"/>`;
-            start = null;
-          });
-          return `<clipPath id="ibClip${name}">${rects}</clipPath>`;
-        };
         const area = `${d}L${x(n - 1)},${H - B}L${x(0)},${H - B}Z`;
-        marks = `<defs>${clip("Lo", false)}${clip("Hi", true)}</defs>` + [["Lo", "var(--chart-lo)"], ["Hi", "var(--chart-hi)"]].map(([name, c]) =>
-          `<g clip-path="url(#ibClip${name})"><path d="${area}" fill="${c}" opacity="0.14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8"/></g>`).join("");
+        marks = `<path d="${area}" fill="var(--chart-lo)" opacity="0.14"/><path d="${d}" fill="none" stroke="var(--chart-lo)" stroke-width="1.8"/>`;
       }
 
       // 날짜: 양 끝과 해가 바뀌는 곳
@@ -4055,9 +4014,8 @@
       const sel = at >= Z.a - 0.01 && at <= Z.b + 0.01;
       svg.innerHTML = `<defs><clipPath id="ibPlotClip"><rect x="0" y="0" width="${W - R + 2}" height="${H - B + 2}"/></clipPath></defs>
         ${ticks.map(v => `<line x1="0" x2="${W - R + 2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--chart-grid)"/><text x="${W}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`).join("")}
-        ${line !== null && line >= min && line <= max ? `<line x1="0" x2="${W - R + 2}" y1="${y(line)}" y2="${y(line)}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>` : ""}
         <g clip-path="url(#ibPlotClip)">${marks}${sel ? `<line x1="${x(at)}" x2="${x(at)}" y1="0" y2="${H - B}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>
-          <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="${color(vals[at])}" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
+          <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="var(--chart-lo)" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
         ${marksX.map(([i, t, a]) => `<text x="${x(i)}" y="${H - 7}" text-anchor="${a}">${t}</text>`).join("")}`;
       reset.hidden = Z.b - Z.a >= full - 0.01;
       readout.innerHTML = `<span>${ibLabel(pts[at])}</span><b>${label} ${ibNum(key, vals[at])}${unit}</b>`;
