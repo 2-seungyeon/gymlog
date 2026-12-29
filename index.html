@@ -1576,8 +1576,6 @@
     padding: 22px 20px 18px;
     box-shadow: 0 20px 48px rgba(0, 0, 0, 0.22);
     text-align: center;
-    max-height: 100%;
-    overflow-y: auto;
   }
 
   .dialog-title {
@@ -1594,9 +1592,6 @@
     color: var(--text-sub);
     white-space: pre-line;
   }
-
-  #dialogChoices:not(:empty) { margin: -6px 0 16px; text-align: left; }
-  #dialogWhy:not(:empty) { margin: -4px 0 14px; }
 
   .dialog-actions {
     display: flex;
@@ -1622,8 +1617,6 @@
     background: var(--board);
     color: #FFFFFF;
   }
-
-  .dialog-btn:disabled { opacity: 0.4; cursor: default; }
 
   .dialog-btn.danger {
     background: var(--danger-weak);
@@ -3240,8 +3233,6 @@
   <div class="dialog-card">
     <h3 class="dialog-title" id="dialogTitle"></h3>
     <p class="dialog-desc" id="dialogDesc"></p>
-    <div id="dialogChoices"></div>
-    <p class="backup-why" id="dialogWhy" role="status"></p>
     <div class="dialog-actions">
       <button type="button" class="dialog-btn cancel hidden" id="dialogCancel">취소</button>
       <button type="button" class="dialog-btn confirm" id="dialogConfirm">확인</button>
@@ -3401,11 +3392,9 @@
   const dialogDesc = document.getElementById("dialogDesc");
   const dialogCancel = document.getElementById("dialogCancel");
   const dialogConfirm = document.getElementById("dialogConfirm");
-  const dialogChoices = document.getElementById("dialogChoices");
-  const dialogWhy = document.getElementById("dialogWhy");
   let dialogOnConfirm = null;
 
-  function openDialog({ title, desc = "", confirmText = "확인", cancelText = null, danger = false, onConfirm = null, choices = [], check = null }) {
+  function openDialog({ title, desc = "", confirmText = "확인", cancelText = null, danger = false, onConfirm = null }) {
     dialogTitle.textContent = title;
     dialogDesc.textContent = desc;
     dialogDesc.classList.toggle("hidden", !desc);
@@ -3417,23 +3406,9 @@
     } else {
       dialogCancel.classList.add("hidden");
     }
-    // choices: 고를 항목(첫 번째가 기본값). check가 이유를 돌려주면 확인 버튼을 막는다
-    dialogChoices.innerHTML = choices.map(c => `
-      <fieldset class="backup-conflict"><legend>${c.legend}</legend>${c.options.map(([value, label], i) => `
-        <label class="backup-choice"><input type="radio" name="${c.name}" value="${value}"${i ? "" : " checked"}><span>${label}</span></label>`).join("")}
-      </fieldset>`).join("");
-    const sync = () => {
-      const why = check ? check(dialogValues()) : "";
-      dialogWhy.textContent = why;
-      dialogConfirm.disabled = !!why;
-    };
-    dialogChoices.onchange = sync;
-    sync();
     dialogOnConfirm = onConfirm;
     dialogBackdrop.classList.add("open");
   }
-
-  const dialogValues = () => Object.fromEntries([...dialogChoices.querySelectorAll("input:checked")].map(i => [i.name, i.value]));
 
   function closeDialog() {
     dialogBackdrop.classList.remove("open");
@@ -3443,9 +3418,8 @@
   dialogCancel.addEventListener("click", closeDialog);
   dialogConfirm.addEventListener("click", () => {
     const fn = dialogOnConfirm;
-    const values = dialogValues();
     closeDialog();
-    if (fn) fn(values);
+    if (fn) fn();
   });
   dialogBackdrop.addEventListener("click", e => {
     if (e.target === dialogBackdrop) closeDialog();
@@ -4110,9 +4084,9 @@
     const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => /[^\s,]/.test(l));
     const head = csvCells(lines[0] || "") || [];
     const col = name => head.indexOf(name);
-    if (col("날짜") < 0 || col("체중(kg)") < 0) return { isInbody: false, list: [], skipped: 0, merged: 0 };
+    if (col("날짜") < 0 || col("체중(kg)") < 0) return { isInbody: false, list: [], skipped: 0 };
     const byId = new Map();
-    let skipped = 0, merged = 0;
+    let skipped = 0;
     lines.slice(1).forEach(line => {
       const c = csvCells(line);
       const m = c && /^(\d{4})(\d{2})(\d{2})(\d{6})?$/.exec(c[col("날짜")] || "");
@@ -4131,10 +4105,9 @@
       if (device === "Etc" && has(rec, "muscle") && !has(rec, "leanMuscle")) { rec.leanMuscle = rec.muscle; delete rec.muscle; }
       if (!has(rec, "weight")) { skipped++; return; }
       // 파일 안에서 날짜·시각이 겹치면 뒤의 줄을 남긴다
-      if (byId.has(bodyId(rec))) merged++;
       byId.set(bodyId(rec), rec);
     });
-    return { isInbody: true, list: [...byId.values()], skipped, merged };
+    return { isInbody: true, list: [...byId.values()], skipped };
   }
 
   // 엑셀에서 다시 저장한 파일은 EUC-KR일 수 있다
@@ -4156,39 +4129,29 @@
     return result;
   }
 
-  const countLines = rows => rows.filter(([, n]) => n).map(([label, n, unit = "건"]) => `${label} ${n}${unit}`).join("\n");
-
-  function saveInbody({ fresh, diff, same, sameDay }, { conflict, day }, { skipped, merged }) {
+  // 이미 있는 기록은 건드리지 않는다. 시각 없이 직접 적은 같은 날 기록은 빈칸만 파일로 채워 합친다
+  function saveInbody({ fresh, sameDay }) {
     const put = rec => localStorage.setItem(BODY_PREFIX + bodyId(rec), JSON.stringify({ memo: "", ...rec, updatedAt: Date.now() }));
-    const replaced = conflict === "replace" ? diff : [];
-    const joined = day && day !== "apart" ? sameDay : [];
-    const added = joined.length ? fresh : fresh.concat(sameDay);
-    let title = "가져왔어요";
-    let desc = countLines([["새로 추가", added.length], ["덮어쓰기", replaced.length], ["같은 날 기록과 합침", joined.length],
-      ["그대로 둔 기록", diff.length - replaced.length], ["이미 똑같은 기록", same.length],
-      ["파일 안에서 겹쳐 합친 줄", merged, "개"], ["읽지 못해 뺀 줄", skipped, "개"]]);
+    let result = { title: "가져왔어요", desc: `새 기록 ${fresh.length + sameDay.length}건을 저장했어요.` };
     try {
-      added.forEach(put);
-      // 덮어써도 메모와 파일에 없는 값은 남긴다
-      replaced.forEach(r => put({ ...readBodyRecord(bodyId(r)), ...r }));
-      joined.forEach(r => {
+      fresh.forEach(put);
+      sameDay.forEach(r => {
         const typed = readBodyRecord(r.date);
         const filled = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== null && v !== ""));
-        put(day === "mine" ? { ...typed, ...r, ...filled, time: r.time } : { ...typed, ...r });
+        put({ ...typed, ...r, ...filled, time: r.time });
         localStorage.removeItem(BODY_PREFIX + r.date);
       });
     } catch (_) {
-      title = "저장 공간이 부족해 일부만 가져왔어요"; desc = "";
+      result = { title: "저장 공간이 부족해 일부만 가져왔어요" };
     }
     ibCurrent = null; ibPicked = null; ibCmp = [null, null];
     renderBodySection();
-    return { title, desc };
+    return result;
   }
 
   function importInbodyCsv(buffer, onDone) {
-    const parsed = parseInbodyCsv(decodeCsv(buffer));
-    const { list, skipped, merged } = parsed;
-    const dropped = countLines([["읽지 못해 뺀 줄", skipped, "개"]]);
+    const { list, skipped } = parseInbodyCsv(decodeCsv(buffer));
+    const dropped = skipped ? `읽지 못한 ${skipped}줄은 뺐어요.` : "";
     if (!list.length) {
       openDialog({ title: "가져올 수 없는 파일이에요",
         desc: ["인바디 앱의 '데이터 내보내기'로 받은 CSV 파일을 골라 주세요.", dropped].filter(Boolean).join("\n"),
@@ -4196,24 +4159,16 @@
       return;
     }
     const groups = compareInbody(list);
-    const { fresh, diff, same, sameDay } = groups;
-    const desc = countLines([["새 기록", fresh.length], ["내용이 다른 기록", diff.length], ["이미 똑같은 기록", same.length],
-      ["파일 안에서 겹쳐 합친 줄", merged, "개"], ["읽지 못해 뺀 줄", skipped, "개"]]);
-    if (!fresh.length && !diff.length && !sameDay.length) {
-      openDialog({ title: "이미 모두 있는 기록이에요", desc });
+    const count = groups.fresh.length + groups.sameDay.length;
+    if (!count) {
+      openDialog({ title: "새로 가져올 기록이 없어요", desc: dropped });
       return;
     }
-    const choices = [];
-    if (diff.length) choices.push({ name: "conflict", legend: "내용이 다른 기록은",
-      options: [["keep", "지금 기록 그대로 두기"], ["replace", "파일 내용으로 덮어쓰기"]] });
-    if (sameDay.length) choices.push({ name: "day", legend: `시각 없이 적어 둔 같은 날 기록 ${sameDay.length}건은`,
-      options: [["apart", "따로 두기"], ["mine", "합치기 (겹치면 지금 값)"], ["file", "합치기 (겹치면 파일 값)"]] });
     openDialog({
-      title: `인바디 기록 ${list.length}건을 가져올까요?`, desc, choices,
+      title: `새 기록 ${count}건을 가져올까요?`, desc: dropped,
       cancelText: "취소", confirmText: "가져오기",
-      check: v => fresh.length || sameDay.length || v.conflict === "replace" ? "" : "덮어쓰기를 고르면 가져올 수 있어요.",
-      onConfirm: v => {
-        const done = saveInbody(groups, v, parsed);
+      onConfirm: () => {
+        const done = saveInbody(groups);
         if (onDone) onDone();
         openDialog(done);
       }
