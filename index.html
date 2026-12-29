@@ -4062,27 +4062,52 @@
   }
 
   // ----- 인바디 CSV 가져오기 -----
+  // 따옴표 안의 쉼표는 칸 구분이 아니다. 따옴표가 안 닫힌 줄은 null
+  function csvCells(line) {
+    const out = [];
+    let cur = "", quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (quoted) {
+        if (c !== '"') cur += c;
+        else if (line[i + 1] === '"') { cur += c; i++; }
+        else quoted = false;
+      } else if (c === '"' && !cur.trim()) { cur = ""; quoted = true; }
+      else if (c === ",") { out.push(cur.trim()); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur.trim());
+    return quoted ? null : out;
+  }
+
   function parseInbodyCsv(text) {
-    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
-    const cells = l => l.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
-    const head = cells(lines[0] || "");
+    const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => /[^\s,]/.test(l));
+    const head = csvCells(lines[0] || "") || [];
     const col = name => head.indexOf(name);
-    if (col("날짜") < 0 || col("체중(kg)") < 0) return [];
-    return lines.slice(1).map(line => {
-      const c = cells(line);
-      const m = /^(\d{4})(\d{2})(\d{2})(\d{6})?$/.exec(c[col("날짜")] || "");
-      if (!m) return null;
-      const rec = { date: `${m[1]}-${m[2]}-${m[3]}`, time: m[4] || "" };
+    if (col("날짜") < 0 || col("체중(kg)") < 0) return { isInbody: false, list: [], skipped: 0 };
+    const byId = new Map();
+    let skipped = 0;
+    lines.slice(1).forEach(line => {
+      const c = csvCells(line);
+      const m = c && /^(\d{4})(\d{2})(\d{2})(\d{6})?$/.exec(c[col("날짜")] || "");
+      const date = m && `${m[1]}-${m[2]}-${m[3]}`;
+      // 없는 날짜이거나 칸이 밀린 줄은 저장하지 않는다
+      if (!m || toYMD(new Date(m[1], m[2] - 1, m[3])) !== date || c.slice(head.length).some(Boolean)) { skipped++; return; }
+      const rec = { date, time: m[4] || "" };
       IB_FIELDS.forEach(([k, , , name]) => {
-        const v = c[col(name)];
+        let v = c[col(name)];
+        if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, "");
         if (v !== undefined && v !== "" && v !== "-" && !isNaN(Number(v))) rec[k] = Number(v);
       });
       const device = c[col("측정장비")];
       if (device) rec.device = device;
       // 'Etc' 기기의 '골격근량' 칸에는 결과지의 근육량 값이 들어 있다
       if (device === "Etc" && has(rec, "muscle") && !has(rec, "leanMuscle")) { rec.leanMuscle = rec.muscle; delete rec.muscle; }
-      return has(rec, "weight") ? rec : null;
-    }).filter(Boolean);
+      if (!has(rec, "weight")) { skipped++; return; }
+      // 파일 안에서 날짜·시각이 겹치면 뒤의 줄을 남긴다
+      byId.set(bodyId(rec), rec);
+    });
+    return { isInbody: true, list: [...byId.values()], skipped };
   }
 
   // 엑셀에서 다시 저장한 파일은 EUC-KR일 수 있다
@@ -4091,27 +4116,61 @@
     catch (_) { return new TextDecoder("euc-kr").decode(buffer); }
   }
 
-  function importInbodyCsv(buffer) {
-    const text = decodeCsv(buffer);
-    const list = parseInbodyCsv(text);
+  // 새 기록 / 내용이 다른 기록 / 똑같은 기록 / 시각 없이 적어 둔 같은 날 기록
+  function compareInbody(list) {
+    const result = { fresh: [], diff: [], same: [], sameDay: [] };
+    const paired = new Set();
+    [...list].sort((a, b) => bodyId(a).localeCompare(bodyId(b))).forEach(r => {
+      const now = readBodyRecord(bodyId(r));
+      if (now) result[Object.keys(r).every(k => now[k] === r[k]) ? "same" : "diff"].push(r);
+      else if (r.time && !paired.has(r.date) && readBodyRecord(r.date)) { paired.add(r.date); result.sameDay.push(r); }
+      else result.fresh.push(r);
+    });
+    return result;
+  }
+
+  // 이미 있는 기록은 건드리지 않는다. 시각 없이 직접 적은 같은 날 기록은 빈칸만 파일로 채워 합친다
+  function saveInbody({ fresh, sameDay }) {
+    const put = rec => localStorage.setItem(BODY_PREFIX + bodyId(rec), JSON.stringify({ memo: "", ...rec, updatedAt: Date.now() }));
+    let result = { title: "가져왔어요", desc: `새 기록 ${fresh.length + sameDay.length}건을 저장했어요.` };
+    try {
+      fresh.forEach(put);
+      sameDay.forEach(r => {
+        const typed = readBodyRecord(r.date);
+        const filled = Object.fromEntries(Object.entries(typed).filter(([, v]) => v !== null && v !== ""));
+        put({ ...typed, ...r, ...filled, time: r.time });
+        localStorage.removeItem(BODY_PREFIX + r.date);
+      });
+    } catch (_) {
+      result = { title: "저장 공간이 부족해 일부만 가져왔어요" };
+    }
+    ibCurrent = null; ibPicked = null; ibCmp = [null, null];
+    renderBodySection();
+    return result;
+  }
+
+  function importInbodyCsv(buffer, onDone) {
+    const { list, skipped } = parseInbodyCsv(decodeCsv(buffer));
+    const dropped = skipped ? `읽지 못한 ${skipped}줄은 뺐어요.` : "";
     if (!list.length) {
-      openDialog({ title: "가져올 수 없는 파일이에요", desc: "인바디 앱의 '데이터 내보내기'로 받은 CSV 파일을 골라 주세요." });
+      openDialog({ title: "가져올 수 없는 파일이에요",
+        desc: ["인바디 앱의 '데이터 내보내기'로 받은 CSV 파일을 골라 주세요.", dropped].filter(Boolean).join("\n"),
+        cancelText: "닫기", confirmText: "파일 다시 선택", onConfirm: () => ibCsvFile.click() });
       return;
     }
-    const same = list.filter(r => readBodyRecord(bodyId(r))).length;
+    const groups = compareInbody(list);
+    const count = groups.fresh.length + groups.sameDay.length;
+    if (!count) {
+      openDialog({ title: "새로 가져올 기록이 없어요", desc: dropped });
+      return;
+    }
     openDialog({
-      title: `${list.length}건을 가져올까요?`,
-      desc: same ? `새 기록 ${list.length - same}건, 이미 있는 기록 ${same}건\n이미 있는 기록은 파일의 값으로 바뀌어요.` : "",
+      title: `새 기록 ${count}건을 가져올까요?`, desc: dropped,
       cancelText: "취소", confirmText: "가져오기",
       onConfirm: () => {
-        try {
-          list.forEach(r => localStorage.setItem(BODY_PREFIX + bodyId(r),
-            JSON.stringify({ memo: "", ...readBodyRecord(bodyId(r)), ...r, updatedAt: Date.now() })));
-        } catch (_) {
-          openDialog({ title: "저장 공간이 부족해 일부만 가져왔어요" });
-        }
-        ibCurrent = null; ibPicked = null; ibCmp = [null, null];
-        renderBodySection();
+        const done = saveInbody(groups);
+        if (onDone) onDone();
+        openDialog(done);
       }
     });
   }
@@ -4141,7 +4200,7 @@
   };
   const goCsvStep = i => csvTrack.scrollTo({ left: i * csvTrack.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const closeCsvGuide = () => csvGuide.classList.remove("open");
-  const pickCsv = () => { closeCsvGuide(); ibCsvFile.click(); };
+  const pickCsv = () => ibCsvFile.click();
   csvTrack.addEventListener("scroll", () => {
     if (!csvTrack.clientWidth) return;
     const i = Math.round(csvTrack.scrollLeft / csvTrack.clientWidth);
@@ -4161,7 +4220,9 @@
   ibCsvFile.addEventListener("change", () => {
     const f = ibCsvFile.files[0];
     ibCsvFile.value = "";
-    if (f) f.arrayBuffer().then(importInbodyCsv);
+    if (!f) return;
+    closeCsvGuide();
+    f.arrayBuffer().then(b => importInbodyCsv(b));
   });
   // standalone web(github.io)에서는 prompt: 링크가 동작하지 않는다
   const ibPhotoLink = document.getElementById("ibPhotoLink");
@@ -5484,6 +5545,7 @@
   let exportPeriod = "all";
   let importEntries = [];
   let importPicked = new Set();
+  let importSkipped = 0;
 
   // 내보낼 수 있는 전체 기록
   function storedEntries() {
@@ -5645,7 +5707,8 @@
     const { fresh, same, diff } = compareImport();
     document.getElementById("importNote").textContent =
       [["새 기록", fresh], ["내용이 다른 기록", diff], ["이미 똑같은 기록", same]]
-        .filter(([, list]) => list.length).map(([label, list]) => `${label} ${list.length}건`).join(", ");
+        .filter(([, list]) => list.length).map(([label, list]) => `${label} ${list.length}건`)
+        .concat(importSkipped ? [`읽지 못해 뺀 기록 ${importSkipped}건`] : []).join(", ");
     document.getElementById("importConflict").classList.toggle("hidden", !diff.length);
     const disabled = !fresh.length && !(diff.length && replaceChosen());
     document.getElementById("btnImportRun").disabled = disabled;
@@ -5659,7 +5722,11 @@
     let entries = [];
     try {
       const file = JSON.parse(text);
-      if (file && file.app === "gymlog") entries = Object.entries(file.data).filter(([k, v]) => isValidEntry(k, v));
+      if (file && file.app === "gymlog") {
+        const all = Object.entries(file.data);
+        entries = all.filter(([k, v]) => isValidEntry(k, v));
+        importSkipped = all.length - entries.length;
+      }
     } catch (_) {}
     if (entries.length) {
       importEntries = entries;
@@ -5672,14 +5739,9 @@
       showImportPanel(true);
       return;
     }
-    // 인바디 앱에서 받은 CSV라면 바로 인바디 기록으로 넣을 수 있게 안내한다
-    if (parseInbodyCsv(decodeCsv(buffer)).length) {
-      openDialog({
-        title: "인바디 CSV 파일이에요",
-        desc: "인바디 기록으로 가져올까요?",
-        cancelText: "닫기", confirmText: "지금 가져오기",
-        onConfirm: () => { closeBackupModal(); switchTab("body"); importInbodyCsv(buffer); }
-      });
+    // 인바디 앱에서 받은 CSV라면 여기서도 바로 인바디 기록 확인 창을 띄운다
+    if (parseInbodyCsv(decodeCsv(buffer)).isInbody) {
+      importInbodyCsv(buffer, () => { closeBackupModal(); switchTab("body"); });
       return;
     }
     openDialog({ title: "가져올 수 없는 파일이에요", desc: `GymLog에서 내보낸 .json 파일을 골라 주세요.\n${INBODY_GUIDE}` });
@@ -5692,7 +5754,8 @@
     if (!entries.length) return;
     let title = "가져왔어요";
     let desc = [fresh.length && `새로 추가 ${fresh.length}건`, replaced.length && `덮어쓰기 ${replaced.length}건`,
-      diff.length - replaced.length && `그대로 둔 기록 ${diff.length - replaced.length}건`].filter(Boolean).join(", ");
+      diff.length - replaced.length && `그대로 둔 기록 ${diff.length - replaced.length}건`,
+      importSkipped && `읽지 못해 뺀 기록 ${importSkipped}건`].filter(Boolean).join(", ");
     try {
       entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
     } catch (_) {
