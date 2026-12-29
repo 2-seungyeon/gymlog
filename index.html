@@ -3894,7 +3894,7 @@
       <div class="ib-sum">${tiles}</div>
       ${r.memo ? `<div class="card ib-k">${escapeHtml(r.memo)}</div>` : ""}
       ${hasSeg ? `<div class="card"><div class="ib-h">부위별 근육량 · 지방</div><div class="ib-body">${body}</div></div>` : ""}
-      ${rest ? `<div class="card"><div class="ib-h ib-h-row">전체 항목${r.device ? `<span class="ib-device">${escapeHtml(r.device)}</span>` : ""}</div>${rest}</div>` : ""}
+      ${rest ? `<div class="card"><div class="ib-h ib-h-row">전체 항목${r.device ? `<span class="ib-device">${escapeHtml(ibDevice(r.device))}</span>` : ""}</div>${rest}</div>` : ""}
       <div class="ib-actions">
         <button type="button" class="ib-btn" data-act="edit">수정</button>
         <button type="button" class="ib-btn danger" data-act="delete">삭제</button>
@@ -4237,6 +4237,9 @@
       openDialog({ title: time ? "같은 시각의 기록이 있어요" : "같은 날짜의 기록이 있어요", desc: "지금 입력한 값으로 바꿀까요?", cancelText: "취소", confirmText: "바꾸기", onConfirm: write });
     } else write();
   }
+
+  // CSV에는 인바디 장비가 '580'처럼 모델 번호만 적혀 있다. 'Etc' 같은 다른 값은 그대로 둔다
+  function ibDevice(name) { return /^\d/.test(name) ? `인바디 ${name}` : name; }
 
   // ----- 인바디 CSV 가져오기 -----
   // 따옴표 안의 쉼표는 칸 구분이 아니다. 따옴표가 안 닫힌 줄은 null
