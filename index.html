@@ -25,6 +25,8 @@
     --blue-press: #0052CC;
     --blue-weak: #E5F0FF;
     --blue-ink: #0052CC;
+    --up: #BC5C4C;      /* 인바디 증감: 늘면 코랄, 줄면 민트 */
+    --down: #3F807A;
     --board: #0066FF;
     --text: #17191E;
     --text-sub: #50555F;
@@ -62,6 +64,8 @@
       --blue-press: #3D80E6;
       --blue-weak: rgba(77, 148, 255, 0.16);
       --blue-ink: #7FB1FF;
+      --up: #F2AE9E;
+      --down: #8CCBC0;
       --board: #0066FF;
       --text: #F1F2F4;
       --text-sub: #BDC1C9;
@@ -93,6 +97,8 @@
     --blue-press: #3D80E6;
     --blue-weak: rgba(77, 148, 255, 0.16);
     --blue-ink: #7FB1FF;
+    --up: #F2AE9E;
+    --down: #8CCBC0;
     --board: #0066FF;
     --text: #F1F2F4;
     --text-sub: #BDC1C9;
@@ -2663,9 +2669,8 @@
   .ib-table td.ib-sub { height: auto; padding-top: 20px; padding-bottom: 6px; border-top: 0; color: var(--text-sub); font-size: 13px; }
   .ib-table td.old { color: var(--text-sub); }
   .ib-table td.chg { font-weight: 700; }
-  .good { color: var(--blue-ink); }
-  :root[data-theme="dark"] .good { color: var(--accent); }
-  .ib-table td.chg.bad, .bad { color: var(--danger); }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
   .ib-table td.chg.same { color: var(--text-muted); font-weight: 500; }
   .ib-all { width: 100%; margin-top: 8px; }
   .ib-way { display: block; width: 100%; text-align: left; text-decoration: none; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font-family: var(--font); padding: 14px; margin-bottom: 8px; cursor: pointer; }
@@ -3795,14 +3800,10 @@
     return (unit === "kg" || unit === "%" || unit === "L" || k === "bmi") && Number.isInteger(+(n * 10).toFixed(6)) ? n.toFixed(1) : String(n);
   }
   const ibDiff = (a, b) => { const d = +(Number(b) - Number(a)).toFixed(3); return d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "0"; };
-  // 늘면 좋은 항목 / 줄면 좋은 항목. 나머지(체중 등)는 색을 칠하지 않는다
-  const IB_UP = ["muscle", "leanMuscle", "score", "mRA", "mLA", "mTR", "mRL", "mLL", "legMuscle", "legLevel"];
-  const IB_DOWN = ["fatPct", "fatMass", "fRA", "fLA", "fTR", "fRL", "fLL", "whr", "waist", "vfa", "vfl", "inbodyAge"];
-  function ibTone(k, a, b) {
+  // 증감 색: 항목과 상관없이 늘면 up, 줄면 down
+  function ibTone(a, b) {
     const d = +(Number(b) - Number(a)).toFixed(3);
-    if (!d) return "same";
-    const dir = IB_UP.includes(k) ? 1 : IB_DOWN.includes(k) ? -1 : 0;
-    return !dir ? "" : d * dir > 0 ? "good" : "bad";
+    return d > 0 ? "up" : d < 0 ? "down" : "same";
   }
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
   // 지난 측정과의 차이: 상세·비교와 같은 부호에 단위를 붙인다
@@ -3859,7 +3860,7 @@
       const prev = on && earlier.find(x => has(x, k));
       const text = on ? ibNum(k, r[k]) : "";
       const value = on ? `<div class="ib-v${text.length > 4 ? " long" : ""}">${text}<small>${unit}</small></div>` : `<div class="ib-v none">기록 없음</div>`;
-      const change = prev ? `<div class="ib-d ${ibTone(k, prev[k], r[k])}">${ibChange(k, prev[k], r[k])}</div>` : "";
+      const change = prev ? `<div class="ib-d ${ibTone(prev[k], r[k])}">${ibChange(k, prev[k], r[k])}</div>` : "";
       // 비교한 날짜는 체중 칸에 적고, 다른 날과 비교한 칸에만 따로 적는다
       const since = prev && (main || prev !== earlier[0]) ? `<div class="ib-since">${ibDate(prev)} 대비</div>`
         : main && !earlier.length ? `<div class="ib-since">첫 기록</div>` : "";
@@ -4072,7 +4073,7 @@
         <g clip-path="url(#ibPlotClip)">${marks}${sel ? `<line x1="${x(at)}" x2="${x(at)}" y1="0" y2="${H - B}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>
           <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="var(--accent)" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
         ${marksX.map(([i, t, a]) => `<text x="${x(i)}" y="${H - 7}" text-anchor="${a}">${t}</text>`).join("")}`;
-      readout.innerHTML = `<span class="ib-k">${ibLabel(pts[at])}</span><span class="ib-v">${ibNum(key, vals[at])}<small>${unit || "점"}</small></span>${at ? `<span class="ib-d ${ibTone(key, vals[at - 1], vals[at])}">${ibChange(key, vals[at - 1], vals[at])}</span>` : ""}`;
+      readout.innerHTML = `<span class="ib-k">${ibLabel(pts[at])}</span><span class="ib-v">${ibNum(key, vals[at])}<small>${unit || "점"}</small></span>${at ? `<span class="ib-d ${ibTone(vals[at - 1], vals[at])}">${ibChange(key, vals[at - 1], vals[at])}</span>` : ""}`;
     };
 
     // 가운데 위치(mid)를 고정한 채 구간 길이를 바꾼다
@@ -4166,7 +4167,7 @@
       const rows = fields.filter(([k]) => has(a, k) || has(b, k)).map(([k, label, unit]) => `<tr${extra}>
         <td>${label}${unit && unit !== "점" && unit !== "세" ? ` (${unit})` : ""}</td>
         <td class="old">${has(a, k) ? ibNum(k, a[k]) : "–"}</td><td><b>${has(b, k) ? ibNum(k, b[k]) : "–"}</b></td>
-        <td class="chg ${has(a, k) && has(b, k) ? ibTone(k, a[k], b[k]) : ""}">${has(a, k) && has(b, k) ? ibDiff(a[k], b[k]) : ""}</td></tr>`).join("");
+        <td class="chg ${has(a, k) && has(b, k) ? ibTone(a[k], b[k]) : ""}">${has(a, k) && has(b, k) ? ibDiff(a[k], b[k]) : ""}</td></tr>`).join("");
       return rows ? `${name === "기본" ? "" : `<tr${extra}><td class="ib-sub">${name}</td><td class="ib-sub">${ibDate(a)}</td><td class="ib-sub">${ibDate(b)}</td><td class="ib-sub"></td></tr>`}${rows}` : "";
     }).join("");
     bodyContent.innerHTML = `
