@@ -2523,11 +2523,15 @@
   @media (max-width: 389px) { .ib-pills { gap: 4px; } .ib-pills button { padding: 0 8px; font-size: 12.5px; } }
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-  .ib-dates input, .ib-dates select { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
+  .ib-dates input { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
   /* 아이폰 날짜칸은 기본 모양을 꺼야 칸 너비를 따름 */
   .ib-dates input[type="date"] { -webkit-appearance: none; appearance: none; line-height: 44px; }
   .ib-dates input::-webkit-date-and-time-value { margin: 0; text-align: center; }
-  .ib-dates select { padding: 0 2px; letter-spacing: -0.4px; }
+  .ib-sel { position: relative; display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 4px; padding: 0 24px 0 6px; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 14px; white-space: nowrap; }
+  .ib-sel::after { content: ""; position: absolute; right: 16px; top: 17px; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+  .ib-sel select { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .ib-sel:focus-within { outline: 2px solid var(--accent); }
+  @media (max-width: 359px) { .ib-sel { font-size: 13px; } }
   .ib-actions { display: flex; gap: 8px; }
   .ib-btn { flex: 1; min-height: 46px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 700 14px var(--font); cursor: pointer; }
   .ib-btn.danger { background: var(--danger-weak); color: var(--danger); }
@@ -2560,8 +2564,6 @@
   :root[data-theme="dark"] .good { color: var(--accent); }
   .ib-table td.chg.bad, .bad { color: var(--danger); }
   .ib-table td.chg.same { color: var(--text-muted); font-weight: 500; }
-  .ib-legend { font-size: 12.5px; font-weight: 600; color: var(--text-sub); margin: 0 0 10px; }
-  .ib-legend b { margin-right: 10px; }
   .ib-since { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
   .ib-since-each { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
   .ib-all { width: 100%; margin-top: 8px; }
@@ -3662,7 +3664,6 @@
     const dir = IB_UP.includes(k) ? 1 : IB_DOWN.includes(k) ? -1 : 0;
     return !dir ? "" : d * dir > 0 ? "good" : "bad";
   }
-  const IB_LEGEND = `<p class="ib-legend"><b class="good">파랑: 좋아짐</b><b class="bad">빨강: 주의</b></p>`;
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
   const ibTime = r => r.time ? `${r.time.slice(0, 2)}:${r.time.slice(2, 4)}` : "";
   const ibLabel = r => `${ibDate(r)} (${DOW[parseYMD(r.date).getDay()]}) ${ibTime(r)}`.trim();
@@ -3889,8 +3890,8 @@
     if (!ids.includes(ibCmp[0])) ibCmp[0] = ids[ids.length - 2] === ibCmp[1] ? ids[ids.length - 1] : ids[ids.length - 2];
     // 왼쪽은 항상 먼저 잰 기록
     const [a, b] = ibCmp.slice().sort().map(id => records[ids.indexOf(id)]);
-    const select = n => `<label>기록 ${n + 1}<select data-cmp="${n}">${records.slice().reverse().map(r =>
-      `<option value="${bodyId(r)}"${bodyId(r) === ibCmp[n] ? " selected" : ""}>${ibDate(r)} ${ibTime(r)}</option>`).join("")}</select></label>`;
+    const select = n => `<label>기록 ${n + 1}<span class="ib-sel"><span aria-hidden="true">${ibDate(records[ids.indexOf(ibCmp[n])])} ${ibTime(records[ids.indexOf(ibCmp[n])])}</span><select data-cmp="${n}">${records.slice().reverse().map(r =>
+      `<option value="${bodyId(r)}"${bodyId(r) === ibCmp[n] ? " selected" : ""}>${ibDate(r)} ${ibTime(r)}</option>`).join("")}</select></span></label>`;
     const body = IB_GROUPS.map(([name, fields], gi) => {
       const extra = gi ? ` class="extra"${ibCmpAll ? "" : " hidden"}` : "";
       const rows = fields.filter(([k]) => has(a, k) || has(b, k)).map(([k, label, unit]) => `<tr${extra}>
@@ -3901,7 +3902,6 @@
     }).join("");
     bodyContent.innerHTML = `
       <div class="ib-dates">${select(0)}${select(1)}</div>
-      ${IB_LEGEND}
       <div class="card"><table class="ib-table">
         <thead><tr><th>항목</th><th>${ibDate(a)}</th><th>${ibDate(b)}</th><th>변화</th></tr></thead>
         <tbody>${body}</tbody></table>
