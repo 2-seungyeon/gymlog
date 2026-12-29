@@ -2509,16 +2509,16 @@
   .ib-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
   .ib-pick:focus-within { outline: 2px solid var(--accent); border-radius: 8px; }
   .ib-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .ib-k { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .ib-k { font-size: 13px; font-weight: 600; color: var(--text-sub); }
   .ib-v { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .ib-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
-  .ib-d { font-size: 12px; font-weight: 700; color: var(--accent); min-height: 18px; }
+  .ib-d { font-size: 13.5px; font-weight: 700; color: var(--text); min-height: 18px; }
   .ib-h { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-  .ib-sub { font-size: 12px; font-weight: 700; color: var(--text-muted); padding: 14px 0 4px; }
-  .ib-line { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-sub); }
+  .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 14px 0 4px; }
+  .ib-line { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14.5px; color: var(--text-sub); }
   .ib-line b { color: var(--text); }
   .ib-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .ib-pills button { min-height: 34px; border: 0; border-radius: 99px; padding: 0 12px; background: var(--surface-chip); color: var(--text-sub); font: 600 12.5px var(--font); cursor: pointer; }
+  .ib-pills button { min-height: 34px; border: 0; border-radius: 99px; padding: 0 10px; background: var(--surface-chip); color: var(--text-sub); font: 600 13px var(--font); cursor: pointer; }
   .ib-pills button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
@@ -2534,21 +2534,31 @@
   .ib-readout { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
   .ib-readout b { color: var(--text); }
   .ib-chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
-  .ib-chart text { font: 600 10px var(--font); fill: var(--text-muted); }
+  .ib-chart text { font: 600 11px var(--font); fill: var(--text-muted); }
   .ib-chart text.val { font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-  .ib-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 46px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 13.5px var(--font); text-align: left; cursor: pointer; padding: 4px; }
-  .ib-row.head { min-height: 0; border-top: 0; font-size: 11.5px; color: var(--text-muted); cursor: default; }
-  .ib-row b small { display: block; font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
+  .ib-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 46px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 14.5px var(--font); text-align: left; cursor: pointer; padding: 4px; }
+  .ib-row.head { min-height: 0; border-top: 0; font-size: 12.5px; color: var(--text-muted); cursor: default; }
+  .ib-row b small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
   .ib-row[aria-pressed="true"] { background: var(--accent-weak); }
   .ib-row i { font-style: normal; color: var(--text-muted); }
   .ib-listhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .ib-link { border: 0; background: none; color: var(--accent); font: 700 13px var(--font); min-height: 36px; cursor: pointer; }
-  .ib-table { width: 100%; border-collapse: collapse; font-size: 13px; color: var(--text); }
-  .ib-table th { font-size: 11.5px; font-weight: 700; color: var(--text-muted); text-align: right; padding: 0 0 6px 6px; }
+  .ib-table { width: 100%; border-collapse: collapse; font-size: 14.5px; color: var(--text); }
+  .ib-table th { font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-align: right; padding: 0 0 6px 6px; }
   .ib-table td { border-top: 1px solid var(--border); padding: 9px 0 9px 6px; text-align: right; }
   .ib-table td:first-child, .ib-table th:first-child { text-align: left; padding-left: 0; color: var(--text-sub); }
-  .ib-table td.ib-sub { padding-top: 16px; border-top: 0; color: var(--text-muted); }
-  .ib-table td.chg { color: var(--accent); font-weight: 700; }
+  .ib-table td.ib-sub { padding-top: 18px; border-top: 0; color: var(--text-sub); font-size: 12.5px; }
+  .ib-table td.old { color: var(--text-sub); }
+  .ib-table td.chg { font-weight: 700; }
+  .good { color: var(--blue-ink); }
+  :root[data-theme="dark"] .good { color: var(--accent); }
+  .ib-table td.chg.bad, .bad { color: var(--danger); }
+  .ib-table td.chg.same { color: var(--text-muted); font-weight: 500; }
+  .ib-legend { font-size: 12.5px; font-weight: 600; color: var(--text-sub); margin: 0 0 10px; }
+  .ib-legend b { margin-right: 10px; }
+  .ib-since { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+  .ib-since-each { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
+  .ib-all { width: 100%; margin-top: 8px; }
   .ib-way { display: block; width: 100%; text-align: left; text-decoration: none; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font-family: var(--font); padding: 14px; margin-bottom: 8px; cursor: pointer; }
   .ib-way b { display: block; font-size: 15px; }
   .ib-way span { display: block; margin-top: 3px; font-size: 12.5px; color: var(--text-sub); }
@@ -3368,6 +3378,7 @@
     viewVideo.classList.toggle("hidden", tab !== "video");
     viewSettings.classList.toggle("hidden", tab !== "settings");
     fabWrap.classList.toggle("hidden", tab !== "log");
+    document.getElementById("btnToday").style.visibility = tab === "body" ? "hidden" : "";
     if (tab === "stats") renderStats();
     if (tab === "body") renderBodySection();
     if (tab === "settings") syncThemeButtons();
@@ -3600,6 +3611,7 @@
   let ibFrom = "", ibTo = "";
   let ibPicked = null;            // 선택 삭제 중이면 Set
   let ibCmp = [null, null];
+  let ibCmpAll = false;
   let editingBodyId = null;
 
   const bodyContent = document.getElementById("bodyContent");
@@ -3619,6 +3631,16 @@
     return (unit === "kg" || unit === "%" || unit === "L" || k === "bmi") && Number.isInteger(+(n * 10).toFixed(6)) ? n.toFixed(1) : String(n);
   }
   const ibDiff = (a, b) => { const d = +(Number(b) - Number(a)).toFixed(3); return d > 0 ? `+${d}` : d < 0 ? `−${-d}` : "0"; };
+  // 늘면 좋은 항목 / 줄면 좋은 항목. 나머지(체중 등)는 색을 칠하지 않는다
+  const IB_UP = ["muscle", "leanMuscle", "score", "mRA", "mLA", "mTR", "mRL", "mLL", "legMuscle", "legLevel"];
+  const IB_DOWN = ["fatPct", "fatMass", "fRA", "fLA", "fTR", "fRL", "fLL", "whr", "waist", "vfa", "vfl", "inbodyAge"];
+  function ibTone(k, a, b) {
+    const d = +(Number(b) - Number(a)).toFixed(3);
+    if (!d) return "same";
+    const dir = IB_UP.includes(k) ? 1 : IB_DOWN.includes(k) ? -1 : 0;
+    return !dir ? "" : d * dir > 0 ? "good" : "bad";
+  }
+  const IB_LEGEND = `<p class="ib-legend"><b class="good">파랑: 좋아짐</b><b class="bad">빨강: 주의</b></p>`;
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
   const ibTime = r => r.time ? `${r.time.slice(0, 2)}:${r.time.slice(2, 4)}` : "";
   const ibLabel = r => `${ibDate(r)} (${DOW[parseYMD(r.date).getDay()]}) ${ibTime(r)}`.trim();
@@ -3664,7 +3686,7 @@
       const prev = earlier.find(x => has(x, k));
       return `<div><div class="ib-k">${label}</div>
         <div class="ib-v">${has(r, k) ? `${ibNum(k, r[k])}<small>${unit}</small>` : "–"}</div>
-        <div class="ib-d">${has(r, k) && prev ? ibDiff(prev[k], r[k]) : ""}</div></div>`;
+        <div class="ib-d ${has(r, k) && prev ? ibTone(k, prev[k], r[k]) : ""}">${has(r, k) && prev ? ibDiff(prev[k], r[k]) : ""}${has(r, k) && prev && prev !== earlier[0] ? `<span class="ib-since-each">${ibDate(prev)} 대비</span>` : ""}</div></div>`;
     }).join("");
 
     const line = ([k, label, unit]) => `<div class="ib-line"><span>${label}</span><b>${ibNum(k, r[k])}${unit ? " " + unit : ""}</b></div>`;
@@ -3684,7 +3706,7 @@
         </div>
         <button type="button" data-step="1" aria-label="다음 기록"${i === records.length - 1 ? " disabled" : ""}>›</button>
       </div>
-      <div class="card ib-three">${three}</div>
+      <div class="card ib-three">${three}${earlier.length ? `<div class="ib-since">지난 측정(${ibDate(earlier[0])})과 비교</div>` : ""}</div>
       ${r.memo ? `<div class="card ib-k">${escapeHtml(r.memo)}</div>` : ""}
       ${hasSeg ? `<div class="card"><div class="ib-h">부위별</div>${ibPills("seg", [["m", "근육량"], ["f", "체지방"]], ibSeg)}${seg.map(line).join("") || `<div class="body-empty">이 측정에는 값이 없어요.</div>`}</div>` : ""}
       ${rest ? `<div class="card"><div class="ib-h">전체 항목${r.device ? ` <span class="ib-k">측정장비 ${escapeHtml(r.device)}</span>` : ""}</div>${rest}</div>` : ""}
@@ -3748,7 +3770,7 @@
         <label>시작일<input type="date" id="ibFrom" value="${ibFrom}"></label>
         <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>` : ""}
       <div class="card">
-        ${ibPills("metric", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, IB_FIELD[k][1]]), ibMetric)}
+        ${ibPills("metric", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
         ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div id="ibChartBox"></div>`
           : `<div class="body-empty">이 기간에는 ${label} 기록이 없어요.</div>`}
       </div>
@@ -3797,7 +3819,7 @@
       <path d="${pts.map((r, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(vals[i]).toFixed(1)}`).join("")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       ${pts.length <= 20 ? pts.map((r, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(vals[i]).toFixed(1)}" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>`).join("") : ""}
       <circle class="dot" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
-      ${labelled.map(i => `<text class="val" x="${x(i).toFixed(1)}" y="${(y(vals[i]) - 9).toFixed(1)}" text-anchor="${anchor(i)}">${ibNum(key, vals[i])}</text>`).join("")}
+      ${labelled.map(i => `<text class="val" x="${x(i).toFixed(1)}" y="${(y(vals[i]) + (i && i === vals.length - 1 && vals[i - 1] > vals[i] && y(vals[i]) + 17 < H - B ? 17 : -9)).toFixed(1)}" text-anchor="${anchor(i)}">${ibNum(key, vals[i])}</text>`).join("")}
       <text x="${L - 8}" y="${H - 6}">${ibDate(pts[0])}</text>
       ${pts.length > 1 ? `<text x="${W - R + 8}" y="${H - 6}" text-anchor="end">${ibDate(pts[pts.length - 1])}</text>` : ""}
     </svg>`;
@@ -3837,18 +3859,28 @@
     const [a, b] = ibCmp.slice().sort().map(id => records[ids.indexOf(id)]);
     const select = n => `<label>기록 ${n + 1}<select data-cmp="${n}">${records.slice().reverse().map(r =>
       `<option value="${bodyId(r)}"${bodyId(r) === ibCmp[n] ? " selected" : ""}>${ibDate(r)} ${ibTime(r)}</option>`).join("")}</select></label>`;
-    const body = IB_GROUPS.map(([name, fields]) => {
-      const rows = fields.filter(([k]) => has(a, k) || has(b, k)).map(([k, label, unit]) => `<tr>
+    const body = IB_GROUPS.map(([name, fields], gi) => {
+      const extra = gi ? ` class="extra"${ibCmpAll ? "" : " hidden"}` : "";
+      const rows = fields.filter(([k]) => has(a, k) || has(b, k)).map(([k, label, unit]) => `<tr${extra}>
         <td>${label}${unit && unit !== "점" && unit !== "세" ? ` (${unit})` : ""}</td>
-        <td>${has(a, k) ? ibNum(k, a[k]) : "–"}</td><td><b>${has(b, k) ? ibNum(k, b[k]) : "–"}</b></td>
-        <td class="chg">${has(a, k) && has(b, k) ? ibDiff(a[k], b[k]) : ""}</td></tr>`).join("");
-      return rows ? `${name === "기본" ? "" : `<tr><td class="ib-sub" colspan="4">${name}</td></tr>`}${rows}` : "";
+        <td class="old">${has(a, k) ? ibNum(k, a[k]) : "–"}</td><td><b>${has(b, k) ? ibNum(k, b[k]) : "–"}</b></td>
+        <td class="chg ${has(a, k) && has(b, k) ? ibTone(k, a[k], b[k]) : ""}">${has(a, k) && has(b, k) ? ibDiff(a[k], b[k]) : ""}</td></tr>`).join("");
+      return rows ? `${name === "기본" ? "" : `<tr${extra}><td class="ib-sub">${name}</td><td class="ib-sub">${ibDate(a)}</td><td class="ib-sub">${ibDate(b)}</td><td class="ib-sub"></td></tr>`}${rows}` : "";
     }).join("");
     bodyContent.innerHTML = `
       <div class="ib-dates">${select(0)}${select(1)}</div>
+      ${IB_LEGEND}
       <div class="card"><table class="ib-table">
         <thead><tr><th>항목</th><th>${ibDate(a)}</th><th>${ibDate(b)}</th><th>변화</th></tr></thead>
-        <tbody>${body}</tbody></table></div>`;
+        <tbody>${body}</tbody></table>
+        ${body.includes('class="extra"') ? `<button type="button" class="ib-btn ib-all" id="ibCmpAllBtn" aria-expanded="${ibCmpAll}">${ibCmpAll ? "접기" : "부위별·체수분까지 모두 보기"}</button>` : ""}</div>`;
+    const allBtn = document.getElementById("ibCmpAllBtn");
+    if (allBtn) allBtn.onclick = () => {
+      ibCmpAll = !ibCmpAll;
+      bodyContent.querySelectorAll("tr.extra").forEach(tr => tr.hidden = !ibCmpAll);
+      allBtn.textContent = ibCmpAll ? "접기" : "부위별·체수분까지 모두 보기";
+      allBtn.setAttribute("aria-expanded", String(ibCmpAll));
+    };
     bodyContent.querySelectorAll("[data-cmp]").forEach(s => s.onchange = () => { ibCmp[Number(s.dataset.cmp)] = s.value; renderBodySection(); });
   }
 
@@ -3975,9 +4007,7 @@
   // standalone web(github.io)에서는 prompt: 링크가 동작하지 않는다
   const ibPhotoLink = document.getElementById("ibPhotoLink");
   if (/(^|\.)github\.io$/.test(location.hostname)) {
-    ibPhotoLink.removeAttribute("href");
-    ibPhotoLink.setAttribute("aria-disabled", "true");
-    ibPhotoLink.querySelector("span").textContent = "피클 앱에서 열었을 때만 쓸 수 있어요";
+    ibPhotoLink.style.display = "none";
   }
   document.getElementById("btnCloseBodyModal").addEventListener("click", () => leaveBodyForm());
   bodyModalBackdrop.addEventListener("click", e => { if (e.target === bodyModalBackdrop) leaveBodyForm(); });
