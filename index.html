@@ -2683,22 +2683,18 @@
   #backupExport { margin-top: 12px; }
   .backup-file { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-sub); border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; }
   .backup-file span { font-weight: 700; color: var(--text); }
+  #backupLast { display: block; }
   .backup-foot { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-muted); margin-top: 12px; }
-  .backup-period-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--text); }
-  #backupCard .backup-period button { min-height: 44px; padding: 0 14px; }
   .backup-choice { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text); cursor: pointer; }
   .backup-choice input { width: 20px; height: 20px; accent-color: var(--accent); }
   .backup-choice span { flex: 1; font-weight: 600; }
   .backup-choice b { font-size: 13px; color: var(--text-sub); }
   .backup-choice.off { opacity: 0.5; cursor: default; }
-  .backup-period { margin: 0; }
-  #backupCard .ib-dates { margin: 10px 0 0; }
-  #backupCard .ib-dates input { background: var(--surface-chip); }
+  .backup-dates { border-top: 1px solid var(--border); padding-top: 12px; }
 
   .backup-primary { width: 100%; margin-top: 16px; }
   .backup-primary:disabled { opacity: 0.4; cursor: default; }
   .backup-error { font-size: 12.5px; font-weight: 700; color: var(--danger); margin-top: 8px; }
-  @media (max-width: 359px) { #backupCard .ib-dates { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -3010,21 +3006,20 @@
     <div id="backupCard">
       <div id="backupExport">
         <div id="exportChoices"></div>
-        <div class="backup-period-row">
-          <span>기간</span>
-          <div class="ib-pills backup-period" role="group" aria-label="내보낼 기간">
-            <button type="button" data-period="all" aria-pressed="true">전체 기간</button>
-            <button type="button" data-period="custom" aria-pressed="false">기간 선택</button>
-          </div>
+        <div class="ib-dates backup-dates">
+          <label>시작일<span class="ib-date"><span aria-hidden="true" id="exportFromText"></span><input type="date" id="exportFrom"></span></label>
+          <label>종료일<span class="ib-date"><span aria-hidden="true" id="exportToText"></span><input type="date" id="exportTo"></span></label>
         </div>
-        <div class="ib-dates hidden" id="exportDates">
-          <label>시작일<input type="date" id="exportFrom"></label>
-          <label>종료일<input type="date" id="exportTo"></label>
+        <div class="ib-pills ib-range" role="group" aria-label="내보낼 기간">
+          <button type="button" data-period="1m" aria-pressed="false">1개월</button>
+          <button type="button" data-period="3m" aria-pressed="false">3개월</button>
+          <button type="button" data-period="1y" aria-pressed="false">1년</button>
+          <button type="button" data-period="all" aria-pressed="true">전체</button>
         </div>
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
         <p class="backup-file">JSON 파일로 저장돼요<br><span class="num" id="exportFileName"></span></p>
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기 (.json)</button>
-        <p class="backup-foot">기록은 이 브라우저에만 저장돼요.<br><span id="backupLast"></span></p>
+        <p class="backup-foot">기록은 이 브라우저에만 저장돼요.<span id="backupLast"></span></p>
       </div>
     </div>
   </div>
@@ -5685,7 +5680,7 @@
   const BACKUP_KINDS = [["log", "운동 기록"], ["body", "인바디 기록"]];
   const kindOf = k => k.startsWith(PREFIX) ? "log" : "body";
   const exportPicked = new Set(["log", "body"]);
-  let exportPeriod = "all";
+  let exportPeriod = "all";   // 1m | 3m | 1y | all | custom(날짜 직접 입력)
 
   // 내보낼 수 있는 전체 기록
   function storedEntries() {
@@ -5699,24 +5694,31 @@
   }
   function inPeriod([k, v]) {
     if (exportPeriod === "all") return true;
-    const from = document.getElementById("exportFrom").value, to = document.getElementById("exportTo").value;
+    const from = exportDateValue("exportFrom"), to = exportDateValue("exportTo");
     return (!from || v.date >= from) && (!to || v.date <= to);
   }
+  const exportDateValue = id => document.getElementById(id).value;
   function isPeriodReversed() {
-    const from = document.getElementById("exportFrom").value, to = document.getElementById("exportTo").value;
+    const from = exportDateValue("exportFrom"), to = exportDateValue("exportTo");
     return exportPeriod === "custom" && !!from && !!to && from > to;
   }
-  // 3: 기간을 처음 고를 때 첫 기록 날짜 ~ 오늘을 채워 둔다
+  function syncExportDates() {
+    ["exportFrom", "exportTo"].forEach(id => {
+      const v = exportDateValue(id);
+      document.getElementById(`${id}Text`).textContent = v ? ibDate({ date: v }) : "–";
+    });
+    document.querySelectorAll("[data-period]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.period === exportPeriod)));
+  }
+  // 인바디 > 변화와 같이, 기간 버튼은 시작일·종료일 칸을 채우고 날짜를 직접 바꾸면 버튼 선택이 풀린다
   function setExportPeriod(period) {
     exportPeriod = period;
-    document.querySelectorAll("[data-period]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.period === period)));
-    document.getElementById("exportDates").classList.toggle("hidden", period !== "custom");
-    if (period === "custom") {
-      const today = toYMD(new Date());
-      const dates = storedEntries().map(([, v]) => v.date).filter(Boolean).sort();
-      document.getElementById("exportFrom").value = dates[0] || today;
-      document.getElementById("exportTo").value = dates.length && dates[dates.length - 1] > today ? dates[dates.length - 1] : today;
-    }
+    const today = toYMD(new Date());
+    const dates = storedEntries().map(([, v]) => v.date).filter(Boolean).sort();
+    const newest = dates[dates.length - 1];
+    document.getElementById("exportFrom").value = period === "all" ? dates[0] || today
+      : addDays(today, -({ "1m": 31, "3m": 92, "1y": 366 }[period]));
+    document.getElementById("exportTo").value = newest > today ? newest : today;
+    syncExportDates();
   }
   const countKinds = entries => entries.reduce((n, [k]) => {
     n[kindOf(k)] += 1;
@@ -5754,7 +5756,7 @@
     const last = readLastBackup();
     document.getElementById("backupLast").textContent = last
       ? `마지막으로 내보낸 날 ${fmtBackupDate(last.date)}${last.full ? "" : " (일부 항목만)"}`
-      : "아직 내보낸 적이 없어요";
+      : "";
   }
 
   function readLastBackup() {
@@ -5763,7 +5765,7 @@
   const fmtBackupDate = ymd => ymd.replace(/-/g, ".");
   function syncBackupMenu() {
     const last = readLastBackup();
-    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 내보냄" : "내보낸 적 없음";
+    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 내보냄" : "";
   }
   syncBackupMenu();
 
@@ -5805,7 +5807,12 @@
     setExportPeriod(b.dataset.period);
     renderExportPanel();
   }));
-  ["exportFrom", "exportTo"].forEach(id => document.getElementById(id).addEventListener("change", renderExportPanel));
+  ["exportFrom", "exportTo"].forEach(id => {
+    const input = document.getElementById(id);
+    input.addEventListener("change", () => { exportPeriod = "custom"; syncExportDates(); renderExportPanel(); });
+    // 투명한 날짜칸은 컴퓨터 브라우저에서 눌러도 달력이 안 열려서 직접 연다
+    input.addEventListener("click", () => { try { input.showPicker(); } catch (_) {} });
+  });
   // ===== 화면 테마: 라이트 / 다크 =====
   // 저장값(pref:theme)이 없으면 기기 설정(prefers-color-scheme)을 따른다. 선택했을 때만 저장한다.
   const THEME_KEY = "pref:theme";
