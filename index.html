@@ -2600,6 +2600,9 @@
   .ib-metrics button { min-height: 44px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 4px; background: none; color: var(--text-muted); font: 700 14px var(--font); cursor: pointer; }
   .ib-metrics button[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); }
   .ib-range { justify-content: center; margin: 10px 0 0; }
+  /* 작고 얇은 알약. 눌리는 곳은 위아래로 넓혀 둠 */
+  .ib-pills.ib-range button { position: relative; min-height: 28px; padding: 0 10px; font-size: 12px; }
+  .ib-range button::after { content: ""; position: absolute; inset: -6px 0; }
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
   .ib-dates + .card { margin-top: 8px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
