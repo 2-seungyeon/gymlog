@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>GymLog</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("pref:theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
 <link rel="stylesheet" href="fonts/pretendardvariable-dynamic-subset.css">
 <style>
   :root {
@@ -41,7 +49,8 @@
   }
 
   @media (prefers-color-scheme: dark) {
-    :root {
+    html:not([data-theme="light"]) {
+      color-scheme: dark;
       --bg: #101114;
       --surface: #1A1C21;
       --surface-sub: #22252B;
@@ -67,6 +76,36 @@
       --cal-4: #4D94FF;
       --cal-ink-strong: #06152E;
     }
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101114;
+    --surface: #1A1C21;
+    --surface-sub: #22252B;
+    --surface-chip: #2A2D34;
+    --blue: #4D94FF;
+    --blue-press: #3D80E6;
+    --blue-weak: rgba(77, 148, 255, 0.16);
+    --blue-ink: #7FB1FF;
+    --board: #0066FF;
+    --text: #F1F2F4;
+    --text-sub: #BDC1C9;
+    --text-muted: #9AA0AB;
+    --border: #2A2D34;
+    --accent: #4D94FF;
+    --accent-weak: rgba(77, 148, 255, 0.16);
+    --danger: #FF6B72;
+    --danger-weak: rgba(255, 107, 114, 0.16);
+    --teal: var(--cal-2);
+    --orange: var(--cal-3);
+    --cal-1: #14294A;
+    --cal-2: #1B4584;
+    --cal-3: #2868C2;
+    --cal-4: #4D94FF;
+    --cal-ink-strong: #06152E;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
   }
 
   * {
@@ -692,7 +731,7 @@
     margin: 0 auto;
     height: 60px;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: stretch;
   }
   .bottom-nav .seg-tab {
@@ -703,7 +742,8 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 4px;
+    padding: 6px 2px;
+    min-width: 0;
     font-size: 11px;
     font-weight: 600;
     font-family: inherit;
@@ -2354,8 +2394,9 @@
     padding: 8px 15px;
   }
   @media (prefers-color-scheme: dark) {
-    .today-pill { border-color: #474D59; }
+    html:not([data-theme="light"]) .today-pill { border-color: #474D59; }
   }
+  html[data-theme="dark"] .today-pill { border-color: #474D59; }
 
   /* no page zoom: pinch and double-tap off; 16px fields so iOS doesn't zoom in on focus */
   html { touch-action: pan-x pan-y; }
@@ -2366,8 +2407,12 @@
   /* popups sit one step above the page; in dark mode shadows don't read, so lift with lightness */
   .modal-backdrop, .timer-modal-backdrop, .dialog-backdrop { background: rgba(15, 18, 24, 0.55); }
   @media (prefers-color-scheme: dark) {
-    .modal-backdrop, .timer-modal-backdrop, .dialog-backdrop { background: rgba(0, 0, 0, 0.76); }
-    .sheet, .timer-modal-card, .dialog-card {
+    html:not([data-theme="light"]) .modal-backdrop,
+    html:not([data-theme="light"]) .timer-modal-backdrop,
+    html:not([data-theme="light"]) .dialog-backdrop { background: rgba(0, 0, 0, 0.76); }
+    html:not([data-theme="light"]) .sheet,
+    html:not([data-theme="light"]) .timer-modal-card,
+    html:not([data-theme="light"]) .dialog-card {
       --surface: #272B33;
       --surface-sub: #31363F;
       --surface-chip: #383E49;
@@ -2375,20 +2420,37 @@
       background: var(--surface);
       border: 1px solid var(--border);
     }
-    .timer-preset-btn.active { background: #545B69; }
+    html:not([data-theme="light"]) .timer-preset-btn.active { background: #545B69; }
   }
+  html[data-theme="dark"] .modal-backdrop,
+  html[data-theme="dark"] .timer-modal-backdrop,
+  html[data-theme="dark"] .dialog-backdrop { background: rgba(0, 0, 0, 0.76); }
+  html[data-theme="dark"] .sheet,
+  html[data-theme="dark"] .timer-modal-card,
+  html[data-theme="dark"] .dialog-card {
+    --surface: #272B33;
+    --surface-sub: #31363F;
+    --surface-chip: #383E49;
+    --border: #424854;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  html[data-theme="dark"] .timer-preset-btn.active { background: #545B69; }
 
   .btn-add-set { color: var(--text); }
   .cal-cell.lv3, .cal-cell.lv3 .cal-today-tag { color: #06152E; }
   @media (prefers-color-scheme: dark) {
-    .cal-cell.lv3, .cal-cell.lv3 .cal-today-tag { color: #FFFFFF; }
+    html:not([data-theme="light"]) .cal-cell.lv3,
+    html:not([data-theme="light"]) .cal-cell.lv3 .cal-today-tag { color: #FFFFFF; }
   }
+  html[data-theme="dark"] .cal-cell.lv3,
+  html[data-theme="dark"] .cal-cell.lv3 .cal-today-tag { color: #FFFFFF; }
 
   /* touch targets: at least about 44px to the finger, without making the controls look bigger */
   .today-pill, .nav-arrow, .btn-section-edit, .btn-more, .btn-video, .btn-close,
-  .btn-rm-set, .quick-edit-del, .body-range-btn, .pr-metric-btn, .btn-body-add, .btn-settings { position: relative; }
+  .btn-rm-set, .quick-edit-del, .body-range-btn, .pr-metric-btn, .btn-body-add { position: relative; }
   .today-pill::after, .nav-arrow::after, .btn-more::after, .btn-video::after,
-  .btn-close::after, .btn-rm-set::after, .btn-body-add::after, .btn-settings::after { content: ""; position: absolute; inset: -6px; }
+  .btn-close::after, .btn-rm-set::after, .btn-body-add::after { content: ""; position: absolute; inset: -6px; }
   .btn-section-edit::after { content: ""; position: absolute; inset: -13px -10px; }
   .quick-edit-del::after { content: ""; position: absolute; inset: -11px -9px; }
   .body-range-btn::after, .pr-metric-btn::after { content: ""; position: absolute; inset: -7px 0; }
@@ -2396,11 +2458,6 @@
   .quick-chip { min-height: 40px; }
   .cat-tab, .btn-add-set, .btn-copy-prev { min-height: 44px; }
   .quick-reset-link { padding: 11px 8px; }
-
-  .btn-settings { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid #CDD2DA; border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
-  @media (prefers-color-scheme: dark) {
-    .btn-settings { border-color: #474D59; }
-  }
 
   /* save stays in reach while the log form scrolls */
   #modalBackdrop .sheet { scroll-padding-bottom: 90px; }
@@ -2420,9 +2477,152 @@
   .kpi-info::after { content: ""; position: absolute; inset: -14px; }
   .kpi-tip { position: absolute; top: 24px; left: 0; z-index: 5; width: max-content; white-space: nowrap; padding: 9px 16px; border-radius: 999px; background: var(--text); color: var(--surface); font-size: 10px; font-weight: 600; line-height: 1.45; }
   .kpi-tip[hidden] { display: none; }
-  .backup-desc { margin: 6px 0 4px; font-size: 13px; color: var(--text-muted); }
+  .backup-desc { margin: 6px 0 4px; font-size: 13px; line-height: 1.55; color: var(--text-muted); }
   #backupCard .body-toggle-all { height: 44px; }
   .kpi-tip::before { content: ""; position: absolute; bottom: 100%; left: var(--tip-arrow, 58px); transform: translateX(-50%); border: 6px solid transparent; border-top: 0; border-bottom-color: var(--text); }
+
+  /* SETTINGS TAB: theme options */
+  .theme-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .theme-option {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-height: 44px;
+    padding: 8px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-sub);
+    color: var(--text-sub);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .theme-option:active { background: var(--surface-chip); }
+  .theme-option.active {
+    border-color: var(--blue);
+    background: var(--blue-weak);
+  }
+  .theme-preview {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    height: 58px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+  }
+  .theme-preview .tp-line { display: block; height: 5px; border-radius: 999px; }
+  .theme-preview .tp-line:first-child { width: 62%; }
+  .theme-preview .tp-line + .tp-line { width: 36%; }
+  .theme-preview.tp-light { background: #EEF0F3; border-color: #E1E4E9; }
+  .theme-preview.tp-light .tp-line:first-child { background: #17191E; }
+  .theme-preview.tp-light .tp-line + .tp-line { background: #A6ACB8; }
+  .theme-preview.tp-dark { background: #101114; border-color: #2A2D34; }
+  .theme-preview.tp-dark .tp-line:first-child { background: #F1F2F4; }
+  .theme-preview.tp-dark .tp-line + .tp-line { background: #6A717E; }
+  .theme-option-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px 1px;
+  }
+  .theme-option-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+  .theme-option.active .theme-option-name { color: var(--text); }
+  .theme-option-name svg { flex-shrink: 0; display: block; }
+  .theme-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    flex-shrink: 0;
+  }
+  .theme-check svg { display: block; }
+  .theme-option.active .theme-check {
+    background: var(--board);
+    border-color: var(--board);
+    color: #FFFFFF;
+  }
+
+  /* SETTINGS TAB: menu list */
+  .settings-menu-card {
+    padding: 0;
+    overflow: hidden;
+  }
+  .settings-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 18px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease;
+  }
+  .settings-menu-row + .settings-menu-row {
+    border-top: 1px solid var(--border);
+  }
+  @media (hover: hover) {
+    .settings-menu-row:hover { background: var(--surface-sub); }
+  }
+  .settings-menu-row:active { background: var(--surface-sub); }
+  .settings-menu-row:focus-visible { outline: 1.5px solid var(--blue); outline-offset: -1.5px; }
+  .settings-menu-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-sub);
+  }
+  .settings-menu-icon svg { display: block; }
+  .settings-menu-label {
+    flex: 1;
+    min-width: 0;
+  }
+  .settings-menu-value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .settings-menu-chevron {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-muted);
+  }
+  .settings-menu-chevron svg { display: block; }
+
+  /* Data modal: backup block */
+  #backupCard .backup-desc { margin-top: 2px; }
+  #backupCard .body-list-actions { margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -2431,7 +2631,6 @@
     <h1 class="brand-title">GymLog</h1>
     <div class="top-actions">
       <button type="button" class="today-pill" id="btnToday">오늘</button>
-      <button type="button" class="btn-settings" id="btnSettings" aria-label="데이터" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg></button>
     </div>
   </div>
 
@@ -2627,6 +2826,23 @@
       </div>
     </div>
   </div>
+
+  <!-- TAB 5: SETTINGS -->
+  <div id="viewSettings" class="hidden">
+    <div class="card settings-menu-card">
+      <button type="button" class="settings-menu-row" id="btnOpenThemeModal">
+        <span class="settings-menu-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></svg></span>
+        <span class="settings-menu-label">화면 테마</span>
+        <span class="settings-menu-value" id="themeMenuValue">라이트</span>
+        <span class="settings-menu-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
+      </button>
+      <button type="button" class="settings-menu-row" id="btnOpenBackupModal">
+        <span class="settings-menu-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg></span>
+        <span class="settings-menu-label">데이터</span>
+        <span class="settings-menu-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
+      </button>
+    </div>
+  </div>
 </div>
 
 <div class="fab-wrap" id="fabWrap">
@@ -2637,45 +2853,28 @@
 
 <nav class="bottom-nav" role="tablist" aria-label="하단 메뉴">
   <div class="bottom-nav-inner">
-    <button type="button" class="seg-tab active" data-tab="log" role="tab">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M6 4h11a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-11a1 1 0 0 1 -1 -1v-14a1 1 0 0 1 1 -1m3 0v18" /><path d="M13 8l2 0" /><path d="M13 12l2 0" /></svg>
-      <span>기록</span>
+    <button type="button" class="seg-tab active" data-tab="log" role="tab" aria-selected="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l-2 0l9 -9l9 9l-2 0" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" /><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg>
+      <span>홈</span>
     </button>
-    <button type="button" class="seg-tab" data-tab="stats" role="tab">
+    <button type="button" class="seg-tab" data-tab="stats" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6" /><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10" /><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14" /><path d="M4 20h14" /></svg>
       <span>통계</span>
     </button>
-    <button type="button" class="seg-tab" data-tab="body" role="tab">
+    <button type="button" class="seg-tab" data-tab="body" role="tab" aria-selected="false">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M8 9a5 5 0 0 1 8 0l-2.500 2.500h-3z"/><path d="M12 11.500l1 -2.500"/></svg>
       <span>인바디</span>
     </button>
-    <button type="button" class="seg-tab" data-tab="video" role="tab">
+    <button type="button" class="seg-tab" data-tab="video" role="tab" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 4v16l13 -8l-13 -8" /></svg>
       <span>영상</span>
     </button>
+    <button type="button" class="seg-tab" data-tab="settings" role="tab" aria-selected="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></svg>
+      <span>설정</span>
+    </button>
   </div>
 </nav>
-
-<!-- SETTINGS MODAL -->
-<div class="timer-modal-backdrop" id="settingsBackdrop">
-  <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="sheet-head">
-      <h2 class="sheet-title" id="settingsTitle">데이터</h2>
-      <button type="button" class="btn-close" id="btnCloseSettings" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
-      </button>
-    </div>
-    <div id="backupCard">
-      <span class="section-title">백업</span>
-      <p class="backup-desc">기록은 이 브라우저에만 저장돼요. 파일로 내보내 두면 다시 가져올 수 있어요.</p>
-      <div class="body-list-actions">
-        <button type="button" class="body-toggle-all" id="btnExport">내보내기</button>
-        <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
-      </div>
-      <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="백업 파일 선택" />
-    </div>
-  </div>
-</div>
 
 <!-- QUICK PRESETS EDIT MODAL (CENTER POPUP) -->
 <div class="timer-modal-backdrop" id="quickEditBackdrop">
@@ -2696,6 +2895,54 @@
     </form>
     <button type="button" class="quick-reset-link" id="btnQuickResetDefault">기본 목록으로 되돌리기</button>
     <button type="button" class="timer-action-btn" id="btnSaveQuickEdit" style="width:100%;">저장</button>
+  </div>
+</div>
+
+<!-- THEME SETTING MODAL (CENTER POPUP) -->
+<div class="timer-modal-backdrop" id="themeModalBackdrop">
+  <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="themeModalTitle">화면 테마</h2>
+      <button type="button" class="btn-close" id="btnCloseThemeModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div class="theme-options" role="radiogroup" aria-label="화면 테마">
+      <button type="button" class="theme-option" data-theme-value="light" role="radio" aria-checked="false">
+        <span class="theme-preview tp-light" aria-hidden="true"><span class="tp-line"></span><span class="tp-line"></span></span>
+        <span class="theme-option-foot">
+          <span class="theme-option-name"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></svg>라이트</span>
+          <span class="theme-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l5 5l10 -10" /></svg></span>
+        </span>
+      </button>
+      <button type="button" class="theme-option" data-theme-value="dark" role="radio" aria-checked="false">
+        <span class="theme-preview tp-dark" aria-hidden="true"><span class="tp-line"></span><span class="tp-line"></span></span>
+        <span class="theme-option-foot">
+          <span class="theme-option-name"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></svg>다크</span>
+          <span class="theme-check" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l5 5l10 -10" /></svg></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- DATA / BACKUP MODAL (CENTER POPUP) -->
+<div class="timer-modal-backdrop" id="backupModalBackdrop">
+  <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="backupModalTitle">데이터</h2>
+      <button type="button" class="btn-close" id="btnCloseBackupModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div id="backupCard">
+      <p class="backup-desc">기록은 이 브라우저에만 저장돼요.<br />파일로 내보내 두면 다시 가져올 수 있어요.</p>
+      <div class="body-list-actions">
+        <button type="button" class="body-toggle-all" id="btnExport">내보내기</button>
+        <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="백업 파일 선택" />
+    </div>
   </div>
 </div>
 
@@ -3061,6 +3308,7 @@
   const viewStats = document.getElementById("viewStats");
   const viewBody = document.getElementById("viewBody");
   const viewVideo = document.getElementById("viewVideo");
+  const viewSettings = document.getElementById("viewSettings");
   const fabWrap = document.getElementById("fabWrap");
   const statsMonthTitle = document.getElementById("statsMonthTitle");
   const statsKpiGrid = document.getElementById("statsKpiGrid");
@@ -3106,7 +3354,9 @@
   function switchTab(tab) {
     activeTab = tab;
     document.querySelectorAll(".seg-tab").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tab === tab);
+      const on = btn.dataset.tab === tab;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", String(on));
     });
     viewLog.classList.toggle("hidden", tab !== "log");
     viewStats.classList.toggle("hidden", tab !== "stats");
@@ -3115,9 +3365,11 @@
     window.scrollTo(0, 0);
     viewBody.classList.toggle("hidden", tab !== "body");
     viewVideo.classList.toggle("hidden", tab !== "video");
+    viewSettings.classList.toggle("hidden", tab !== "settings");
     fabWrap.classList.toggle("hidden", tab !== "log");
     if (tab === "stats") renderStats();
     if (tab === "body") renderBodySection();
+    if (tab === "settings") syncThemeButtons();
   }
 
   function calcLogVolume(item) {
@@ -4991,11 +5243,6 @@
     });
   }
 
-  const settingsBackdrop = document.getElementById("settingsBackdrop");
-  const closeSettings = () => settingsBackdrop.classList.remove("open");
-  document.getElementById("btnSettings").addEventListener("click", () => settingsBackdrop.classList.add("open"));
-  document.getElementById("btnCloseSettings").addEventListener("click", closeSettings);
-  settingsBackdrop.addEventListener("click", e => { if (e.target === settingsBackdrop) closeSettings(); });
   document.getElementById("btnExport").addEventListener("click", exportData);
   document.getElementById("btnImport").addEventListener("click", () => importFile.click());
   importFile.addEventListener("change", () => {
@@ -5003,6 +5250,79 @@
     importFile.value = "";
     if (f) f.text().then(importData);
   });
+
+  // ===== 화면 테마: 라이트 / 다크 =====
+  // 저장값(pref:theme)이 없으면 기기 설정(prefers-color-scheme)을 따른다. 선택했을 때만 저장한다.
+  const THEME_KEY = "pref:theme";
+  const themeButtons = Array.from(document.querySelectorAll(".theme-option"));
+  const themeMenuValue = document.getElementById("themeMenuValue");
+  const themeModalBackdrop = document.getElementById("themeModalBackdrop");
+  const backupModalBackdrop = document.getElementById("backupModalBackdrop");
+  const osDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function getSavedTheme() {
+    try {
+      const v = localStorage.getItem(THEME_KEY);
+      return (v === "light" || v === "dark") ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function effectiveTheme() {
+    return getSavedTheme() || ((osDarkQuery && osDarkQuery.matches) ? "dark" : "light");
+  }
+
+  function syncThemeButtons() {
+    const current = effectiveTheme();
+    themeButtons.forEach(btn => {
+      const on = btn.dataset.themeValue === current;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-checked", String(on));
+    });
+    if (themeMenuValue) themeMenuValue.textContent = current === "dark" ? "다크" : "라이트";
+  }
+
+  function applyTheme(theme) {
+    if (theme !== "light" && theme !== "dark") return;
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    syncThemeButtons();
+  }
+
+  themeButtons.forEach(btn => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themeValue));
+  });
+  if (osDarkQuery) {
+    const onOsThemeChange = () => { if (!getSavedTheme()) syncThemeButtons(); };
+    if (osDarkQuery.addEventListener) osDarkQuery.addEventListener("change", onOsThemeChange);
+    else if (osDarkQuery.addListener) osDarkQuery.addListener(onOsThemeChange);
+  }
+  // head 스크립트가 저장값을 못 읽었을 경우를 대비해 여기서도 적용한다 (읽기만, 저장 안 함)
+  const initialSavedTheme = getSavedTheme();
+  if (initialSavedTheme) document.documentElement.setAttribute("data-theme", initialSavedTheme);
+  syncThemeButtons();
+
+  // ===== 설정 메뉴 → 가운데 팝업 모달: 화면 테마 / 데이터 =====
+  function openThemeModal() {
+    syncThemeButtons();
+    themeModalBackdrop.classList.add("open");
+  }
+  function closeThemeModal() {
+    themeModalBackdrop.classList.remove("open");
+  }
+  function openBackupModal() {
+    backupModalBackdrop.classList.add("open");
+  }
+  function closeBackupModal() {
+    backupModalBackdrop.classList.remove("open");
+  }
+  document.getElementById("btnOpenThemeModal").addEventListener("click", openThemeModal);
+  document.getElementById("btnCloseThemeModal").addEventListener("click", closeThemeModal);
+  themeModalBackdrop.addEventListener("click", e => { if (e.target === themeModalBackdrop) closeThemeModal(); });
+  document.getElementById("btnOpenBackupModal").addEventListener("click", openBackupModal);
+  document.getElementById("btnCloseBackupModal").addEventListener("click", closeBackupModal);
+  backupModalBackdrop.addEventListener("click", e => { if (e.target === backupModalBackdrop) closeBackupModal(); });
 
   function renderYtTags() {
     ytTags.innerHTML = "";
