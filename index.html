@@ -2553,6 +2553,18 @@
   .ib-more { margin: 10px 0; }
   .ib-more summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); padding: 8px 0; }
 
+  .backup-last { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
+  .backup-choice { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text); cursor: pointer; }
+  .backup-choice input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .backup-choice span { flex: 1; font-weight: 600; }
+  .backup-choice b { font-size: 13px; color: var(--text-sub); }
+  .backup-choice.off { opacity: 0.5; cursor: default; }
+  .backup-period { margin: 8px 0 0; }
+  #backupCard .ib-dates { margin: 10px 0 0; }
+  #backupCard .ib-dates input { background: var(--surface-chip); }
+  .backup-note { font-size: 12.5px; color: var(--text-sub); margin-top: 8px; }
+  #backupCard .body-toggle-all:disabled { opacity: 0.4; cursor: default; }
+
 </style>
 </head>
 <body>
@@ -2763,7 +2775,8 @@
       </button>
       <button type="button" class="settings-menu-row" id="btnOpenBackupModal">
         <span class="settings-menu-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg></span>
-        <span class="settings-menu-label">데이터</span>
+        <span class="settings-menu-label">데이터 백업</span>
+        <span class="settings-menu-value" id="backupMenuValue"></span>
         <span class="settings-menu-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
       </button>
     </div>
@@ -2855,18 +2868,39 @@
 <div class="timer-modal-backdrop" id="backupModalBackdrop">
   <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="backupModalTitle">데이터</h2>
+      <h2 class="sheet-title" id="backupModalTitle">데이터 백업</h2>
       <button type="button" class="btn-close" id="btnCloseBackupModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
     </div>
     <div id="backupCard">
-      <p class="backup-desc">기록은 이 브라우저에만 저장돼요.<br />파일로 내보내 두면 다시 가져올 수 있어요.</p>
-      <div class="body-list-actions">
-        <button type="button" class="body-toggle-all" id="btnExport">내보내기</button>
-        <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
+      <div id="backupExport">
+        <p class="backup-desc">기록은 이 브라우저에만 저장돼요. 내보낼 항목을 골라 파일로 저장해 두세요.</p>
+        <p class="backup-last" id="backupLast"></p>
+        <div id="exportChoices"></div>
+        <div class="ib-pills backup-period" role="group" aria-label="내보낼 기간">
+          <button type="button" data-period="all" aria-pressed="true">전체 기간</button>
+          <button type="button" data-period="custom" aria-pressed="false">기간 선택</button>
+        </div>
+        <div class="ib-dates hidden" id="exportDates">
+          <label>시작일<input type="date" id="exportFrom"></label>
+          <label>종료일<input type="date" id="exportTo"></label>
+        </div>
+        <div class="body-list-actions">
+          <button type="button" class="body-toggle-all" id="btnExport">내보내기</button>
+          <button type="button" class="body-toggle-all" id="btnImport">파일 가져오기</button>
+        </div>
       </div>
-      <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-label="백업 파일 선택" />
+      <div id="backupImport" class="hidden">
+        <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
+        <div id="importChoices"></div>
+        <p class="backup-note" id="importNote"></p>
+        <div class="body-list-actions">
+          <button type="button" class="body-toggle-all" id="btnImportCancel">취소</button>
+          <button type="button" class="body-toggle-all" id="btnImportRun">가져오기</button>
+        </div>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json,.csv,text/csv" class="hidden" aria-label="백업 파일 선택" />
     </div>
   </div>
 </div>
@@ -3874,10 +3908,14 @@
     }).filter(Boolean);
   }
 
+  // 엑셀에서 다시 저장한 파일은 EUC-KR일 수 있다
+  function decodeCsv(buffer) {
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
+    catch (_) { return new TextDecoder("euc-kr").decode(buffer); }
+  }
+
   function importInbodyCsv(buffer) {
-    let text;
-    try { text = new TextDecoder("utf-8", { fatal: true }).decode(buffer); }
-    catch (_) { text = new TextDecoder("euc-kr").decode(buffer); }
+    const text = decodeCsv(buffer);
     const list = parseInbodyCsv(text);
     if (!list.length) {
       openDialog({ title: "가져올 수 없는 파일이에요", desc: "인바디 앱의 '데이터 내보내기'로 받은 CSV 파일을 골라 주세요." });
@@ -5229,24 +5267,90 @@
   });
 
   // YouTube search
-  // ===== 백업: 내보내기 / 가져오기 =====
+  // ===== 백업: 내보내기 / 가져오기 (항목과 기간을 골라서) =====
   const importFile = document.getElementById("importFile");
-  const isDataKey = k => k.startsWith(PREFIX) || k.startsWith(BODY_PREFIX);
+  const LAST_BACKUP_KEY = "pref:lastBackup";
+  const BACKUP_KINDS = [["log", "운동 기록"], ["body", "인바디 기록"], ["quick", "빠른 추가 버튼"]];
+  const kindOf = k => k.startsWith(PREFIX) ? "log" : k.startsWith(BODY_PREFIX) ? "body" : "quick";
+  const exportPicked = new Set(["log", "body", "quick"]);
+  let exportPeriod = "all";
+  let importEntries = [];
+  let importPicked = new Set();
 
-  async function exportData() {
-    const data = {};
+  // 내보낼 수 있는 전체 항목. 빠른 추가 버튼은 직접 바꾼 적이 있을 때만 저장값이 있다
+  function storedEntries() {
+    const list = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!isDataKey(k) && k !== QUICK_STORAGE_KEY) continue;
-      try { data[k] = JSON.parse(localStorage.getItem(k)); } catch (_) {}
+      if (!k.startsWith(PREFIX) && !k.startsWith(BODY_PREFIX) && k !== QUICK_STORAGE_KEY) continue;
+      try { list.push([k, JSON.parse(localStorage.getItem(k))]); } catch (_) {}
     }
-    if (!Object.keys(data).length) { openDialog({ title: "내보낼 기록이 아직 없어요" }); return; }
+    return list;
+  }
+  function inPeriod([k, v]) {
+    if (exportPeriod === "all" || k === QUICK_STORAGE_KEY) return true;
+    const from = document.getElementById("exportFrom").value, to = document.getElementById("exportTo").value;
+    return (!from || v.date >= from) && (!to || v.date <= to);
+  }
+  const countKinds = entries => entries.reduce((n, [k, v]) => {
+    n[kindOf(k)] += k === QUICK_STORAGE_KEY ? v.length : 1;
+    return n;
+  }, { log: 0, body: 0, quick: 0 });
+
+  function renderChoices(box, counts, picked, onChange) {
+    box.innerHTML = BACKUP_KINDS.map(([kind, label]) => `
+      <label class="backup-choice${counts[kind] ? "" : " off"}">
+        <input type="checkbox" value="${kind}"${counts[kind] && picked.has(kind) ? " checked" : ""}${counts[kind] ? "" : " disabled"}>
+        <span>${label}</span><b class="num">${counts[kind] ? counts[kind] + "개" : kind === "quick" ? "바꾼 적 없음" : "0개"}</b>
+      </label>`).join("");
+    box.querySelectorAll("input").forEach(c => c.onchange = () => {
+      c.checked ? picked.add(c.value) : picked.delete(c.value);
+      onChange();
+    });
+  }
+
+  const selectedExport = () => storedEntries().filter(e => exportPicked.has(kindOf(e[0])) && inPeriod(e));
+  function renderExportPanel() {
+    const counts = countKinds(storedEntries().filter(inPeriod));
+    renderChoices(document.getElementById("exportChoices"), counts, exportPicked, renderExportPanel);
+    document.getElementById("btnExport").disabled = !selectedExport().length;
+    const last = readLastBackup();
+    document.getElementById("backupLast").textContent = last
+      ? `마지막 백업 ${fmtBackupDate(last.date)}${last.full ? "" : " (일부 항목만)"}`
+      : "아직 백업한 적이 없어요";
+  }
+
+  function readLastBackup() {
+    try { return JSON.parse(localStorage.getItem(LAST_BACKUP_KEY)); } catch (_) { return null; }
+  }
+  const fmtBackupDate = ymd => ymd.replace(/-/g, ".");
+  function syncBackupMenu() {
+    const last = readLastBackup();
+    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 백업" : "";
+  }
+  syncBackupMenu();
+
+  function countText(counts) {
+    return BACKUP_KINDS.filter(([k]) => counts[k]).map(([k, label]) => `${label} ${counts[k]}개`).join(", ");
+  }
+
+  async function exportData() {
+    const entries = selectedExport();
+    if (!entries.length) return;
+    const all = storedEntries();
+    const full = entries.length === all.length;
     const name = `gymlog-${toYMD(new Date())}.json`;
-    const blob = new Blob([JSON.stringify({ app: "gymlog", version: 1, data }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ app: "gymlog", version: 1, data: Object.fromEntries(entries) }, null, 2)], { type: "application/json" });
+    const done = how => {
+      localStorage.setItem(LAST_BACKUP_KEY, JSON.stringify({ date: toYMD(new Date()), full }));
+      syncBackupMenu();
+      renderExportPanel();
+      openDialog({ title: "내보냈어요", desc: `${countText(countKinds(entries))}\n${how}` });
+    };
     // 휴대폰에서는 공유 창(파일에 저장 등)을, 그 밖에서는 내려받기를 쓴다
     const file = new File([blob], name, { type: blob.type });
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; }
+      try { await navigator.share({ files: [file] }); done(`파일 이름: ${name}`); return; }
       catch (e) { if (e.name === "AbortError") return; }
     }
     const a = document.createElement("a");
@@ -5256,6 +5360,7 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    done(`다운로드 폴더에서 ${name} 파일을 확인해 주세요.`);
   }
 
   // 앱이 그대로 읽을 수 있는 모양의 값만 받는다
@@ -5268,44 +5373,81 @@
       && (v.sets === undefined || Array.isArray(v.sets) && v.sets.every(x => x && typeof x === "object"));
   }
 
-  function importData(text) {
+  const INBODY_GUIDE = "인바디 기록은 인바디 앱 > 상세 > 맨 아래 '데이터 내보내기'에서 원하는 기간의 CSV를 받은 뒤, GymLog 인바디 탭 > + 기록 추가 > CSV 파일 가져오기에서 넣어요.";
+
+  function showImportPanel(on) {
+    document.getElementById("backupExport").classList.toggle("hidden", on);
+    document.getElementById("backupImport").classList.toggle("hidden", !on);
+    if (!on) renderExportPanel();
+  }
+
+  function renderImportPanel() {
+    renderChoices(document.getElementById("importChoices"), countKinds(importEntries), importPicked, renderImportPanel);
+    document.getElementById("importNote").textContent = "같은 기록은 파일 내용으로 바뀌고, 나머지 기록은 그대로 남아요."
+      + (importPicked.has("quick") && countKinds(importEntries).quick ? " 빠른 추가 버튼은 파일의 목록으로 통째로 바뀌어요." : "");
+    document.getElementById("btnImportRun").disabled = !importEntries.some(([k]) => importPicked.has(kindOf(k)));
+  }
+
+  function readImportFile(buffer) {
+    const text = new TextDecoder().decode(buffer);
     let entries = [];
     try {
       const file = JSON.parse(text);
       if (file && file.app === "gymlog") entries = Object.entries(file.data).filter(([k, v]) => isValidEntry(k, v));
     } catch (_) {}
-    if (!entries.length) {
-      openDialog({ title: "가져올 수 없는 파일이에요", desc: "GymLog에서 내보낸 파일을 골라 주세요." });
+    if (entries.length) {
+      importEntries = entries;
+      importPicked = new Set(["log", "body", "quick"]);
+      renderImportPanel();
+      showImportPanel(true);
       return;
     }
-    const logCount = entries.filter(([k]) => k.startsWith(PREFIX)).length;
-    const bodyCount = entries.filter(([k]) => k.startsWith(BODY_PREFIX)).length;
-    openDialog({
-      title: "기록을 가져올까요?",
-      desc: `운동 ${logCount}개, 체중·인바디 ${bodyCount}개\n같은 기록은 파일 내용으로 바뀌고, 나머지는 그대로 남아요.`,
-      cancelText: "취소",
-      confirmText: "가져오기",
-      onConfirm: () => {
-        try {
-          entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
-        } catch (_) {
-          openDialog({ title: "저장 공간이 부족해 일부만 가져왔어요" });
-        }
-        QUICK_PRESETS = loadQuickPresets();
-        renderQuickChips();
-        renderMain();
-        renderStats();
-        renderBodySection();
-      }
-    });
+    // 인바디 앱에서 받은 CSV라면 바로 인바디 기록으로 넣을 수 있게 안내한다
+    if (parseInbodyCsv(decodeCsv(buffer)).length) {
+      openDialog({
+        title: "인바디 CSV 파일이에요",
+        desc: `GymLog 백업 파일이 아니에요.\n${INBODY_GUIDE}`,
+        cancelText: "닫기", confirmText: "지금 가져오기",
+        onConfirm: () => { closeBackupModal(); switchTab("body"); importInbodyCsv(buffer); }
+      });
+      return;
+    }
+    openDialog({ title: "가져올 수 없는 파일이에요", desc: `GymLog에서 내보낸 .json 파일을 골라 주세요.\n${INBODY_GUIDE}` });
+  }
+
+  function runImport() {
+    const entries = importEntries.filter(([k]) => importPicked.has(kindOf(k)));
+    if (!entries.length) return;
+    let title = "가져왔어요", desc = countText(countKinds(entries));
+    try {
+      entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
+    } catch (_) {
+      title = "저장 공간이 부족해 일부만 가져왔어요"; desc = "";
+    }
+    QUICK_PRESETS = loadQuickPresets();
+    renderQuickChips();
+    renderMain();
+    renderStats();
+    renderBodySection();
+    showImportPanel(false);
+    openDialog({ title, desc });
   }
 
   document.getElementById("btnExport").addEventListener("click", exportData);
   document.getElementById("btnImport").addEventListener("click", () => importFile.click());
+  document.getElementById("btnImportRun").addEventListener("click", runImport);
+  document.getElementById("btnImportCancel").addEventListener("click", () => showImportPanel(false));
+  document.querySelectorAll("[data-period]").forEach(b => b.addEventListener("click", () => {
+    exportPeriod = b.dataset.period;
+    document.querySelectorAll("[data-period]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.getElementById("exportDates").classList.toggle("hidden", exportPeriod !== "custom");
+    renderExportPanel();
+  }));
+  ["exportFrom", "exportTo"].forEach(id => document.getElementById(id).addEventListener("change", renderExportPanel));
   importFile.addEventListener("change", () => {
     const f = importFile.files[0];
     importFile.value = "";
-    if (f) f.text().then(importData);
+    if (f) f.arrayBuffer().then(readImportFile);
   });
 
   // ===== 화면 테마: 라이트 / 다크 =====
@@ -5369,6 +5511,7 @@
     themeModalBackdrop.classList.remove("open");
   }
   function openBackupModal() {
+    showImportPanel(false);
     backupModalBackdrop.classList.add("open");
   }
   function closeBackupModal() {
