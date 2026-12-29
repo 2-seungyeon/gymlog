@@ -2564,8 +2564,6 @@
   :root[data-theme="dark"] .good { color: var(--accent); }
   .ib-table td.chg.bad, .bad { color: var(--danger); }
   .ib-table td.chg.same { color: var(--text-muted); font-weight: 500; }
-  .ib-legend { font-size: 12.5px; font-weight: 600; color: var(--text-sub); margin: 0 0 10px; }
-  .ib-legend b { margin-right: 10px; }
   .ib-since { grid-column: 1 / -1; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
   .ib-since-each { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
   .ib-all { width: 100%; margin-top: 8px; }
@@ -3666,7 +3664,6 @@
     const dir = IB_UP.includes(k) ? 1 : IB_DOWN.includes(k) ? -1 : 0;
     return !dir ? "" : d * dir > 0 ? "good" : "bad";
   }
-  const IB_LEGEND = `<p class="ib-legend"><b class="good">파랑: 좋아짐</b><b class="bad">빨강: 주의</b></p>`;
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
   const ibTime = r => r.time ? `${r.time.slice(0, 2)}:${r.time.slice(2, 4)}` : "";
   const ibLabel = r => `${ibDate(r)} (${DOW[parseYMD(r.date).getDay()]}) ${ibTime(r)}`.trim();
@@ -3905,7 +3902,6 @@
     }).join("");
     bodyContent.innerHTML = `
       <div class="ib-dates">${select(0)}${select(1)}</div>
-      ${IB_LEGEND}
       <div class="card"><table class="ib-table">
         <thead><tr><th>항목</th><th>${ibDate(a)}</th><th>${ibDate(b)}</th><th>변화</th></tr></thead>
         <tbody>${body}</tbody></table>
