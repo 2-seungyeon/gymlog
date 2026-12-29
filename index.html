@@ -2514,12 +2514,13 @@
   .ib-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
   .ib-d { font-size: 13.5px; font-weight: 700; color: var(--text); min-height: 18px; }
   .ib-h { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-  .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 14px 0 4px; }
-  .ib-line { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14.5px; color: var(--text-sub); }
+  .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 20px 0 6px; }
+  .ib-line { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-sub); }
   .ib-line b { color: var(--text); }
   .ib-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .ib-pills button { min-height: 34px; border: 0; border-radius: 99px; padding: 0 10px; background: var(--surface-chip); color: var(--text-sub); font: 600 13px var(--font); cursor: pointer; }
   .ib-pills button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
+  @media (max-width: 389px) { .ib-pills { gap: 4px; } .ib-pills button { padding: 0 8px; font-size: 12.5px; } }
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
   .ib-dates input, .ib-dates select { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
@@ -2536,18 +2537,23 @@
   .ib-chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
   .ib-chart text { font: 600 11px var(--font); fill: var(--text-muted); }
   .ib-chart text.val { font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-  .ib-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 46px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 14.5px var(--font); text-align: left; cursor: pointer; padding: 4px; }
-  .ib-row.head { min-height: 0; border-top: 0; font-size: 12.5px; color: var(--text-muted); cursor: default; }
-  .ib-row b small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .ib-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 13.5px var(--font); text-align: left; cursor: pointer; padding: 0; }
+  .ib-row.head { min-height: 0; border-top: 0; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: default; padding: 8px 0 0; }
+  .ib-year { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 20px 0 6px; }
+  .ib-bar { position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 20; display: flex; max-width: 760px; margin: 0 auto; padding: 10px 16px 12px; background: var(--bg); }
+  .ib-bar .ib-btn.danger { border: 1px solid var(--danger); }
+  .ib-space { height: 68px; }
+  .ib-row b { white-space: nowrap; }
+  .ib-row b small { margin-left: 5px; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
   .ib-row[aria-pressed="true"] { background: var(--accent-weak); }
   .ib-row i { font-style: normal; color: var(--text-muted); }
   .ib-listhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .ib-link { border: 0; background: none; color: var(--accent); font: 700 13px var(--font); min-height: 36px; cursor: pointer; }
-  .ib-table { width: 100%; border-collapse: collapse; font-size: 14.5px; color: var(--text); }
-  .ib-table th { font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-align: right; padding: 0 0 6px 6px; }
-  .ib-table td { border-top: 1px solid var(--border); padding: 9px 0 9px 6px; text-align: right; }
+  .ib-link { border: 0; background: none; color: var(--accent); font: 700 13px var(--font); min-height: 44px; padding: 0 8px; cursor: pointer; }
+  .ib-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--text); }
+  .ib-table th { font-size: 12px; font-weight: 700; color: var(--text-muted); text-align: right; padding: 0 0 6px 6px; }
+  .ib-table td { border-top: 1px solid var(--border); height: 44px; padding: 0 0 0 6px; text-align: right; }
   .ib-table td:first-child, .ib-table th:first-child { text-align: left; padding-left: 0; color: var(--text-sub); }
-  .ib-table td.ib-sub { padding-top: 18px; border-top: 0; color: var(--text-sub); font-size: 12.5px; }
+  .ib-table td.ib-sub { height: auto; padding-top: 20px; padding-bottom: 6px; border-top: 0; color: var(--text-sub); font-size: 13px; }
   .ib-table td.old { color: var(--text-sub); }
   .ib-table td.chg { font-weight: 700; }
   .good { color: var(--blue-ink); }
@@ -2566,9 +2572,13 @@
   .ib-more { margin: 10px 0; }
   .ib-more summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); padding: 8px 0; }
 
-  .backup-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 14px 0 6px; }
-  .backup-h { font-size: 15px; font-weight: 800; color: var(--text); margin: 0; }
-  .backup-last { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+  .backup-tabs { margin: 12px 0 8px; }
+  .backup-tabs.hidden { display: none; }
+  #backupPick:not(.hidden) { display: flex; flex-direction: column; }
+  #backupPick .backup-primary { margin-top: auto; }
+  .backup-lead { font-size: 14px; line-height: 1.6; text-align: center; word-break: keep-all; text-wrap: balance; color: var(--text); margin: auto 0 0; padding: 16px 0; }
+  .backup-foot { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-muted); margin-top: 12px; }
+  .backup-last { font-size: 13px; font-weight: 700; color: var(--text); margin: 8px 0 10px; }
   .backup-period-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--text); }
   #backupCard .backup-period button { min-height: 44px; padding: 0 14px; }
   .backup-why { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 12px; }
@@ -2586,9 +2596,6 @@
 
   .backup-primary { width: 100%; margin-top: 16px; }
   .backup-primary:disabled { opacity: 0.4; cursor: default; }
-  .backup-restore { margin-top: 20px; padding-top: 16px; border-top: 8px solid var(--surface-sub); }
-  .backup-restore .body-toggle-all { width: 100%; margin-top: 8px; }
-  #backupCard .backup-restore .body-toggle-all { height: 44px; }
   .backup-error { font-size: 12.5px; font-weight: 700; color: var(--danger); margin-top: 8px; }
   .backup-conflict { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
   .backup-conflict legend { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; padding: 0; }
@@ -2904,9 +2911,11 @@
       </button>
     </div>
     <div id="backupCard">
+      <div class="ib-tabs backup-tabs" id="backupTabs" role="tablist">
+        <button type="button" role="tab" data-bk="out" aria-selected="true">내보내기</button>
+        <button type="button" role="tab" data-bk="in" aria-selected="false">가져오기</button>
+      </div>
       <div id="backupExport">
-        <p class="backup-desc">기록은 이 브라우저에만 저장돼요.</p>
-        <div class="backup-head"><h3 class="backup-h">내보내기</h3><span class="backup-last" id="backupLast"></span></div>
         <div id="exportChoices"></div>
         <div class="backup-period-row">
           <span>기간</span>
@@ -2921,14 +2930,13 @@
         </div>
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기</button>
-        <div class="backup-restore">
-          <h3 class="backup-h">가져오기</h3>
-          <p class="backup-desc">내보내기로 저장한 파일에서 <b>운동 기록</b>과 <b>인바디 기록</b>을 가져와요. 파일을 고른 뒤 항목을 선택할 수 있어요.</p>
-          <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
-        </div>
+        <p class="backup-foot">기록은 이 브라우저에만 저장돼요.<br><span id="backupLast"></span></p>
+      </div>
+      <div id="backupPick" class="hidden">
+        <p class="backup-lead">내보낸 파일에서 운동 기록과 인바디 기록을 가져와요.</p>
+        <button type="button" class="btn-save backup-primary" id="btnImport">가져오기</button>
       </div>
       <div id="backupImport" class="hidden">
-        <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
         <p class="backup-last" id="importRange"></p>
         <div id="importChoices"></div>
         <p class="backup-note" id="importNote"></p>
@@ -3756,8 +3764,8 @@
   function inRange(records) {
     if (ibRange === "all") return records;
     if (ibRange === "custom") return records.filter(r => (!ibFrom || r.date >= ibFrom) && (!ibTo || r.date <= ibTo));
-    // 기간은 가장 최근 측정일을 기준으로 센다
-    const from = addDays(records[records.length - 1].date, -({ "1m": 31, "3m": 92, "1y": 366 }[ibRange]));
+    // 기간은 오늘부터 거슬러 센다
+    const from = addDays(toYMD(new Date()), -({ "1m": 31, "3m": 92, "1y": 366 }[ibRange]));
     return records.filter(r => r.date >= from);
   }
 
@@ -3770,7 +3778,7 @@
     let year = "";
     const listRows = rows.map(r => {
       const id = bodyId(r), y = r.date.slice(0, 4);
-      const head = y !== year ? `<div class="ib-row head"><span>${(year = y)}년</span><span>체중</span><span>골격근</span><span>체지방률</span><span></span></div>` : "";
+      const head = y !== year ? `<div class="ib-year">${(year = y)}년</div>` : "";
       const picked = ibPicked && ibPicked.has(id);
       return `${head}<button type="button" class="ib-row" data-id="${id}"${ibPicked ? ` aria-pressed="${picked}"` : ""}>
         <b>${r.date.slice(5).replace("-", ".")}<small>${ibTime(r)}</small></b>
@@ -3778,22 +3786,28 @@
         <i>${ibPicked ? (picked ? "✓" : "○") : "›"}</i></button>`;
     }).join("");
 
+    const allPicked = !!ibPicked && shown.every(r => ibPicked.has(bodyId(r)));
+    const newest = records[records.length - 1];
+    const none = `<div class="body-empty">이 기간에 측정한 기록이 없어요.<br/>마지막 측정은 ${ibDate(newest)}이에요.</div>
+      <button type="button" class="ib-btn ib-all" id="ibShowAll">전체 기록 보기</button>`;
+
     bodyContent.innerHTML = `
       ${ibPills("range", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"], ["custom", "직접 선택"]], ibRange)}
       ${ibRange === "custom" ? `<div class="ib-dates">
         <label>시작일<input type="date" id="ibFrom" value="${ibFrom}"></label>
         <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>` : ""}
-      <div class="card">
+      ${shown.length ? `<div class="card">
         ${ibPills("metric", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
         ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div id="ibChartBox"></div>`
           : `<div class="body-empty">이 기간에는 ${label} 기록이 없어요.</div>`}
       </div>
       <div class="card">
-        <div class="ib-listhead"><span class="ib-h" style="margin:0">기록 ${shown.length}건</span>
-          ${shown.length ? `<button type="button" class="ib-link" id="ibSelect">${ibPicked ? "취소" : "선택 삭제"}</button>` : ""}</div>
-        ${listRows || `<div class="body-empty">이 기간에는 기록이 없어요.</div>`}
-      </div>
-      ${ibPicked ? `<div class="ib-actions"><button type="button" class="ib-btn danger" id="ibDeletePicked"${ibPicked.size ? "" : " disabled"}>${ibPicked.size}건 삭제</button></div>` : ""}`;
+        <div class="ib-listhead"><span class="ib-h" style="margin:0">${ibPicked ? `${ibPicked.size}건 선택` : `기록 ${shown.length}건`}</span>
+          <span>${ibPicked ? `<button type="button" class="ib-link" id="ibPickAll">${allPicked ? "전체 해제" : "전체 선택"}</button>` : ""}<button type="button" class="ib-link" id="ibSelect">${ibPicked ? "취소" : "선택 삭제"}</button></span></div>
+        <div class="ib-row head"><span>날짜</span><span>체중</span><span>골격근</span><span>체지방률</span><span></span></div>
+        ${listRows}
+      </div>` : `<div class="card">${none}</div>`}
+      ${ibPicked ? `<div class="ib-space"></div><div class="ib-bar"><button type="button" class="ib-btn danger" id="ibDeletePicked"${ibPicked.size ? "" : " disabled"}>${ibPicked.size}건 삭제</button></div>` : ""}`;
 
     if (pts.length) drawIbChart(pts, ibMetric, label, unit);
     const redraw = () => { const y = window.scrollY; renderBodySection(); window.scrollTo(0, y); };
@@ -3810,6 +3824,10 @@
       ibPicked.has(id) ? ibPicked.delete(id) : ibPicked.add(id);
       redraw();
     });
+    const pickAll = document.getElementById("ibPickAll");
+    if (pickAll) pickAll.onclick = () => { ibPicked = new Set(allPicked ? [] : shown.map(bodyId)); redraw(); };
+    const showAll = document.getElementById("ibShowAll");
+    if (showAll) showAll.onclick = () => { ibRange = "all"; redraw(); };
     const del = document.getElementById("ibDeletePicked");
     if (del) del.onclick = () => deleteBodyRecords([...ibPicked], `고른 기록 ${ibPicked.size}건을 삭제할까요?`, () => { ibPicked = null; });
   }
@@ -5462,10 +5480,21 @@
 
   const INBODY_GUIDE = "인바디 기록은 인바디 앱 > 상세 > 맨 아래 '데이터 내보내기'에서 원하는 기간의 CSV를 받은 뒤, GymLog 인바디 탭 > + 기록 추가 > CSV 파일 가져오기에서 넣어요.";
 
+  let backupTab = "out";           // out 내보내기 | in 가져오기
+  document.querySelectorAll("#backupTabs button").forEach(b => b.addEventListener("click", () => {
+    // 탭을 바꿔도 창 높이와 주 버튼 위치가 움직이지 않게 내보내기 높이에 맞춘다
+    const h = document.getElementById("backupExport").offsetHeight;
+    if (h) document.getElementById("backupPick").style.minHeight = `${h}px`;
+    backupTab = b.dataset.bk; showImportPanel(false);
+  }));
+
   function showImportPanel(on) {
     document.getElementById("backupModalTitle").textContent = on ? "데이터(가져오기)" : "데이터";
-    document.getElementById("backupExport").classList.toggle("hidden", on);
+    document.getElementById("backupTabs").classList.toggle("hidden", on);
+    document.getElementById("backupExport").classList.toggle("hidden", on || backupTab !== "out");
+    document.getElementById("backupPick").classList.toggle("hidden", on || backupTab !== "in");
     document.getElementById("backupImport").classList.toggle("hidden", !on);
+    document.querySelectorAll("#backupTabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.bk === backupTab)));
     if (!on) renderExportPanel();
   }
 
@@ -5488,12 +5517,13 @@
     renderChoices(document.getElementById("importChoices"), countKinds(importEntries), importPicked, renderImportPanel);
     const { fresh, same, diff } = compareImport();
     document.getElementById("importNote").textContent =
-      `새 기록 ${fresh.length}건, 내용이 다른 기록 ${diff.length}건, 이미 똑같은 기록 ${same.length}건`;
+      [["새 기록", fresh], ["내용이 다른 기록", diff], ["이미 똑같은 기록", same]]
+        .filter(([, list]) => list.length).map(([label, list]) => `${label} ${list.length}건`).join(", ");
     document.getElementById("importConflict").classList.toggle("hidden", !diff.length);
     const disabled = !fresh.length && !(diff.length && replaceChosen());
     document.getElementById("btnImportRun").disabled = disabled;
     document.getElementById("importWhy").textContent = !disabled ? ""
-      : diff.length ? "새 기록이 없어요. '파일 내용으로 덮어쓰기'를 고르면 가져올 수 있어요."
+      : diff.length ? "덮어쓰기를 고르면 가져올 수 있어요."
       : same.length ? "이미 모두 있는 기록이에요." : "가져올 항목을 골라 주세요.";
   }
 
@@ -5625,6 +5655,7 @@
     themeModalBackdrop.classList.remove("open");
   }
   function openBackupModal() {
+    backupTab = "out";
     setExportPeriod("all");
     showImportPanel(false);
     backupModalBackdrop.classList.add("open");
