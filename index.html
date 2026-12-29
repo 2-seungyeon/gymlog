@@ -2566,13 +2566,19 @@
   .ib-more { margin: 10px 0; }
   .ib-more summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); padding: 8px 0; }
 
-  .backup-last { font-size: 12.5px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
+  .backup-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 14px 0 6px; }
+  .backup-h { font-size: 15px; font-weight: 800; color: var(--text); margin: 0; }
+  .backup-last { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+  .backup-period-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--text); }
+  #backupCard .backup-period button { min-height: 44px; padding: 0 14px; }
+  .backup-why { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 12px; }
+  .backup-why:empty { display: none; }
   .backup-choice { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text); cursor: pointer; }
   .backup-choice input { width: 20px; height: 20px; accent-color: var(--accent); }
   .backup-choice span { flex: 1; font-weight: 600; }
   .backup-choice b { font-size: 13px; color: var(--text-sub); }
   .backup-choice.off { opacity: 0.5; cursor: default; }
-  .backup-period { margin: 8px 0 0; }
+  .backup-period { margin: 0; }
   #backupCard .ib-dates { margin: 10px 0 0; }
   #backupCard .ib-dates input { background: var(--surface-chip); }
   .backup-note { font-size: 12.5px; color: var(--text-sub); margin-top: 8px; }
@@ -2580,7 +2586,8 @@
 
   .backup-primary { width: 100%; margin-top: 16px; }
   .backup-primary:disabled { opacity: 0.4; cursor: default; }
-  .backup-restore { display: flex; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .backup-restore { margin-top: 20px; padding-top: 16px; border-top: 8px solid var(--surface-sub); }
+  .backup-restore .body-toggle-all { width: 100%; margin-top: 8px; }
   #backupCard .backup-restore .body-toggle-all { height: 44px; }
   .backup-error { font-size: 12.5px; font-weight: 700; color: var(--danger); margin-top: 8px; }
   .backup-conflict { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
@@ -2798,7 +2805,7 @@
       </button>
       <button type="button" class="settings-menu-row" id="btnOpenBackupModal">
         <span class="settings-menu-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg></span>
-        <span class="settings-menu-label">데이터 백업</span>
+        <span class="settings-menu-label">데이터</span>
         <span class="settings-menu-value" id="backupMenuValue"></span>
         <span class="settings-menu-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
       </button>
@@ -2891,19 +2898,22 @@
 <div class="timer-modal-backdrop" id="backupModalBackdrop">
   <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="backupModalTitle">데이터 백업</h2>
+      <h2 class="sheet-title" id="backupModalTitle">데이터</h2>
       <button type="button" class="btn-close" id="btnCloseBackupModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
     </div>
     <div id="backupCard">
       <div id="backupExport">
-        <p class="backup-desc">기록은 이 브라우저에만 저장돼요. 내보낼 항목을 골라 파일로 저장해 두세요.</p>
-        <p class="backup-last" id="backupLast"></p>
+        <p class="backup-desc">기록은 이 브라우저에만 저장돼요.</p>
+        <div class="backup-head"><h3 class="backup-h">내보내기</h3><span class="backup-last" id="backupLast"></span></div>
         <div id="exportChoices"></div>
-        <div class="ib-pills backup-period" role="group" aria-label="내보낼 기간">
-          <button type="button" data-period="all" aria-pressed="true">전체 기간</button>
-          <button type="button" data-period="custom" aria-pressed="false">기간 선택</button>
+        <div class="backup-period-row">
+          <span>기간</span>
+          <div class="ib-pills backup-period" role="group" aria-label="내보낼 기간">
+            <button type="button" data-period="all" aria-pressed="true">전체 기간</button>
+            <button type="button" data-period="custom" aria-pressed="false">기간 선택</button>
+          </div>
         </div>
         <div class="ib-dates hidden" id="exportDates">
           <label>시작일<input type="date" id="exportFrom"></label>
@@ -2912,11 +2922,14 @@
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기</button>
         <div class="backup-restore">
+          <h3 class="backup-h">가져오기</h3>
+          <p class="backup-desc">내보내기로 저장한 파일에서 <b>운동 기록</b>과 <b>인바디 기록</b>을 가져와요. 파일을 고른 뒤 항목을 선택할 수 있어요.</p>
           <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
         </div>
       </div>
       <div id="backupImport" class="hidden">
         <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
+        <p class="backup-last" id="importRange"></p>
         <div id="importChoices"></div>
         <p class="backup-note" id="importNote"></p>
         <fieldset class="backup-conflict hidden" id="importConflict">
@@ -2924,6 +2937,7 @@
           <label class="backup-choice"><input type="radio" name="conflict" value="keep" checked><span>지금 기록 그대로 두기</span></label>
           <label class="backup-choice"><input type="radio" name="conflict" value="replace"><span>파일 내용으로 덮어쓰기</span></label>
         </fieldset>
+        <p class="backup-why" id="importWhy" role="status"></p>
         <div class="body-list-actions">
           <button type="button" class="body-toggle-all" id="btnImportCancel">취소</button>
           <button type="button" class="body-toggle-all" id="btnImportRun">가져오기</button>
@@ -5379,7 +5393,14 @@
     const counts = countKinds(storedEntries().filter(inPeriod));
     renderChoices(document.getElementById("exportChoices"), counts, exportPicked, renderExportPanel);
     const reversed = isPeriodReversed();
-    document.getElementById("exportError").classList.toggle("hidden", !reversed);
+    const why = reversed ? "시작일이 종료일보다 늦어요."
+      : selectedExport().length ? ""
+      : !storedEntries().length ? "아직 내보낼 기록이 없어요."
+      : counts.log || counts.body ? "내보낼 항목을 골라 주세요." : "이 기간에는 기록이 없어요.";
+    const whyEl = document.getElementById("exportError");
+    whyEl.textContent = why;
+    whyEl.classList.toggle("hidden", !why);
+    whyEl.style.color = reversed ? "" : "var(--text-sub)";
     document.getElementById("btnExport").disabled = reversed || !selectedExport().length;
     const last = readLastBackup();
     document.getElementById("backupLast").textContent = last
@@ -5393,7 +5414,7 @@
   const fmtBackupDate = ymd => ymd.replace(/-/g, ".");
   function syncBackupMenu() {
     const last = readLastBackup();
-    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 백업" : "";
+    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 백업" : "백업 전";
   }
   syncBackupMenu();
 
@@ -5442,6 +5463,7 @@
   const INBODY_GUIDE = "인바디 기록은 인바디 앱 > 상세 > 맨 아래 '데이터 내보내기'에서 원하는 기간의 CSV를 받은 뒤, GymLog 인바디 탭 > + 기록 추가 > CSV 파일 가져오기에서 넣어요.";
 
   function showImportPanel(on) {
+    document.getElementById("backupModalTitle").textContent = on ? "데이터(가져오기)" : "데이터";
     document.getElementById("backupExport").classList.toggle("hidden", on);
     document.getElementById("backupImport").classList.toggle("hidden", !on);
     if (!on) renderExportPanel();
@@ -5468,7 +5490,11 @@
     document.getElementById("importNote").textContent =
       `새 기록 ${fresh.length}건, 내용이 다른 기록 ${diff.length}건, 이미 똑같은 기록 ${same.length}건`;
     document.getElementById("importConflict").classList.toggle("hidden", !diff.length);
-    document.getElementById("btnImportRun").disabled = !fresh.length && !(diff.length && replaceChosen());
+    const disabled = !fresh.length && !(diff.length && replaceChosen());
+    document.getElementById("btnImportRun").disabled = disabled;
+    document.getElementById("importWhy").textContent = !disabled ? ""
+      : diff.length ? "새 기록이 없어요. '파일 내용으로 덮어쓰기'를 고르면 가져올 수 있어요."
+      : same.length ? "이미 모두 있는 기록이에요." : "가져올 항목을 골라 주세요.";
   }
 
   function readImportFile(buffer) {
@@ -5482,6 +5508,9 @@
       importEntries = entries;
       importPicked = new Set(["log", "body"]);
       document.querySelector('input[name="conflict"][value="keep"]').checked = true;
+      const dates = entries.map(([, v]) => v.date).sort();
+      const from = fmtBackupDate(dates[0]), to = fmtBackupDate(dates[dates.length - 1]);
+      document.getElementById("importRange").textContent = `파일에 담긴 기록: ${from === to ? from : `${from} ~ ${to}`}`;
       renderImportPanel();
       showImportPanel(true);
       return;
