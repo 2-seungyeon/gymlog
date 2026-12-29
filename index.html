@@ -2206,6 +2206,7 @@
   .csvg-shot img { display: block; width: 100%; height: 100%; }
   .csvg-spot {
     position: absolute;
+    box-sizing: border-box;
     border: 2.5px solid var(--blue);
     border-radius: 14px;
     box-shadow: 0 0 0 999px rgba(17, 22, 32, 0.34);
@@ -3151,25 +3152,30 @@
       <section class="csvg-slide" aria-label="1단계">
         <h3><i>1</i>인바디 앱에서 ‘상세’ 열기</h3>
         <p>헬스리포트 화면 위쪽의 ‘상세’ 탭을 눌러요.</p>
-        <div class="csvg-shot"><img src="guide/inbody-1.webp" width="840" height="730" alt="인바디 앱 위쪽의 상세 탭" /><span class="csvg-spot" style="left:28.48%;top:17.50%;width:19.35%;height:10.25%"></span></div>
+        <div class="csvg-shot"><img src="guide/inbody-1.webp" width="840" height="730" alt="인바디 앱 위쪽의 상세 탭" /><span class="csvg-spot" style="left:24.78%;top:17.00%;width:26.74%;height:13.00%"></span></div>
       </section>
       <section class="csvg-slide" aria-label="2단계">
         <h3><i>2</i>데이터 내보내기 누르기</h3>
         <p>결과지 아래까지 내리면 버튼이 있어요.</p>
-        <div class="csvg-shot"><img src="guide/inbody-2.webp" width="840" height="730" alt="결과지 아래의 데이터 내보내기 버튼" /><span class="csvg-spot" style="left:3.04%;top:62.25%;width:93.91%;height:17.00%"></span></div>
+        <div class="csvg-shot"><img src="guide/inbody-2.webp" width="840" height="730" alt="결과지 아래의 데이터 내보내기 버튼" /><span class="csvg-spot" style="left:2.39%;top:61.25%;width:95.22%;height:19.00%"></span></div>
       </section>
       <section class="csvg-slide" aria-label="3단계">
-        <h3><i>3</i>기간 골라 CSV 저장하기</h3>
-        <p>‘전체’는 모든 기록이에요. 아래로 내려 저장해요.</p>
-        <div class="csvg-shot"><img src="guide/inbody-3.webp" width="840" height="730" alt="기간과 전체 선택, 시작 날짜와 끝 날짜" /><span class="csvg-spot" style="left:2.17%;top:2.25%;width:95.65%;height:66.50%"></span></div>
+        <h3><i>3</i>기간 고르기</h3>
+        <p>‘전체’를 누르면 모든 기록이 담겨요.</p>
+        <div class="csvg-shot"><img src="guide/inbody-3.webp" width="840" height="730" alt="기간과 전체 선택, 시작 날짜와 끝 날짜" /><span class="csvg-spot" style="left:1.96%;top:4.12%;width:96.09%;height:68.25%"></span></div>
       </section>
       <section class="csvg-slide" aria-label="4단계">
-        <h3><i>4</i>저장한 파일 고르기</h3>
+        <h3><i>4</i>내보내기 누르기</h3>
+        <p>맨 아래 버튼을 누르면 다운로드 폴더에 저장돼요.</p>
+        <div class="csvg-shot"><img src="guide/inbody-4.webp" width="840" height="730" alt="화면 맨 아래의 내보내기 버튼" /><span class="csvg-spot" style="left:2.39%;top:69.38%;width:95.22%;height:19.12%"></span></div>
+      </section>
+      <section class="csvg-slide" aria-label="5단계">
+        <h3><i>5</i>저장한 파일 고르기</h3>
         <p>아래 버튼을 누르고 다운로드 폴더에서 찾아요.</p>
         <div class="csvg-shot csvg-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg><b>InBody-날짜.csv</b><span>예: InBody-20261229.csv</span></div>
       </section>
     </div>
-    <div class="csvg-dots" id="csvGuideDots"><button type="button" aria-label="1단계 보기"></button><button type="button" aria-label="2단계 보기"></button><button type="button" aria-label="3단계 보기"></button><button type="button" aria-label="4단계 보기"></button></div>
+    <div class="csvg-dots" id="csvGuideDots"><button type="button" aria-label="1단계 보기"></button><button type="button" aria-label="2단계 보기"></button><button type="button" aria-label="3단계 보기"></button><button type="button" aria-label="4단계 보기"></button><button type="button" aria-label="5단계 보기"></button></div>
     <button type="button" class="btn-save csvg-next" id="btnCsvGuideNext">다음</button>
     <button type="button" class="csvg-skip" id="btnCsvGuideSkip">바로 파일 선택</button>
   </div>
