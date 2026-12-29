@@ -5270,38 +5270,38 @@
   // ===== 백업: 내보내기 / 가져오기 (항목과 기간을 골라서) =====
   const importFile = document.getElementById("importFile");
   const LAST_BACKUP_KEY = "pref:lastBackup";
-  const BACKUP_KINDS = [["log", "운동 기록"], ["body", "인바디 기록"], ["quick", "빠른 추가 버튼"]];
-  const kindOf = k => k.startsWith(PREFIX) ? "log" : k.startsWith(BODY_PREFIX) ? "body" : "quick";
-  const exportPicked = new Set(["log", "body", "quick"]);
+  const BACKUP_KINDS = [["log", "운동 기록"], ["body", "인바디 기록"]];
+  const kindOf = k => k.startsWith(PREFIX) ? "log" : "body";
+  const exportPicked = new Set(["log", "body"]);
   let exportPeriod = "all";
   let importEntries = [];
   let importPicked = new Set();
 
-  // 내보낼 수 있는 전체 항목. 빠른 추가 버튼은 직접 바꾼 적이 있을 때만 저장값이 있다
+  // 내보낼 수 있는 전체 기록
   function storedEntries() {
     const list = [];
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!k.startsWith(PREFIX) && !k.startsWith(BODY_PREFIX) && k !== QUICK_STORAGE_KEY) continue;
+      if (!k.startsWith(PREFIX) && !k.startsWith(BODY_PREFIX)) continue;
       try { list.push([k, JSON.parse(localStorage.getItem(k))]); } catch (_) {}
     }
     return list;
   }
   function inPeriod([k, v]) {
-    if (exportPeriod === "all" || k === QUICK_STORAGE_KEY) return true;
+    if (exportPeriod === "all") return true;
     const from = document.getElementById("exportFrom").value, to = document.getElementById("exportTo").value;
     return (!from || v.date >= from) && (!to || v.date <= to);
   }
-  const countKinds = entries => entries.reduce((n, [k, v]) => {
-    n[kindOf(k)] += k === QUICK_STORAGE_KEY ? v.length : 1;
+  const countKinds = entries => entries.reduce((n, [k]) => {
+    n[kindOf(k)] += 1;
     return n;
-  }, { log: 0, body: 0, quick: 0 });
+  }, { log: 0, body: 0 });
 
   function renderChoices(box, counts, picked, onChange) {
     box.innerHTML = BACKUP_KINDS.map(([kind, label]) => `
       <label class="backup-choice${counts[kind] ? "" : " off"}">
         <input type="checkbox" value="${kind}"${counts[kind] && picked.has(kind) ? " checked" : ""}${counts[kind] ? "" : " disabled"}>
-        <span>${label}</span><b class="num">${counts[kind] ? counts[kind] + "개" : kind === "quick" ? "바꾼 적 없음" : "0개"}</b>
+        <span>${label}</span><b class="num">${counts[kind]}개</b>
       </label>`).join("");
     box.querySelectorAll("input").forEach(c => c.onchange = () => {
       c.checked ? picked.add(c.value) : picked.delete(c.value);
@@ -5365,7 +5365,6 @@
 
   // 앱이 그대로 읽을 수 있는 모양의 값만 받는다
   function isValidEntry(k, v) {
-    if (k === QUICK_STORAGE_KEY) return Array.isArray(v);
     if (!v || typeof v !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return false;
     if (k.startsWith(BODY_PREFIX)) return k === BODY_PREFIX + bodyId(v) && /^(\d{6})?$/.test(v.time || "");
     return k.startsWith(PREFIX) && k === PREFIX + v.id && typeof v.name === "string"
@@ -5383,8 +5382,7 @@
 
   function renderImportPanel() {
     renderChoices(document.getElementById("importChoices"), countKinds(importEntries), importPicked, renderImportPanel);
-    document.getElementById("importNote").textContent = "같은 기록은 파일 내용으로 바뀌고, 나머지 기록은 그대로 남아요."
-      + (importPicked.has("quick") && countKinds(importEntries).quick ? " 빠른 추가 버튼은 파일의 목록으로 통째로 바뀌어요." : "");
+    document.getElementById("importNote").textContent = "같은 기록은 파일 내용으로 바뀌고, 나머지 기록은 그대로 남아요.";
     document.getElementById("btnImportRun").disabled = !importEntries.some(([k]) => importPicked.has(kindOf(k)));
   }
 
@@ -5397,7 +5395,7 @@
     } catch (_) {}
     if (entries.length) {
       importEntries = entries;
-      importPicked = new Set(["log", "body", "quick"]);
+      importPicked = new Set(["log", "body"]);
       renderImportPanel();
       showImportPanel(true);
       return;
@@ -5424,8 +5422,6 @@
     } catch (_) {
       title = "저장 공간이 부족해 일부만 가져왔어요"; desc = "";
     }
-    QUICK_PRESETS = loadQuickPresets();
-    renderQuickChips();
     renderMain();
     renderStats();
     renderBodySection();
