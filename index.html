@@ -35,7 +35,6 @@
     --danger: #D9363E;
     --danger-weak: #FCEDEE;
     --chart-lo: #6A55E0;
-    --chart-hi: #E98A00;
     --chart-bg: var(--surface);
     --chart-grid: #ECEEF1;
     --chart-link: #DADDE3;
@@ -72,7 +71,6 @@
       --accent: #4D94FF;
       --accent-weak: rgba(77, 148, 255, 0.16);
       --chart-lo: #A393FF;
-      --chart-hi: #FFB02E;
       --chart-bg: #23262E;
       --chart-grid: #2C3038;
       --chart-link: #4A505C;
@@ -105,7 +103,6 @@
     --accent: #4D94FF;
     --accent-weak: rgba(77, 148, 255, 0.16);
     --chart-lo: #A393FF;
-    --chart-hi: #FFB02E;
     --chart-bg: #23262E;
     --chart-grid: #2C3038;
     --chart-link: #4A505C;
@@ -139,6 +136,8 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
+  /* body가 스크롤 상자가 되면 표 헤더 고정(sticky)이 안 된다 */
+  @supports (overflow: clip) { body { overflow-x: clip; } }
 
   button, input, select, textarea {
     font-family: inherit;
@@ -2582,6 +2581,11 @@
   .ib-v { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .ib-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
   .ib-d { font-size: 13.5px; font-weight: 700; color: var(--text); min-height: 18px; }
+  .ib-body { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-areas: "la tr ra" "ll tr rl"; gap: 6px; }
+  .ib-part { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-height: 84px; padding: 8px 4px; border-radius: var(--radius-sm); background: var(--surface-chip); text-align: center; }
+  .ib-part b { font-size: 18px; font-weight: 800; color: var(--text); }
+  .ib-part b small { font-size: 11px; font-weight: 600; margin-left: 1px; color: var(--text-sub); }
+  .ib-part span, .ib-part em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--text-sub); }
   .ib-h { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
   .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 20px 0 6px; }
   .ib-line { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-sub); }
@@ -2590,9 +2594,15 @@
   .ib-pills button { min-height: 34px; border: 0; border-radius: 99px; padding: 0 10px; background: var(--surface-chip); color: var(--text-sub); font: 600 13px var(--font); cursor: pointer; }
   .ib-pills button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
   @media (max-width: 389px) { .ib-pills { gap: 4px; } .ib-pills button { padding: 0 8px; font-size: 12.5px; } }
-  .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; }
+  .ib-metrics { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); margin: -6px 0 14px; }
+  .ib-metrics button { min-height: 44px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 4px; background: none; color: var(--text-muted); font: 700 14px var(--font); cursor: pointer; }
+  .ib-metrics button[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); }
+  .ib-range { display: flex; gap: 2px; margin-top: 8px; }
+  .ib-range button { flex: 1 1 auto; white-space: nowrap; padding: 0 4px; min-height: 44px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: 700 13px var(--font); cursor: pointer; }
+  .ib-range button[aria-pressed="true"] { background: var(--surface-chip); color: var(--text); }
+  .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-  .ib-dates input { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
+  .ib-dates input { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
   /* 아이폰 날짜칸은 기본 모양을 꺼야 칸 너비를 따름 */
   .ib-dates input[type="date"] { -webkit-appearance: none; appearance: none; line-height: 44px; }
   .ib-dates input::-webkit-date-and-time-value { margin: 0; text-align: center; }
@@ -2605,20 +2615,18 @@
   .ib-btn { flex: 1; min-height: 46px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 700 14px var(--font); cursor: pointer; }
   .ib-btn.danger { background: var(--danger-weak); color: var(--danger); }
   .ib-btn:disabled { opacity: 0.4; cursor: default; }
-  .ib-readout { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
-  .ib-readout b { color: var(--text); }
+  .ib-readout { min-height: 62px; }
+  .ib-readout .ib-v { display: inline-block; font-size: 30px; margin-right: 8px; }
+  .ib-readout .ib-d { display: inline-block; }
   .ib-plot { background: var(--chart-bg); border-radius: var(--radius-sm); margin: 8px -6px 0; padding: 0 6px; }
   .ib-chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
   .ib-chart text { font: 600 11px var(--font); fill: var(--text-muted); }
-  .ib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
-  .ib-tools label { display: flex; align-items: center; gap: 6px; }
-  .ib-tools input { width: 76px; height: 44px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 700 16px var(--font); text-align: center; }
-  .ib-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 0 8px; background: var(--chart-lo); }
-  .ib-legend i.hi { background: var(--chart-hi); }
+  .ib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 8px; }
   .ib-tools [hidden] { display: none; }
   .ib-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 13.5px var(--font); text-align: left; cursor: pointer; padding: 0; }
-  .ib-row.head { min-height: 0; border-top: 0; font-size: 12px; font-weight: 700; color: var(--text-muted); cursor: default; padding: 8px 0 0; }
-  .ib-year { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 20px 0 6px; }
+  .ib-row.head { position: sticky; top: env(safe-area-inset-top); z-index: 3; height: 34px; min-height: 0; border-top: 0; border-bottom: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 700; color: var(--text-sub); cursor: default; }
+  .ib-row.head small { margin-left: 2px; font-weight: 500; color: var(--text-muted); }
+  .ib-year { position: sticky; top: calc(env(safe-area-inset-top) + 34px); z-index: 2; background: var(--surface); font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 14px 0 6px; }
   .ib-bar { position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 20; display: flex; max-width: 760px; margin: 0 auto; padding: 10px 16px 12px; background: var(--bg); }
   .ib-bar .ib-btn.danger { border: 1px solid var(--danger); }
   .ib-space { height: 68px; }
@@ -3744,7 +3752,6 @@
 
   let ibView = "detail";          // detail | trend | compare
   let ibCurrent = null;           // 상세에서 보는 기록 id (null = 최신)
-  let ibSeg = "m";                // 부위별: m 근육 | f 체지방
   let ibMetric = "weight";
   let ibRange = "1y";             // 1m | 3m | 1y | all | custom
   let ibFrom = "", ibTo = "";
@@ -3780,6 +3787,11 @@
     return !dir ? "" : d * dir > 0 ? "good" : "bad";
   }
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
+  // 지난 측정과의 차이: ▲▼와 단위를 붙인다
+  function ibChange(k, a, b) {
+    const d = +(Number(b) - Number(a)).toFixed(2), u = IB_FIELD[k][2];
+    return d ? `${d > 0 ? "▲" : "▼"} ${Math.abs(d)}${u === "%" ? "%p" : u}` : "변화 없음";
+  }
   const ibTime = r => r.time ? `${r.time.slice(0, 2)}:${r.time.slice(2, 4)}` : "";
   const ibLabel = r => `${ibDate(r)} (${DOW[parseYMD(r.date).getDay()]}) ${ibTime(r)}`.trim();
 
@@ -3799,8 +3811,8 @@
     try { return JSON.parse(localStorage.getItem(BODY_PREFIX + id)); } catch (_) { return null; }
   }
 
-  const ibPills = (name, items, on) => `<div class="ib-pills">${items.map(([k, label]) =>
-    `<button type="button" data-${name}="${k}" aria-pressed="${k === on}">${label}</button>`).join("")}</div>`;
+  const ibPicker = (cls, name, label, items, on) => `<div class="${cls}" role="group" aria-label="${label}">${items.map(([k, text]) =>
+    `<button type="button" data-${name}="${k}" aria-pressed="${k === on}">${text}</button>`).join("")}</div>`;
 
   function renderBodySection() {
     document.querySelectorAll("#ibTabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.ib === ibView)));
@@ -3828,11 +3840,16 @@
     }).join("");
 
     const line = ([k, label, unit]) => `<div class="ib-line"><span>${label}</span><b>${ibNum(k, r[k])}${unit ? " " + unit : ""}</b></div>`;
-    const seg = IB_GROUPS[ibSeg === "m" ? 1 : 2][1].filter(f => has(r, f[0]));
-    const hasSeg = IB_GROUPS[1][1].concat(IB_GROUPS[2][1]).some(f => has(r, f[0]));
+    // 부위별: 인바디 결과지처럼 왼쪽은 왼편에 놓고, 근육과 지방을 한 칸에 보여 준다
+    const parts = [["la", "왼팔", "LA"], ["tr", "몸통", "TR"], ["ra", "오른팔", "RA"], ["ll", "왼다리", "LL"], ["rl", "오른다리", "RL"]];
+    const hasSeg = parts.some(([, , p]) => has(r, "m" + p) || has(r, "f" + p));
+    const body = parts.map(([area, name, p]) => `<div class="ib-part" style="grid-area:${area}"><span>${name}</span>
+      <b>${has(r, "m" + p) ? `${ibNum("m" + p, r["m" + p])}<small>kg</small>` : "–"}</b>
+      <em>지방 ${has(r, "f" + p) ? `${ibNum("f" + p, r["f" + p])}kg` : "–"}</em></div>`).join("");
     const rest = IB_GROUPS.filter((g, gi) => gi !== 1 && gi !== 2).map(([name, fields]) => {
       const rows = fields.filter(f => !IB_MAIN.includes(f[0]) && has(r, f[0]));
-      return rows.length ? `<div class="ib-sub">${name}</div>${rows.map(line).join("")}` : "";
+      const device = name === "기본" && r.device ? `<div class="ib-line"><span>측정 장비</span><b>${escapeHtml(r.device)}</b></div>` : "";
+      return rows.length || device ? `<div class="ib-sub">${name}</div>${rows.map(line).join("")}${device}` : "";
     }).join("");
 
     bodyContent.innerHTML = `
@@ -3846,8 +3863,8 @@
       </div>
       <div class="card ib-three">${three}${earlier.length ? `<div class="ib-since">지난 측정(${ibDate(earlier[0])})과 비교</div>` : ""}</div>
       ${r.memo ? `<div class="card ib-k">${escapeHtml(r.memo)}</div>` : ""}
-      ${hasSeg ? `<div class="card"><div class="ib-h">부위별</div>${ibPills("seg", [["m", "근육량"], ["f", "체지방"]], ibSeg)}${seg.map(line).join("") || `<div class="body-empty">이 측정에는 값이 없어요.</div>`}</div>` : ""}
-      ${rest ? `<div class="card"><div class="ib-h">전체 항목${r.device ? ` <span class="ib-k">측정장비 ${escapeHtml(r.device)}</span>` : ""}</div>${rest}</div>` : ""}
+      ${hasSeg ? `<div class="card"><div class="ib-h">부위별 근육량 · 지방</div><div class="ib-body">${body}</div></div>` : ""}
+      ${rest ? `<div class="card"><div class="ib-h">전체 항목</div>${rest}</div>` : ""}
       <div class="ib-actions">
         <button type="button" class="ib-btn" data-act="edit">수정</button>
         <button type="button" class="ib-btn danger" data-act="delete">삭제</button>
@@ -3857,7 +3874,6 @@
       ibCurrent = bodyId(records[i + Number(b.dataset.step)]); renderBodySection();
     });
     document.getElementById("ibJump").onchange = e => { ibCurrent = e.target.value; renderBodySection(); };
-    bodyContent.querySelectorAll("[data-seg]").forEach(b => b.onclick = () => { ibSeg = b.dataset.seg; renderBodySection(); });
     bodyContent.querySelector('[data-act="edit"]').onclick = () => openBodyModal(ibCurrent);
     bodyContent.querySelector('[data-act="delete"]').onclick = () => {
       const next = records[i + 1] || records[i - 1];
@@ -3907,38 +3923,30 @@
     const none = `<div class="body-empty">이 기간에 측정한 기록이 없어요.<br/>마지막 측정은 ${ibDate(newest)}이에요.</div>
       <button type="button" class="ib-btn ib-all" id="ibShowAll">전체 기록 보기</button>`;
 
-    bodyContent.innerHTML = `
-      ${ibPills("range", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"], ["custom", "직접 선택"]], ibRange)}
+    const range = `${ibPicker("ib-range", "range", "보는 기간", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"], ["custom", "직접 선택"]], ibRange)}
       ${ibRange === "custom" ? `<div class="ib-dates">
         <label>시작일<input type="date" id="ibFrom" value="${ibFrom}"></label>
-        <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>` : ""}
+        <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>` : ""}`;
+
+    bodyContent.innerHTML = `
       ${shown.length ? `<div class="card">
-        ${ibPills("metric", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
+        ${ibPicker("ib-metrics", "metric", "보는 항목", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
         ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div class="ib-plot" id="ibChartBox"></div>
           <div class="ib-tools">
-            <label>기준선<input type="number" step="any" inputmode="decimal" id="ibLine" placeholder="없음" value="${readIbLine(ibMetric) ?? ""}">${unit || "점"}</label>
-            <span class="ib-legend" id="ibLegend"><i></i>기준 이하<i class="hi"></i>기준 초과</span>
             <button type="button" class="ib-link" id="ibZoomReset" hidden>전체 보기</button>
           </div>`
           : `<div class="body-empty">이 기간에는 ${label} 기록이 없어요.</div>`}
+        ${range}
       </div>
       <div class="card">
         <div class="ib-listhead"><span class="ib-h" style="margin:0">${ibPicked ? `${ibPicked.size}건 선택` : `기록 ${shown.length}건`}</span>
           <span>${ibPicked ? `<button type="button" class="ib-link" id="ibPickAll">${allPicked ? "전체 해제" : "전체 선택"}</button>` : ""}<button type="button" class="ib-link" id="ibSelect">${ibPicked ? "취소" : "선택 삭제"}</button></span></div>
-        <div class="ib-row head"><span>날짜</span><span>체중</span><span>골격근</span><span>체지방률</span><span></span></div>
+        <div class="ib-row head"><span>날짜</span><span>체중<small>kg</small></span><span>골격근<small>kg</small></span><span>체지방<small>%</small></span><span></span></div>
         ${listRows}
-      </div>` : `<div class="card">${none}</div>`}
+      </div>` : `<div class="card">${none}${range}</div>`}
       ${ibPicked ? `<div class="ib-space"></div><div class="ib-bar"><button type="button" class="ib-btn danger" id="ibDeletePicked"${ibPicked.size ? "" : " disabled"}>${ibPicked.size}건 삭제</button></div>` : ""}`;
 
-    if (pts.length) {
-      drawIbChart(pts, ibMetric, label, unit);
-      // 기준선은 항목마다 따로 저장한다. 비우면 한 가지 색
-      document.getElementById("ibLine").onchange = e => {
-        const v = e.target.value.trim();
-        try { v === "" ? localStorage.removeItem("pref:ibLine:" + ibMetric) : localStorage.setItem("pref:ibLine:" + ibMetric, Number(v)); } catch (_) {}
-        drawIbChart(pts, ibMetric, label, unit);
-      };
-    }
+    if (pts.length) drawIbChart(pts, ibMetric, label, unit);
     const redraw = () => { const y = window.scrollY; renderBodySection(); window.scrollTo(0, y); };
     bodyContent.querySelectorAll("[data-range]").forEach(b => b.onclick = () => { ibRange = b.dataset.range; ibPicked = null; redraw(); });
     bodyContent.querySelectorAll("[data-metric]").forEach(b => b.onclick = () => { ibMetric = b.dataset.metric; redraw(); });
@@ -3961,11 +3969,6 @@
     if (del) del.onclick = () => deleteBodyRecords([...ibPicked], `고른 기록 ${ibPicked.size}건을 삭제할까요?`, () => { ibPicked = null; });
   }
 
-  const readIbLine = key => {
-    const v = localStorage.getItem("pref:ibLine:" + key);
-    return v === null || isNaN(Number(v)) ? null : Number(v);
-  };
-
   // 측정마다 같은 간격으로 놓는다. 두 손가락으로 기간을 좁히고, 좁힌 상태에서는 밀어서 옮긴다.
   let ibZoom = null;              // { key, a, b }: 보이는 구간 (기록 순번)
   let ibRedrawChart = null;
@@ -3973,7 +3976,7 @@
     const box = document.getElementById("ibChartBox");
     const readout = document.getElementById("ibReadout");
     const reset = document.getElementById("ibZoomReset");
-    const n = pts.length, vals = pts.map(r => Number(r[key])), line = readIbLine(key);
+    const n = pts.length, vals = pts.map(r => Number(r[key]));
     const full = Math.max(n - 1, 1), minSpan = Math.min(full, 5), H = 180, L = 6, R = 34, T = 12, B = 24;
     const zoomKey = [key, n, bodyId(pts[0]), bodyId(pts[n - 1])].join("|");
     if (!ibZoom || ibZoom.key !== zoomKey) ibZoom = { key: zoomKey, a: 0, b: full };
@@ -3982,9 +3985,7 @@
     const svg = box.firstElementChild;
     const W = Math.round(svg.getBoundingClientRect().width) || 320;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    document.getElementById("ibLegend").hidden = line === null;
     const x = i => n === 1 ? (L + W - R) / 2 : L + 6 + (i - Z.a) / (Z.b - Z.a) * (W - L - R - 12);
-    const color = v => line !== null && v > line ? "var(--chart-hi)" : "var(--chart-lo)";
     let at = n - 1, y;
 
     const curve = () => {
@@ -4005,9 +4006,6 @@
       const from = Math.max(0, Math.ceil(Z.a - 0.01)), to = Math.min(n - 1, Math.floor(Z.b + 0.01));
       const seen = vals.slice(from, to + 1);
       let lo = Math.min(...seen), hi = Math.max(...seen);
-      // 기준선이 값과 가까우면 눈금 안에 넣는다
-      const near = Math.max(hi - lo, Math.abs(hi) * 0.1, 1);
-      if (line !== null && line > lo - near && line < hi + near) { lo = Math.min(lo, line); hi = Math.max(hi, line); }
       const rough = ((hi - lo) || 1) / 3, pow = Math.pow(10, Math.floor(Math.log10(rough)));
       const step = [1, 2, 5, 10].map(m => m * pow).find(m => m >= rough);
       const min = Math.floor((lo - step * 0.2) / step) * step, max = Math.ceil((hi + step * 0.2) / step) * step;
@@ -4021,24 +4019,10 @@
       let marks;
       if (dots) {
         marks = `<path d="${d}" fill="none" stroke="var(--chart-link)" stroke-width="2"/>` +
-          vals.map((v, i) => i < from - 1 || i > to + 1 ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${color(v)}" stroke="var(--chart-bg)" stroke-width="1.5"/>`).join("");
+          vals.map((v, i) => i < from - 1 || i > to + 1 ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="var(--chart-lo)" stroke="var(--chart-bg)" stroke-width="1.5"/>`).join("");
       } else {
-        // 같은 색이 이어지는 구간은 사각형 하나로 묶어야 이음새 줄이 안 생긴다
-        const clip = (name, over) => {
-          let rects = "", start = null;
-          vals.forEach((v, i) => {
-            if ((line !== null && v > line) !== over) return;
-            if (start === null) start = i ? (x(i - 1) + x(i)) / 2 : 0;
-            if (i < n - 1 && (line !== null && vals[i + 1] > line) === over) return;
-            const end = i < n - 1 ? (x(i) + x(i + 1)) / 2 : W;
-            rects += `<rect x="${start}" y="0" width="${end - start}" height="${H}"/>`;
-            start = null;
-          });
-          return `<clipPath id="ibClip${name}">${rects}</clipPath>`;
-        };
         const area = `${d}L${x(n - 1)},${H - B}L${x(0)},${H - B}Z`;
-        marks = `<defs>${clip("Lo", false)}${clip("Hi", true)}</defs>` + [["Lo", "var(--chart-lo)"], ["Hi", "var(--chart-hi)"]].map(([name, c]) =>
-          `<g clip-path="url(#ibClip${name})"><path d="${area}" fill="${c}" opacity="0.14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8"/></g>`).join("");
+        marks = `<path d="${area}" fill="var(--chart-lo)" opacity="0.14"/><path d="${d}" fill="none" stroke="var(--chart-lo)" stroke-width="1.8"/>`;
       }
 
       // 날짜: 양 끝과 해가 바뀌는 곳
@@ -4055,12 +4039,11 @@
       const sel = at >= Z.a - 0.01 && at <= Z.b + 0.01;
       svg.innerHTML = `<defs><clipPath id="ibPlotClip"><rect x="0" y="0" width="${W - R + 2}" height="${H - B + 2}"/></clipPath></defs>
         ${ticks.map(v => `<line x1="0" x2="${W - R + 2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--chart-grid)"/><text x="${W}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`).join("")}
-        ${line !== null && line >= min && line <= max ? `<line x1="0" x2="${W - R + 2}" y1="${y(line)}" y2="${y(line)}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>` : ""}
         <g clip-path="url(#ibPlotClip)">${marks}${sel ? `<line x1="${x(at)}" x2="${x(at)}" y1="0" y2="${H - B}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>
-          <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="${color(vals[at])}" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
+          <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="var(--chart-lo)" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
         ${marksX.map(([i, t, a]) => `<text x="${x(i)}" y="${H - 7}" text-anchor="${a}">${t}</text>`).join("")}`;
       reset.hidden = Z.b - Z.a >= full - 0.01;
-      readout.innerHTML = `<span>${ibLabel(pts[at])}</span><b>${label} ${ibNum(key, vals[at])}${unit}</b>`;
+      readout.innerHTML = `<span class="ib-k">${ibLabel(pts[at])}</span><span class="ib-v">${ibNum(key, vals[at])}<small>${unit || "점"}</small></span>${at ? `<span class="ib-d ${ibTone(key, vals[at - 1], vals[at])}">${ibChange(key, vals[at - 1], vals[at])}</span>` : ""}`;
     };
 
     // 가운데 위치(mid)를 고정한 채 구간 길이를 바꾼다
