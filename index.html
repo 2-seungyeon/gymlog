@@ -6101,95 +6101,35 @@
   popups.forEach(el => popupWatcher.observe(el, { attributes: true, attributeFilter: ["class"] }));
 
 
-  // ===== 12월 2026 샘플 기록 (첫 방문에 한 번만 자동으로 채운다) =====
-  // - 운동 기록(wlog:)이 하나도 없고, 아직 채운 적이 없을 때만 넣는다.
-  // - 이미 기록이 있으면(직접 추가·가져오기) 덮어쓰지 않고 다시 채우지 않는다.
-  // - 모두 가상의 샘플 숫자이며 실제 기록이 아니다.
-  // - 인바디(bstat:)에는 샘플을 넣지 않는다.
-  const SAMPLE_SEED_KEY = "gymlog_dec2026_seeded";
-  const SAMPLE_LOGS = [
-    {"id": "2026-12-01_sd01", "date": "2026-12-01", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796077800000, "sortOrder": 0, "sets": [{"weight": "40", "reps": "8"}, {"weight": "40", "reps": "8"}, {"weight": "40", "reps": "8"}]},
-    {"id": "2026-12-01_sd02", "date": "2026-12-01", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796079300000, "sortOrder": 1, "sets": [{"weight": "45", "reps": "8"}, {"weight": "45", "reps": "8"}, {"weight": "45", "reps": "8"}]},
-    {"id": "2026-12-01_sd03", "date": "2026-12-01", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796081400000, "sortOrder": 2, "sets": [{"weight": "80", "reps": "10"}, {"weight": "80", "reps": "10"}, {"weight": "80", "reps": "10"}]},
-    {"id": "2026-12-01_sd04", "date": "2026-12-01", "category": "cardio", "name": "런닝머신", "thumb": "treadmill", "thumbManual": false, "memo": "", "createdAt": 1796082900000, "sortOrder": 3, "durationMin": "20", "subMetric": "2.8km"},
-    {"id": "2026-12-03_sd01", "date": "2026-12-03", "category": "weight", "name": "덤벨 숄더프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1796250600000, "sortOrder": 0, "sets": [{"weight": "8", "reps": "10"}, {"weight": "8", "reps": "10"}, {"weight": "8", "reps": "9"}]},
-    {"id": "2026-12-03_sd02", "date": "2026-12-03", "category": "weight", "name": "덤벨 인클라인 체스트프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1796252100000, "sortOrder": 1, "sets": [{"weight": "12", "reps": "10"}, {"weight": "12", "reps": "10"}, {"weight": "12", "reps": "10"}]},
-    {"id": "2026-12-03_sd03", "date": "2026-12-03", "category": "weight", "name": "랫풀다운", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1796254200000, "sortOrder": 2, "sets": [{"weight": "30", "reps": "10"}, {"weight": "30", "reps": "10"}, {"weight": "30", "reps": "10"}]},
-    {"id": "2026-12-03_sd04", "date": "2026-12-03", "category": "cardio", "name": "천국의계단", "thumb": "stairs", "thumbManual": false, "memo": "", "createdAt": 1796255700000, "sortOrder": 3, "durationMin": "15", "subMetric": "45층"},
-    {"id": "2026-12-05_sd01", "date": "2026-12-05", "category": "recovery", "name": "스트레칭", "thumb": "stretch", "thumbManual": false, "memo": "", "createdAt": 1796423400000, "sortOrder": 0, "durationMin": "15"},
-    {"id": "2026-12-05_sd02", "date": "2026-12-05", "category": "recovery", "name": "폼롤러", "thumb": "roller", "thumbManual": false, "memo": "", "createdAt": 1796424900000, "sortOrder": 1, "durationMin": "10"},
-    {"id": "2026-12-05_sd03", "date": "2026-12-05", "category": "cardio", "name": "런닝머신", "thumb": "treadmill", "thumbManual": false, "memo": "", "createdAt": 1796427000000, "sortOrder": 2, "durationMin": "25", "subMetric": "3.2km"},
-    {"id": "2026-12-07_sd01", "date": "2026-12-07", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796596200000, "sortOrder": 0, "sets": [{"weight": "42.5", "reps": "8"}, {"weight": "42.5", "reps": "8"}, {"weight": "42.5", "reps": "8"}]},
-    {"id": "2026-12-07_sd02", "date": "2026-12-07", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796597700000, "sortOrder": 1, "sets": [{"weight": "47.5", "reps": "8"}, {"weight": "47.5", "reps": "8"}, {"weight": "47.5", "reps": "8"}]},
-    {"id": "2026-12-07_sd03", "date": "2026-12-07", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796599800000, "sortOrder": 2, "sets": [{"weight": "85", "reps": "10"}, {"weight": "85", "reps": "10"}, {"weight": "85", "reps": "10"}]},
-    {"id": "2026-12-07_sd04", "date": "2026-12-07", "category": "cardio", "name": "런닝머신", "thumb": "treadmill", "thumbManual": false, "memo": "", "createdAt": 1796601300000, "sortOrder": 3, "durationMin": "20", "subMetric": "2.9km"},
-    {"id": "2026-12-09_sd01", "date": "2026-12-09", "category": "weight", "name": "덤벨 숄더프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1796769000000, "sortOrder": 0, "sets": [{"weight": "8", "reps": "10"}, {"weight": "8", "reps": "10"}, {"weight": "8", "reps": "10"}]},
-    {"id": "2026-12-09_sd02", "date": "2026-12-09", "category": "weight", "name": "덤벨 인클라인 체스트프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1796770500000, "sortOrder": 1, "sets": [{"weight": "12", "reps": "10"}, {"weight": "12", "reps": "10"}, {"weight": "12", "reps": "10"}]},
-    {"id": "2026-12-09_sd03", "date": "2026-12-09", "category": "weight", "name": "랫풀다운", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1796772600000, "sortOrder": 2, "sets": [{"weight": "32.5", "reps": "10"}, {"weight": "32.5", "reps": "10"}, {"weight": "32.5", "reps": "10"}]},
-    {"id": "2026-12-09_sd04", "date": "2026-12-09", "category": "cardio", "name": "싸이클", "thumb": "cycle", "thumbManual": false, "memo": "", "createdAt": 1796774100000, "sortOrder": 3, "durationMin": "20", "subMetric": "6.5km"},
-    {"id": "2026-12-11_sd01", "date": "2026-12-11", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796941800000, "sortOrder": 0, "sets": [{"weight": "42.5", "reps": "8"}, {"weight": "42.5", "reps": "8"}, {"weight": "42.5", "reps": "8"}]},
-    {"id": "2026-12-11_sd02", "date": "2026-12-11", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1796943300000, "sortOrder": 1, "sets": [{"weight": "85", "reps": "10"}, {"weight": "85", "reps": "10"}, {"weight": "85", "reps": "10"}]},
-    {"id": "2026-12-11_sd03", "date": "2026-12-11", "category": "cardio", "name": "천국의계단", "thumb": "stairs", "thumbManual": false, "memo": "", "createdAt": 1796945400000, "sortOrder": 2, "durationMin": "15", "subMetric": "50층"},
-    {"id": "2026-12-12_sd01", "date": "2026-12-12", "category": "recovery", "name": "폼롤러", "thumb": "roller", "thumbManual": false, "memo": "", "createdAt": 1797028200000, "sortOrder": 0, "durationMin": "10"},
-    {"id": "2026-12-12_sd02", "date": "2026-12-12", "category": "recovery", "name": "스트레칭", "thumb": "stretch", "thumbManual": false, "memo": "", "createdAt": 1797029700000, "sortOrder": 1, "durationMin": "15"},
-    {"id": "2026-12-14_sd01", "date": "2026-12-14", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797201000000, "sortOrder": 0, "sets": [{"weight": "45", "reps": "8"}, {"weight": "45", "reps": "8"}, {"weight": "45", "reps": "8"}]},
-    {"id": "2026-12-14_sd02", "date": "2026-12-14", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797202500000, "sortOrder": 1, "sets": [{"weight": "50", "reps": "8"}, {"weight": "50", "reps": "8"}, {"weight": "50", "reps": "8"}]},
-    {"id": "2026-12-14_sd03", "date": "2026-12-14", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797204600000, "sortOrder": 2, "sets": [{"weight": "90", "reps": "10"}, {"weight": "90", "reps": "10"}, {"weight": "90", "reps": "10"}]},
-    {"id": "2026-12-14_sd04", "date": "2026-12-14", "category": "cardio", "name": "런닝머신", "thumb": "treadmill", "thumbManual": false, "memo": "", "createdAt": 1797206100000, "sortOrder": 3, "durationMin": "22", "subMetric": "3.1km"},
-    {"id": "2026-12-16_sd01", "date": "2026-12-16", "category": "weight", "name": "덤벨 숄더프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1797373800000, "sortOrder": 0, "sets": [{"weight": "10", "reps": "10"}, {"weight": "10", "reps": "10"}, {"weight": "10", "reps": "8"}]},
-    {"id": "2026-12-16_sd02", "date": "2026-12-16", "category": "weight", "name": "덤벨 인클라인 체스트프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1797375300000, "sortOrder": 1, "sets": [{"weight": "14", "reps": "10"}, {"weight": "14", "reps": "10"}, {"weight": "14", "reps": "10"}]},
-    {"id": "2026-12-16_sd03", "date": "2026-12-16", "category": "weight", "name": "랫풀다운", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1797377400000, "sortOrder": 2, "sets": [{"weight": "35", "reps": "10"}, {"weight": "35", "reps": "10"}, {"weight": "35", "reps": "10"}]},
-    {"id": "2026-12-18_sd01", "date": "2026-12-18", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797546600000, "sortOrder": 0, "sets": [{"weight": "45", "reps": "8"}, {"weight": "45", "reps": "8"}, {"weight": "45", "reps": "8"}]},
-    {"id": "2026-12-18_sd02", "date": "2026-12-18", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797548100000, "sortOrder": 1, "sets": [{"weight": "50", "reps": "8"}, {"weight": "50", "reps": "8"}, {"weight": "50", "reps": "8"}]},
-    {"id": "2026-12-18_sd03", "date": "2026-12-18", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797550200000, "sortOrder": 2, "sets": [{"weight": "90", "reps": "10"}, {"weight": "90", "reps": "10"}, {"weight": "90", "reps": "10"}]},
-    {"id": "2026-12-18_sd04", "date": "2026-12-18", "category": "cardio", "name": "싸이클", "thumb": "cycle", "thumbManual": false, "memo": "", "createdAt": 1797551700000, "sortOrder": 3, "durationMin": "20", "subMetric": "7.0km"},
-    {"id": "2026-12-20_sd01", "date": "2026-12-20", "category": "recovery", "name": "스트레칭", "thumb": "stretch", "thumbManual": false, "memo": "", "createdAt": 1797719400000, "sortOrder": 0, "durationMin": "10"},
-    {"id": "2026-12-21_sd01", "date": "2026-12-21", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797805800000, "sortOrder": 0, "sets": [{"weight": "47.5", "reps": "8"}, {"weight": "47.5", "reps": "8"}, {"weight": "47.5", "reps": "8"}]},
-    {"id": "2026-12-21_sd02", "date": "2026-12-21", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797807300000, "sortOrder": 1, "sets": [{"weight": "52.5", "reps": "8"}, {"weight": "52.5", "reps": "8"}, {"weight": "52.5", "reps": "8"}]},
-    {"id": "2026-12-21_sd03", "date": "2026-12-21", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1797809400000, "sortOrder": 2, "sets": [{"weight": "95", "reps": "10"}, {"weight": "95", "reps": "10"}, {"weight": "95", "reps": "10"}]},
-    {"id": "2026-12-21_sd04", "date": "2026-12-21", "category": "cardio", "name": "런닝머신", "thumb": "treadmill", "thumbManual": false, "memo": "", "createdAt": 1797810900000, "sortOrder": 3, "durationMin": "22", "subMetric": "3.2km"},
-    {"id": "2026-12-23_sd01", "date": "2026-12-23", "category": "weight", "name": "덤벨 숄더프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1797978600000, "sortOrder": 0, "sets": [{"weight": "10", "reps": "10"}, {"weight": "10", "reps": "10"}, {"weight": "10", "reps": "10"}]},
-    {"id": "2026-12-23_sd02", "date": "2026-12-23", "category": "weight", "name": "덤벨 인클라인 체스트프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1797980100000, "sortOrder": 1, "sets": [{"weight": "14", "reps": "10"}, {"weight": "14", "reps": "10"}, {"weight": "14", "reps": "10"}]},
-    {"id": "2026-12-23_sd03", "date": "2026-12-23", "category": "weight", "name": "랫풀다운", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1797982200000, "sortOrder": 2, "sets": [{"weight": "37.5", "reps": "10"}, {"weight": "37.5", "reps": "10"}, {"weight": "37.5", "reps": "10"}]},
-    {"id": "2026-12-26_sd01", "date": "2026-12-26", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1798237800000, "sortOrder": 0, "sets": [{"weight": "47.5", "reps": "8"}, {"weight": "47.5", "reps": "8"}, {"weight": "47.5", "reps": "8"}]},
-    {"id": "2026-12-26_sd02", "date": "2026-12-26", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1798239300000, "sortOrder": 1, "sets": [{"weight": "52.5", "reps": "8"}, {"weight": "52.5", "reps": "8"}, {"weight": "52.5", "reps": "8"}]},
-    {"id": "2026-12-26_sd03", "date": "2026-12-26", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1798241400000, "sortOrder": 2, "sets": [{"weight": "95", "reps": "10"}, {"weight": "95", "reps": "10"}, {"weight": "95", "reps": "10"}]},
-    {"id": "2026-12-26_sd04", "date": "2026-12-26", "category": "cardio", "name": "천국의계단", "thumb": "stairs", "thumbManual": false, "memo": "", "createdAt": 1798242900000, "sortOrder": 3, "durationMin": "18", "subMetric": "60층"},
-    {"id": "2026-12-27_sd01", "date": "2026-12-27", "category": "recovery", "name": "폼롤러", "thumb": "roller", "thumbManual": false, "memo": "", "createdAt": 1798324200000, "sortOrder": 0, "durationMin": "10"},
-    {"id": "2026-12-28_sd01", "date": "2026-12-28", "category": "weight", "name": "바벨 스쿼트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1798410600000, "sortOrder": 0, "sets": [{"weight": "50", "reps": "8"}, {"weight": "50", "reps": "8"}, {"weight": "50", "reps": "8"}]},
-    {"id": "2026-12-28_sd02", "date": "2026-12-28", "category": "weight", "name": "루마니안 데드리프트", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1798412100000, "sortOrder": 1, "sets": [{"weight": "55", "reps": "8"}, {"weight": "55", "reps": "8"}, {"weight": "55", "reps": "8"}]},
-    {"id": "2026-12-28_sd03", "date": "2026-12-28", "category": "weight", "name": "레그프레스", "thumb": "lower", "thumbManual": false, "memo": "", "createdAt": 1798414200000, "sortOrder": 2, "sets": [{"weight": "100", "reps": "10"}, {"weight": "100", "reps": "10"}, {"weight": "100", "reps": "10"}]},
-    {"id": "2026-12-28_sd04", "date": "2026-12-28", "category": "cardio", "name": "런닝머신", "thumb": "treadmill", "thumbManual": false, "memo": "", "createdAt": 1798415700000, "sortOrder": 3, "durationMin": "25", "subMetric": "3.5km"},
-    {"id": "2026-12-29_sd01", "date": "2026-12-29", "category": "weight", "name": "덤벨 숄더프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1798497000000, "sortOrder": 0, "sets": [{"weight": "12", "reps": "8"}, {"weight": "12", "reps": "8"}, {"weight": "12", "reps": "8"}]},
-    {"id": "2026-12-29_sd02", "date": "2026-12-29", "category": "weight", "name": "덤벨 인클라인 체스트프레스", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1798498500000, "sortOrder": 1, "sets": [{"weight": "16", "reps": "8"}, {"weight": "16", "reps": "8"}, {"weight": "16", "reps": "8"}]},
-    {"id": "2026-12-29_sd03", "date": "2026-12-29", "category": "weight", "name": "랫풀다운", "thumb": "upper", "thumbManual": false, "memo": "", "createdAt": 1798500600000, "sortOrder": 2, "sets": [{"weight": "40", "reps": "10"}, {"weight": "40", "reps": "10"}, {"weight": "40", "reps": "10"}]}
-  ];
-  const SAMPLE_BODY = [
-    {"date": "2026-12-01", "weight": 63.4, "muscle": 27.5, "fatPct": 21.8, "memo": "", "updatedAt": 1796076000000},
-    {"date": "2026-12-07", "weight": 63.0, "muscle": 27.6, "fatPct": 21.5, "memo": "", "updatedAt": 1796594400000},
-    {"date": "2026-12-14", "weight": 62.6, "muscle": 27.8, "fatPct": 21.1, "memo": "", "updatedAt": 1797199200000},
-    {"date": "2026-12-20", "weight": 62.3, "muscle": 27.9, "fatPct": 20.8, "memo": "", "updatedAt": 1797717600000},
-    {"date": "2026-12-26", "weight": 62.0, "muscle": 28.0, "fatPct": 20.5, "memo": "", "updatedAt": 1798236000000},
-    {"date": "2026-12-29", "weight": 61.8, "muscle": 28.1, "fatPct": 20.3, "memo": "", "updatedAt": 1798495200000}
-  ];
-  function seedDecemberSampleIfEmpty() {
-    try {
-      if (localStorage.getItem(SAMPLE_SEED_KEY) === "1") return;
-      let hasLog = false;
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith(PREFIX)) { hasLog = true; break; }
-      }
-      if (hasLog) { localStorage.setItem(SAMPLE_SEED_KEY, "1"); return; }
-      SAMPLE_LOGS.forEach(r => localStorage.setItem(PREFIX + r.id, JSON.stringify(r)));
-      localStorage.setItem(SAMPLE_SEED_KEY, "1");
-    } catch (_) {}
+  // ===== 예전에 자동으로 넣었던 가상 샘플 지우기 =====
+  // 내용이 그대로인 샘플만 지운다 (직접 고친 기록은 남긴다). 순서 바꾸기는 고친 것으로 치지 않는다.
+  const OLD_SAMPLE_HASHES = new Set([
+    "1a09xhd", "bx80u0", "9x2rsp", "odc348", "16s144g", "u0804t", "1plvy5k", "1wtzhku",
+    "1x3es5j", "1065nwh", "138lf5h", "h8ci2i", "7ufa1u", "1x2zc8c", "f8jsxq", "lkasdx",
+    "1nw9kky", "a3sio4", "tkzzrq", "y1w8cm", "a9t0wh", "29g4qy", "nnalhc", "1a4ig1g",
+    "1w25f6c", "9fg7n7", "ssrxbu", "16asui9", "1og0cfb", "1usm2w", "12atdms", "1utiaaa",
+    "ybeaby", "1chez2y", "11dlysm", "p6h0rv", "1g8foup", "uqqjqx", "14r6ray", "i5t8i1",
+    "283m53", "tmpns4", "100qo8z", "o7cc7z", "f4jupr", "1jou9xl", "1htebto", "ti3mqy",
+    "1q7xtz", "120yu12", "6smm64", "3jnfo5", "1q85qin", "8zew5i", "rn0yj9", "1plpjs8",
+    "lv8yyv", "10we56s", "16kt1qn", "1nknbb4", "5id2ks"
+  ]);
+  function removeOldSamples() {
+    const hash = str => {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619) >>> 0;
+      return h.toString(36);
+    };
+    Object.keys(localStorage)
+      .filter(k => k.startsWith(PREFIX) || k.startsWith(BODY_PREFIX))
+      .forEach(k => {
+        try {
+          const json = JSON.stringify(JSON.parse(localStorage.getItem(k)), (key, v) => key === "sortOrder" ? undefined : v);
+          if (OLD_SAMPLE_HASHES.has(hash(json))) localStorage.removeItem(k);
+        } catch (_) {}
+      });
+    localStorage.removeItem("gymlog_dec2026_seeded");
   }
-  seedDecemberSampleIfEmpty();
-  // 예전에 자동으로 넣었던 가상 인바디 샘플 중, 손대지 않은 것만 지운다
-  SAMPLE_BODY.forEach(r => {
-    if (localStorage.getItem(BODY_PREFIX + r.date) === JSON.stringify(r)) localStorage.removeItem(BODY_PREFIX + r.date);
-  });
+  removeOldSamples();
 
   restoreTimer();
   renderTimer();
