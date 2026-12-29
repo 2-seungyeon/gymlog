@@ -5463,6 +5463,7 @@
   const INBODY_GUIDE = "인바디 기록은 인바디 앱 > 상세 > 맨 아래 '데이터 내보내기'에서 원하는 기간의 CSV를 받은 뒤, GymLog 인바디 탭 > + 기록 추가 > CSV 파일 가져오기에서 넣어요.";
 
   function showImportPanel(on) {
+    document.getElementById("backupModalTitle").textContent = on ? "데이터(가져오기)" : "데이터";
     document.getElementById("backupExport").classList.toggle("hidden", on);
     document.getElementById("backupImport").classList.toggle("hidden", !on);
     if (!on) renderExportPanel();
