@@ -2566,9 +2566,13 @@
   .ib-more { margin: 10px 0; }
   .ib-more summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); padding: 8px 0; }
 
-  .backup-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 14px 0 6px; }
-  .backup-h { font-size: 15px; font-weight: 800; color: var(--text); margin: 0; }
-  .backup-last { font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+  .backup-tabs { margin: 12px 0 8px; }
+  .backup-tabs.hidden { display: none; }
+  #backupPick:not(.hidden) { display: flex; flex-direction: column; }
+  #backupPick .backup-primary { margin-top: auto; }
+  .backup-lead { font-size: 14px; line-height: 1.6; color: var(--text); margin: 16px 0 4px; }
+  .backup-foot { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-muted); margin-top: 12px; }
+  .backup-last { font-size: 13px; font-weight: 700; color: var(--text); margin: 8px 0 10px; }
   .backup-period-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 52px; border-top: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--text); }
   #backupCard .backup-period button { min-height: 44px; padding: 0 14px; }
   .backup-why { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 12px; }
@@ -2586,9 +2590,6 @@
 
   .backup-primary { width: 100%; margin-top: 16px; }
   .backup-primary:disabled { opacity: 0.4; cursor: default; }
-  .backup-restore { margin-top: 20px; padding-top: 16px; border-top: 8px solid var(--surface-sub); }
-  .backup-restore .body-toggle-all { width: 100%; margin-top: 8px; }
-  #backupCard .backup-restore .body-toggle-all { height: 44px; }
   .backup-error { font-size: 12.5px; font-weight: 700; color: var(--danger); margin-top: 8px; }
   .backup-conflict { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
   .backup-conflict legend { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; padding: 0; }
@@ -2904,9 +2905,11 @@
       </button>
     </div>
     <div id="backupCard">
+      <div class="ib-tabs backup-tabs" id="backupTabs" role="tablist">
+        <button type="button" role="tab" data-bk="out" aria-selected="true">내보내기</button>
+        <button type="button" role="tab" data-bk="in" aria-selected="false">가져오기</button>
+      </div>
       <div id="backupExport">
-        <p class="backup-desc">기록은 이 브라우저에만 저장돼요.</p>
-        <div class="backup-head"><h3 class="backup-h">내보내기</h3><span class="backup-last" id="backupLast"></span></div>
         <div id="exportChoices"></div>
         <div class="backup-period-row">
           <span>기간</span>
@@ -2921,14 +2924,13 @@
         </div>
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기</button>
-        <div class="backup-restore">
-          <h3 class="backup-h">가져오기</h3>
-          <p class="backup-desc">내보내기로 저장한 파일에서 <b>운동 기록</b>과 <b>인바디 기록</b>을 가져와요. 파일을 고른 뒤 항목을 선택할 수 있어요.</p>
-          <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
-        </div>
+        <p class="backup-foot">기록은 이 브라우저에만 저장돼요.<br><span id="backupLast"></span></p>
+      </div>
+      <div id="backupPick" class="hidden">
+        <p class="backup-lead">내보낸 파일에서 운동 기록과 인바디 기록을 가져와요.</p>
+        <button type="button" class="btn-save backup-primary" id="btnImport">가져오기</button>
       </div>
       <div id="backupImport" class="hidden">
-        <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
         <p class="backup-last" id="importRange"></p>
         <div id="importChoices"></div>
         <p class="backup-note" id="importNote"></p>
@@ -5462,10 +5464,21 @@
 
   const INBODY_GUIDE = "인바디 기록은 인바디 앱 > 상세 > 맨 아래 '데이터 내보내기'에서 원하는 기간의 CSV를 받은 뒤, GymLog 인바디 탭 > + 기록 추가 > CSV 파일 가져오기에서 넣어요.";
 
+  let backupTab = "out";           // out 내보내기 | in 가져오기
+  document.querySelectorAll("#backupTabs button").forEach(b => b.addEventListener("click", () => {
+    // 탭을 바꿔도 창 높이와 주 버튼 위치가 움직이지 않게 내보내기 높이에 맞춘다
+    const h = document.getElementById("backupExport").offsetHeight;
+    if (h) document.getElementById("backupPick").style.minHeight = `${h}px`;
+    backupTab = b.dataset.bk; showImportPanel(false);
+  }));
+
   function showImportPanel(on) {
     document.getElementById("backupModalTitle").textContent = on ? "데이터(가져오기)" : "데이터";
-    document.getElementById("backupExport").classList.toggle("hidden", on);
+    document.getElementById("backupTabs").classList.toggle("hidden", on);
+    document.getElementById("backupExport").classList.toggle("hidden", on || backupTab !== "out");
+    document.getElementById("backupPick").classList.toggle("hidden", on || backupTab !== "in");
     document.getElementById("backupImport").classList.toggle("hidden", !on);
+    document.querySelectorAll("#backupTabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.bk === backupTab)));
     if (!on) renderExportPanel();
   }
 
@@ -5488,12 +5501,13 @@
     renderChoices(document.getElementById("importChoices"), countKinds(importEntries), importPicked, renderImportPanel);
     const { fresh, same, diff } = compareImport();
     document.getElementById("importNote").textContent =
-      `새 기록 ${fresh.length}건, 내용이 다른 기록 ${diff.length}건, 이미 똑같은 기록 ${same.length}건`;
+      [["새 기록", fresh], ["내용이 다른 기록", diff], ["이미 똑같은 기록", same]]
+        .filter(([, list]) => list.length).map(([label, list]) => `${label} ${list.length}건`).join(", ");
     document.getElementById("importConflict").classList.toggle("hidden", !diff.length);
     const disabled = !fresh.length && !(diff.length && replaceChosen());
     document.getElementById("btnImportRun").disabled = disabled;
     document.getElementById("importWhy").textContent = !disabled ? ""
-      : diff.length ? "새 기록이 없어요. '파일 내용으로 덮어쓰기'를 고르면 가져올 수 있어요."
+      : diff.length ? "덮어쓰기를 고르면 가져올 수 있어요."
       : same.length ? "이미 모두 있는 기록이에요." : "가져올 항목을 골라 주세요.";
   }
 
@@ -5625,6 +5639,7 @@
     themeModalBackdrop.classList.remove("open");
   }
   function openBackupModal() {
+    backupTab = "out";
     setExportPeriod("all");
     showImportPanel(false);
     backupModalBackdrop.classList.add("open");
