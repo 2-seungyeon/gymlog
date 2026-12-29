@@ -3073,7 +3073,7 @@
 
 <!-- ADD / EDIT MODAL -->
 <div class="modal-backdrop" id="modalBackdrop">
-  <div class="sheet" role="dialog" aria-modal="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-head">
       <h2 class="sheet-title" id="sheetTitle">운동 기록하기</h2>
       <button type="button" class="btn-close" id="btnCloseModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">
@@ -3373,6 +3373,8 @@
     return "custom";
   }
 
+  const dotDecimal = v => String(v ?? "").replace(/^(\s*\d*),(\d*\s*)$/, "$1.$2");
+
   function loadAllLogs() {
     const list = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -3380,7 +3382,10 @@
       if (!k || !k.startsWith(PREFIX)) continue;
       try {
         const obj = JSON.parse(localStorage.getItem(k));
-        if (obj && obj.id && obj.date) list.push(obj);
+        if (obj && obj.id && obj.date) {
+          if (Array.isArray(obj.sets)) obj.sets.forEach(s => { if (s.weight != null) s.weight = dotDecimal(s.weight); });
+          list.push(obj);
+        }
       } catch (_) {}
     }
     list.sort((a, b) => {
@@ -3390,6 +3395,9 @@
     });
     return list;
   }
+
+  // '최근 기록'은 입력·수정·순서 바꾸기와 상관없이 날짜가 가장 최신인 것. 같은 날이면 나중에 적은 것
+  const loadLogsByDate = () => loadAllLogs().sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
 
   let todayYMD = toYMD(new Date());
   let selectedDate = todayYMD;
@@ -3484,6 +3492,8 @@
   const inpMemo = document.getElementById("inpMemo");
   const prevHint = document.getElementById("prevHint");
   let catManuallyPicked = false;
+  let setsTouched = false;      // 세트·시간을 직접 건드렸는지
+  let timeTouched = false;
 
   const ytForm = document.getElementById("ytForm");
   const ytInput = document.getElementById("ytInput");
@@ -5081,7 +5091,7 @@
   function findLastRecordByName(name) {
     const target = (name || "").replace(/\s+/g, "").toLowerCase();
     if (target.length < 2) return null;
-    const all = loadAllLogs();
+    const all = loadLogsByDate();
     const matches = all.filter(x => (x.name || "").replace(/\s+/g, "").toLowerCase() === target);
     if (!matches.length) return null;
     return matches[matches.length - 1];
@@ -5101,13 +5111,15 @@
     if (prev.category === "weight" && Array.isArray(prev.sets) && prev.sets.length) {
       const s0 = prev.sets[0];
       const wStr = s0.weight ? `${s0.weight}kg` : "맨몸";
-      prevHint.textContent = `최근 기록 (${dStr}) · ${wStr} × ${s0.reps || "-"}회 · ${prev.sets.length}세트 불러왔어요`;
+      prevHint.textContent = `최근 기록 (${dStr}) · ${wStr} × ${s0.reps || "-"}회 · ${prev.sets.length}세트${setsTouched ? "" : " 불러왔어요"}`;
       prevHint.classList.remove("hidden");
+      if (setsTouched) return;
       modalSets = prev.sets.map(s => ({ weight: s.weight ?? "", reps: s.reps ?? "" }));
       renderSets();
     } else if (prev.durationMin) {
-      prevHint.textContent = `최근 기록 (${dStr}) · ${prev.durationMin}분${prev.subMetric ? " · " + prev.subMetric : ""} 불러왔어요`;
+      prevHint.textContent = `최근 기록 (${dStr}) · ${prev.durationMin}분${prev.subMetric ? " · " + prev.subMetric : ""}${timeTouched ? "" : " 불러왔어요"}`;
       prevHint.classList.remove("hidden");
+      if (timeTouched) return;
       if (modalCategory === "cardio") {
         inpCardioMin.value = prev.durationMin;
         inpCardioSub.value = prev.subMetric || "";
@@ -5227,7 +5239,7 @@
     // Prioritise user's own logged exercises first
     const recentNames = [];
     const seen = new Set();
-    const allLogs = loadAllLogs().slice().reverse();
+    const allLogs = loadLogsByDate().reverse();
     allLogs.forEach(item => {
       const nm = (item.name || "").trim();
       const k = nm.replace(/\s+/g, "").toLowerCase();
@@ -5418,6 +5430,8 @@
     }, 80);
   });
 
+  [inpCardioMin, inpCardioSub, inpRecMin].forEach(el => el.addEventListener("input", () => { timeTouched = true; }));
+
   inpName.addEventListener("input", () => {
     if (!catManuallyPicked) {
       const inferredCat = inferCategory(inpName.value);
@@ -5473,13 +5487,21 @@
         <button type="button" class="btn-rm-set" aria-label="세트 삭제" style="display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12l14 0" /></svg></button>
       `;
       row.querySelector('[data-field="weight"]').addEventListener("input", e => {
-        modalSets[idx].weight = e.target.value;
+        const el = e.target, at = el.selectionStart;
+        if (el.value.includes(",")) {
+          el.value = el.value.replace(",", ".");
+          el.setSelectionRange(at, at);
+        }
+        setsTouched = true;
+        modalSets[idx].weight = el.value;
       });
       row.querySelector('[data-field="reps"]').addEventListener("input", e => {
+        setsTouched = true;
         modalSets[idx].reps = e.target.value;
       });
       row.querySelector(".btn-rm-set").addEventListener("click", () => {
         if (modalSets.length > 1) {
+          setsTouched = true;
           modalSets.splice(idx, 1);
           renderSets();
         }
@@ -5490,6 +5512,7 @@
 
   document.getElementById("btnAddSet").addEventListener("click", () => {
     const last = modalSets[modalSets.length - 1] || { weight: "", reps: "" };
+    setsTouched = true;
     modalSets.push({ weight: last.weight, reps: last.reps });
     renderSets();
   });
@@ -5500,6 +5523,8 @@
     sheetTitle.textContent = "운동 기록하기";
     thumbManuallyPicked = false;
     catManuallyPicked = !!preset;
+    setsTouched = false;
+    timeTouched = false;
     prevHint.classList.add("hidden");
     inpName.value = preset ? preset.name : "";
     inpCardioMin.value = "";
@@ -6361,11 +6386,18 @@
   const BELL_ON_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /></svg>`;
   const BELL_OFF_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9.346 5.353c.21 -.129 .428 -.246 .654 -.353a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3m-1 3h-13a4 4 0 0 0 2 -3v-3a6.996 6.996 0 0 1 1.273 -3.707" /><path d="M9 17v1a3 3 0 0 0 6 0v-1" /><path d="M3 3l18 18" /></svg>`;
 
-  btnTimerSound.addEventListener("click", () => {
-    timerSoundOn = !timerSoundOn;
+  const SOUND_KEY = "pref:timerSound";
+  function syncSoundButton() {
     btnTimerSound.innerHTML = timerSoundOn ? BELL_ON_SVG : BELL_OFF_SVG;
     btnTimerSound.classList.toggle("active", timerSoundOn);
     btnTimerSound.setAttribute("aria-pressed", String(timerSoundOn));
+  }
+  try { timerSoundOn = localStorage.getItem(SOUND_KEY) !== "off"; } catch (_) {}
+  syncSoundButton();
+  btnTimerSound.addEventListener("click", () => {
+    timerSoundOn = !timerSoundOn;
+    try { localStorage.setItem(SOUND_KEY, timerSoundOn ? "on" : "off"); } catch (_) {}
+    syncSoundButton();
   });
 
   function toggleCustomDrawer() {
