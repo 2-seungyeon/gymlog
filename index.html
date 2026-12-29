@@ -2599,9 +2599,7 @@
   .ib-metrics { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); margin: -6px 0 14px; }
   .ib-metrics button { min-height: 44px; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 0 4px; background: none; color: var(--text-muted); font: 700 14px var(--font); cursor: pointer; }
   .ib-metrics button[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); }
-  .ib-range { display: flex; gap: 2px; margin-top: 8px; }
-  .ib-range button { flex: 1 1 auto; white-space: nowrap; padding: 0 4px; min-height: 44px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: 700 13px var(--font); cursor: pointer; }
-  .ib-range button[aria-pressed="true"] { background: var(--surface-chip); color: var(--text); }
+  .ib-range { justify-content: center; margin: 10px 0 0; }
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
   .ib-dates + .card { margin-top: 8px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
@@ -3932,10 +3930,10 @@
     const none = `<div class="body-empty">이 기간에 측정한 기록이 없어요.<br/>마지막 측정은 ${ibDate(newest)}이에요.</div>
       <button type="button" class="ib-btn ib-all" id="ibShowAll">전체 기록 보기</button>`;
 
-    const range = `${ibPicker("ib-range", "range", "보는 기간", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"]], ibRange)}
-      <div class="ib-dates">
+    const range = `<div class="ib-dates">
         ${[["ibFrom", "시작일", ibFrom], ["ibTo", "종료일", ibTo]].map(([id, name, v]) =>
-          `<label>${name}<span class="ib-date"><span aria-hidden="true">${v ? ibDate({ date: v }) : "–"}</span><input type="date" id="${id}" value="${v}"></span></label>`).join("")}</div>`;
+          `<label>${name}<span class="ib-date"><span aria-hidden="true">${v ? ibDate({ date: v }) : "–"}</span><input type="date" id="${id}" value="${v}"></span></label>`).join("")}</div>
+      ${ibPicker("ib-pills ib-range", "range", "보는 기간", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"]], ibRange)}`;
 
     bodyContent.innerHTML = `
       ${shown.length ? `<div class="card">
