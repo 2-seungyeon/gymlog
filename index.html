@@ -2527,9 +2527,10 @@
   /* 아이폰 날짜칸은 기본 모양을 꺼야 칸 너비를 따름 */
   .ib-dates input[type="date"] { -webkit-appearance: none; appearance: none; line-height: 44px; }
   .ib-dates input::-webkit-date-and-time-value { margin: 0; text-align: center; }
-  .ib-dates select { -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; padding: 0 20px 0 6px; letter-spacing: -0.4px; }
+  .ib-dates select { -webkit-appearance: none; appearance: none; text-align: center; text-align-last: center; padding: 0 24px 0 6px; letter-spacing: -0.4px; }
   .ib-dates label:has(select) { position: relative; }
-  .ib-dates label:has(select)::after { content: ""; position: absolute; right: 12px; bottom: 20px; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); pointer-events: none; }
+  .ib-dates label:has(select)::after { content: ""; position: absolute; right: 16px; bottom: 20px; width: 6px; height: 6px; border: solid var(--text-muted); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); pointer-events: none; }
+  @media (max-width: 359px) { .ib-dates select { padding: 0 18px 0 0; letter-spacing: -0.6px; } .ib-dates label:has(select)::after { right: 10px; } }
   .ib-actions { display: flex; gap: 8px; }
   .ib-btn { flex: 1; min-height: 46px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 700 14px var(--font); cursor: pointer; }
   .ib-btn.danger { background: var(--danger-weak); color: var(--danger); }
