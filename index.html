@@ -2565,6 +2565,16 @@
   .backup-note { font-size: 12.5px; color: var(--text-sub); margin-top: 8px; }
   #backupCard .body-toggle-all:disabled { opacity: 0.4; cursor: default; }
 
+  .backup-primary { width: 100%; margin-top: 16px; }
+  .backup-primary:disabled { opacity: 0.4; cursor: default; }
+  .backup-restore { display: flex; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  #backupCard .backup-restore .body-toggle-all { height: 44px; }
+  .backup-error { font-size: 12.5px; font-weight: 700; color: var(--danger); margin-top: 8px; }
+  .backup-conflict { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+  .backup-conflict legend { font-size: 12.5px; font-weight: 700; color: var(--text); margin-bottom: 4px; padding: 0; }
+  @media (max-width: 359px) { #backupCard .ib-dates { grid-template-columns: 1fr; } }
+
+  #backupCard #btnImportRun { background: var(--blue); border-color: var(--blue); color: #fff; }
 </style>
 </head>
 <body>
@@ -2886,15 +2896,21 @@
           <label>시작일<input type="date" id="exportFrom"></label>
           <label>종료일<input type="date" id="exportTo"></label>
         </div>
-        <div class="body-list-actions">
-          <button type="button" class="body-toggle-all" id="btnExport">내보내기</button>
-          <button type="button" class="body-toggle-all" id="btnImport">파일 가져오기</button>
+        <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
+        <button type="button" class="btn-save backup-primary" id="btnExport">내보내기</button>
+        <div class="backup-restore">
+          <button type="button" class="body-toggle-all" id="btnImport">백업 파일에서 복원</button>
         </div>
       </div>
       <div id="backupImport" class="hidden">
         <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
         <div id="importChoices"></div>
         <p class="backup-note" id="importNote"></p>
+        <fieldset class="backup-conflict hidden" id="importConflict">
+          <legend>내용이 다른 기록은</legend>
+          <label class="backup-choice"><input type="radio" name="conflict" value="keep" checked><span>지금 기록 그대로 두기</span></label>
+          <label class="backup-choice"><input type="radio" name="conflict" value="replace"><span>파일 내용으로 덮어쓰기</span></label>
+        </fieldset>
         <div class="body-list-actions">
           <button type="button" class="body-toggle-all" id="btnImportCancel">취소</button>
           <button type="button" class="body-toggle-all" id="btnImportRun">가져오기</button>
@@ -5292,6 +5308,22 @@
     const from = document.getElementById("exportFrom").value, to = document.getElementById("exportTo").value;
     return (!from || v.date >= from) && (!to || v.date <= to);
   }
+  function isPeriodReversed() {
+    const from = document.getElementById("exportFrom").value, to = document.getElementById("exportTo").value;
+    return exportPeriod === "custom" && !!from && !!to && from > to;
+  }
+  // 3: 기간을 처음 고를 때 첫 기록 날짜 ~ 오늘을 채워 둔다
+  function setExportPeriod(period) {
+    exportPeriod = period;
+    document.querySelectorAll("[data-period]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.period === period)));
+    document.getElementById("exportDates").classList.toggle("hidden", period !== "custom");
+    if (period === "custom") {
+      const today = toYMD(new Date());
+      const dates = storedEntries().map(([, v]) => v.date).filter(Boolean).sort();
+      document.getElementById("exportFrom").value = dates[0] || today;
+      document.getElementById("exportTo").value = dates.length && dates[dates.length - 1] > today ? dates[dates.length - 1] : today;
+    }
+  }
   const countKinds = entries => entries.reduce((n, [k]) => {
     n[kindOf(k)] += 1;
     return n;
@@ -5301,7 +5333,7 @@
     box.innerHTML = BACKUP_KINDS.map(([kind, label]) => `
       <label class="backup-choice${counts[kind] ? "" : " off"}">
         <input type="checkbox" value="${kind}"${counts[kind] && picked.has(kind) ? " checked" : ""}${counts[kind] ? "" : " disabled"}>
-        <span>${label}</span><b class="num">${counts[kind]}개</b>
+        <span>${label}</span><b class="num">${counts[kind]}건</b>
       </label>`).join("");
     box.querySelectorAll("input").forEach(c => c.onchange = () => {
       c.checked ? picked.add(c.value) : picked.delete(c.value);
@@ -5313,7 +5345,9 @@
   function renderExportPanel() {
     const counts = countKinds(storedEntries().filter(inPeriod));
     renderChoices(document.getElementById("exportChoices"), counts, exportPicked, renderExportPanel);
-    document.getElementById("btnExport").disabled = !selectedExport().length;
+    const reversed = isPeriodReversed();
+    document.getElementById("exportError").classList.toggle("hidden", !reversed);
+    document.getElementById("btnExport").disabled = reversed || !selectedExport().length;
     const last = readLastBackup();
     document.getElementById("backupLast").textContent = last
       ? `마지막 백업 ${fmtBackupDate(last.date)}${last.full ? "" : " (일부 항목만)"}`
@@ -5331,7 +5365,7 @@
   syncBackupMenu();
 
   function countText(counts) {
-    return BACKUP_KINDS.filter(([k]) => counts[k]).map(([k, label]) => `${label} ${counts[k]}개`).join(", ");
+    return BACKUP_KINDS.filter(([k]) => counts[k]).map(([k, label]) => `${label} ${counts[k]}건`).join(", ");
   }
 
   async function exportData() {
@@ -5380,10 +5414,28 @@
     if (!on) renderExportPanel();
   }
 
+  // 키 순서와 상관없이 내용이 같은지 본다
+  const canon = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
+  function compareImport() {
+    const result = { fresh: [], same: [], diff: [] };
+    importEntries.filter(([k]) => importPicked.has(kindOf(k))).forEach(entry => {
+      const raw = localStorage.getItem(entry[0]);
+      let now = null;
+      try { now = raw === null ? null : canon(JSON.parse(raw)); } catch (_) {}
+      result[raw === null ? "fresh" : now === canon(entry[1]) ? "same" : "diff"].push(entry);
+    });
+    return result;
+  }
+  const replaceChosen = () => document.querySelector('input[name="conflict"]:checked').value === "replace";
+
   function renderImportPanel() {
     renderChoices(document.getElementById("importChoices"), countKinds(importEntries), importPicked, renderImportPanel);
-    document.getElementById("importNote").textContent = "같은 기록은 파일 내용으로 바뀌고, 나머지 기록은 그대로 남아요.";
-    document.getElementById("btnImportRun").disabled = !importEntries.some(([k]) => importPicked.has(kindOf(k)));
+    const { fresh, same, diff } = compareImport();
+    document.getElementById("importNote").textContent =
+      `새 기록 ${fresh.length}건, 내용이 다른 기록 ${diff.length}건, 이미 똑같은 기록 ${same.length}건`;
+    document.getElementById("importConflict").classList.toggle("hidden", !diff.length);
+    document.getElementById("btnImportRun").disabled = !fresh.length && !(diff.length && replaceChosen());
   }
 
   function readImportFile(buffer) {
@@ -5396,6 +5448,7 @@
     if (entries.length) {
       importEntries = entries;
       importPicked = new Set(["log", "body"]);
+      document.querySelector('input[name="conflict"][value="keep"]').checked = true;
       renderImportPanel();
       showImportPanel(true);
       return;
@@ -5414,9 +5467,13 @@
   }
 
   function runImport() {
-    const entries = importEntries.filter(([k]) => importPicked.has(kindOf(k)));
+    const { fresh, diff } = compareImport();
+    const replaced = replaceChosen() ? diff : [];
+    const entries = fresh.concat(replaced);
     if (!entries.length) return;
-    let title = "가져왔어요", desc = countText(countKinds(entries));
+    let title = "가져왔어요";
+    let desc = [fresh.length && `새로 추가 ${fresh.length}건`, replaced.length && `덮어쓰기 ${replaced.length}건`,
+      diff.length - replaced.length && `그대로 둔 기록 ${diff.length - replaced.length}건`].filter(Boolean).join(", ");
     try {
       entries.forEach(([k, v]) => localStorage.setItem(k, JSON.stringify(v)));
     } catch (_) {
@@ -5434,11 +5491,10 @@
   document.getElementById("btnImportRun").addEventListener("click", runImport);
   document.getElementById("btnImportCancel").addEventListener("click", () => showImportPanel(false));
   document.querySelectorAll("[data-period]").forEach(b => b.addEventListener("click", () => {
-    exportPeriod = b.dataset.period;
-    document.querySelectorAll("[data-period]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    document.getElementById("exportDates").classList.toggle("hidden", exportPeriod !== "custom");
+    setExportPeriod(b.dataset.period);
     renderExportPanel();
   }));
+  document.querySelectorAll('input[name="conflict"]').forEach(r => r.addEventListener("change", renderImportPanel));
   ["exportFrom", "exportTo"].forEach(id => document.getElementById(id).addEventListener("change", renderExportPanel));
   importFile.addEventListener("change", () => {
     const f = importFile.files[0];
@@ -5507,6 +5563,7 @@
     themeModalBackdrop.classList.remove("open");
   }
   function openBackupModal() {
+    setExportPeriod("all");
     showImportPanel(false);
     backupModalBackdrop.classList.add("open");
   }
