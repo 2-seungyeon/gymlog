@@ -2681,10 +2681,8 @@
   .ib-more summary { cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--accent); padding: 8px 0; }
 
   #backupExport { margin-top: 12px; }
-  .backup-file { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-sub); border-top: 1px solid var(--border); margin-top: 8px; padding-top: 12px; }
+  .backup-file { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-sub); margin-top: 16px; }
   .backup-file span { font-weight: 700; color: var(--text); }
-  #backupLast { display: block; }
-  .backup-foot { font-size: 12.5px; line-height: 1.6; text-align: center; color: var(--text-muted); margin-top: 12px; }
   .backup-choice { display: flex; align-items: center; gap: 10px; min-height: 46px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text); cursor: pointer; }
   .backup-choice input { width: 20px; height: 20px; accent-color: var(--accent); }
   .backup-choice span { flex: 1; font-weight: 600; }
@@ -2692,7 +2690,7 @@
   .backup-choice.off { opacity: 0.5; cursor: default; }
   .backup-dates { border-top: 1px solid var(--border); padding-top: 12px; }
 
-  .backup-primary { width: 100%; margin-top: 16px; }
+  .backup-primary { width: 100%; margin-top: 8px; }
   .backup-primary:disabled { opacity: 0.4; cursor: default; }
   .backup-error { font-size: 12.5px; font-weight: 700; color: var(--danger); margin-top: 8px; }
 </style>
@@ -3017,9 +3015,8 @@
           <button type="button" data-period="all" aria-pressed="true">전체</button>
         </div>
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
-        <p class="backup-file">JSON 파일로 저장돼요<br><span class="num" id="exportFileName"></span></p>
+        <p class="backup-file"><span class="num" id="exportFileName"></span> 파일로 저장돼요</p>
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기 (.json)</button>
-        <p class="backup-foot">기록은 이 브라우저에만 저장돼요.<span id="backupLast"></span></p>
       </div>
     </div>
   </div>
@@ -5753,10 +5750,6 @@
     whyEl.style.color = reversed ? "" : "var(--text-sub)";
     document.getElementById("btnExport").disabled = reversed || !selectedExport().length;
     document.getElementById("exportFileName").textContent = exportFileName();
-    const last = readLastBackup();
-    document.getElementById("backupLast").textContent = last
-      ? `마지막으로 내보낸 날 ${fmtBackupDate(last.date)}${last.full ? "" : " (일부 항목만)"}`
-      : "";
   }
 
   function readLastBackup() {
@@ -5776,12 +5769,10 @@
   async function exportData() {
     const entries = selectedExport();
     if (!entries.length) return;
-    const all = storedEntries();
-    const full = entries.length === all.length;
     const name = exportFileName();
     const blob = new Blob([JSON.stringify({ app: "gymlog", version: 1, data: Object.fromEntries(entries) }, null, 2)], { type: "application/json" });
     const done = how => {
-      localStorage.setItem(LAST_BACKUP_KEY, JSON.stringify({ date: toYMD(new Date()), full }));
+      localStorage.setItem(LAST_BACKUP_KEY, JSON.stringify({ date: toYMD(new Date()) }));
       syncBackupMenu();
       renderExportPanel();
       openDialog({ title: "내보냈어요", desc: `${countText(countKinds(entries))}\n${how}` });
