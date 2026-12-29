@@ -2903,7 +2903,7 @@
       </button>
       <button type="button" class="settings-menu-row" id="btnOpenBackupModal">
         <span class="settings-menu-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0" /><path d="M4 6v6a8 3 0 0 0 16 0v-6" /><path d="M4 12v6a8 3 0 0 0 16 0v-6" /></svg></span>
-        <span class="settings-menu-label">데이터 내보내기</span>
+        <span class="settings-menu-label">데이터 백업</span>
         <span class="settings-menu-value" id="backupMenuValue"></span>
         <span class="settings-menu-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 6l6 6l-6 6" /></svg></span>
       </button>
@@ -2996,7 +2996,7 @@
 <div class="timer-modal-backdrop" id="backupModalBackdrop">
   <div class="timer-modal-card" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
     <div class="sheet-head">
-      <h2 class="sheet-title" id="backupModalTitle">데이터 내보내기</h2>
+      <h2 class="sheet-title" id="backupModalTitle">데이터 백업</h2>
       <button type="button" class="btn-close" id="btnCloseBackupModal" aria-label="닫기" style="display:inline-flex;align-items:center;justify-content:center;">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></svg>
       </button>
@@ -3008,7 +3008,7 @@
           <label>시작일<span class="ib-date"><span aria-hidden="true" id="exportFromText"></span><input type="date" id="exportFrom"></span></label>
           <label>종료일<span class="ib-date"><span aria-hidden="true" id="exportToText"></span><input type="date" id="exportTo"></span></label>
         </div>
-        <div class="ib-pills ib-range" role="group" aria-label="내보낼 기간">
+        <div class="ib-pills ib-range" role="group" aria-label="백업할 기간">
           <button type="button" data-period="1m" aria-pressed="false">1개월</button>
           <button type="button" data-period="3m" aria-pressed="false">3개월</button>
           <button type="button" data-period="1y" aria-pressed="false">1년</button>
@@ -3016,7 +3016,7 @@
         </div>
         <p class="backup-error hidden" id="exportError" role="alert">시작일이 종료일보다 늦어요.</p>
         <p class="backup-file"><span class="num" id="exportFileName"></span> 파일로 저장돼요</p>
-        <button type="button" class="btn-save backup-primary" id="btnExport">내보내기 (.json)</button>
+        <button type="button" class="btn-save backup-primary" id="btnExport">백업하기 (.json)</button>
       </div>
     </div>
   </div>
@@ -5672,14 +5672,14 @@
   });
 
   // YouTube search
-  // ===== 데이터 내보내기 (항목과 기간을 골라서) =====
+  // ===== 데이터 백업 (항목과 기간을 골라서) =====
   const LAST_BACKUP_KEY = "pref:lastBackup";
   const BACKUP_KINDS = [["log", "운동 기록"], ["body", "인바디 기록"]];
   const kindOf = k => k.startsWith(PREFIX) ? "log" : "body";
   const exportPicked = new Set(["log", "body"]);
   let exportPeriod = "all";   // 1m | 3m | 1y | all | custom(날짜 직접 입력)
 
-  // 내보낼 수 있는 전체 기록
+  // 백업할 수 있는 전체 기록
   function storedEntries() {
     const list = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -5742,8 +5742,8 @@
     const reversed = isPeriodReversed();
     const why = reversed ? "시작일이 종료일보다 늦어요."
       : selectedExport().length ? ""
-      : !storedEntries().length ? "아직 내보낼 기록이 없어요."
-      : counts.log || counts.body ? "내보낼 항목을 골라 주세요." : "이 기간에는 기록이 없어요.";
+      : !storedEntries().length ? "아직 백업할 기록이 없어요."
+      : counts.log || counts.body ? "백업할 항목을 골라 주세요." : "이 기간에는 기록이 없어요.";
     const whyEl = document.getElementById("exportError");
     whyEl.textContent = why;
     whyEl.classList.toggle("hidden", !why);
@@ -5758,7 +5758,7 @@
   const fmtBackupDate = ymd => ymd.replace(/-/g, ".");
   function syncBackupMenu() {
     const last = readLastBackup();
-    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 내보냄" : "";
+    document.getElementById("backupMenuValue").textContent = last ? fmtBackupDate(last.date).slice(5) + " 백업" : "";
   }
   syncBackupMenu();
 
@@ -5775,7 +5775,7 @@
       localStorage.setItem(LAST_BACKUP_KEY, JSON.stringify({ date: toYMD(new Date()) }));
       syncBackupMenu();
       renderExportPanel();
-      openDialog({ title: "내보냈어요", desc: `${countText(countKinds(entries))}\n${how}` });
+      openDialog({ title: "백업했어요", desc: `${countText(countKinds(entries))}\n${how}` });
     };
     // 휴대폰에서는 공유 창(파일에 저장 등)을, 그 밖에서는 내려받기를 쓴다
     const file = new File([blob], name, { type: blob.type });
@@ -5856,7 +5856,7 @@
   if (initialSavedTheme) document.documentElement.setAttribute("data-theme", initialSavedTheme);
   syncThemeButtons();
 
-  // ===== 설정 메뉴 → 가운데 팝업 모달: 화면 테마 / 데이터 내보내기 =====
+  // ===== 설정 메뉴 → 가운데 팝업 모달: 화면 테마 / 데이터 백업 =====
   function openThemeModal() {
     syncThemeButtons();
     themeModalBackdrop.classList.add("open");
