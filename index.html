@@ -34,7 +34,6 @@
     --accent-weak: #E5F0FF;
     --danger: #D9363E;
     --danger-weak: #FCEDEE;
-    --chart-lo: #6A55E0;
     --chart-bg: var(--surface);
     --chart-grid: #ECEEF1;
     --chart-link: #DADDE3;
@@ -70,7 +69,6 @@
       --border: #2A2D34;
       --accent: #4D94FF;
       --accent-weak: rgba(77, 148, 255, 0.16);
-      --chart-lo: #A393FF;
       --chart-bg: #23262E;
       --chart-grid: #2C3038;
       --chart-link: #4A505C;
@@ -102,7 +100,6 @@
     --border: #2A2D34;
     --accent: #4D94FF;
     --accent-weak: rgba(77, 148, 255, 0.16);
-    --chart-lo: #A393FF;
     --chart-bg: #23262E;
     --chart-grid: #2C3038;
     --chart-link: #4A505C;
@@ -2565,13 +2562,17 @@
   #backupCard .backup-desc { margin-top: 2px; }
   #backupCard .body-list-actions { margin-top: 16px; }
   /* 인바디: 상세 · 변화 · 비교 */
-  .ib-tabs { display: flex; gap: 2px; background: var(--border); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
-  .ib-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font: 700 13.5px var(--font); cursor: pointer; }
+  .ib-tabs { display: flex; gap: 2px; background: var(--surface-chip); border-radius: 12px; padding: 3px; margin-bottom: 12px; }
+  .ib-tabs button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: transparent; color: var(--text-sub); font: 700 13.5px var(--font); cursor: pointer; }
   .ib-tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); }
+  /* 어두운 화면에서는 고른 탭을 바탕보다 밝게 */
+  :root[data-theme="dark"] .ib-tabs button[aria-selected="true"] { background: #454A55; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ib-tabs button[aria-selected="true"] { background: #454A55; } }
   #bodyContent { font-variant-numeric: tabular-nums; }
   #bodyContent .card { padding: 16px; margin-bottom: 10px; }
   .ib-nav { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: var(--surface); border-radius: var(--radius-card); padding: 4px 6px; margin-bottom: 10px; }
-  .ib-nav > button { width: 44px; height: 44px; border: 0; background: transparent; color: var(--text-sub); font-size: 24px; cursor: pointer; }
+  .ib-nav > button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: transparent; color: var(--text-sub); cursor: pointer; }
+  .ib-pick svg { vertical-align: -3px; margin-left: 2px; color: var(--text-muted); }
   .ib-nav > button:disabled { opacity: 0.25; cursor: default; }
   .ib-pick { position: relative; flex: 1; text-align: center; font-weight: 700; font-size: 15px; color: var(--text); padding: 10px 0; }
   .ib-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
@@ -2590,6 +2591,7 @@
   .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 20px 0 6px; }
   .ib-line { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-sub); }
   .ib-line b { color: var(--text); }
+  .ib-line b small { margin-left: 2px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
   .ib-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .ib-pills button { min-height: 34px; border: 0; border-radius: 99px; padding: 0 10px; background: var(--surface-chip); color: var(--text-sub); font: 600 13px var(--font); cursor: pointer; }
   .ib-pills button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
@@ -2601,6 +2603,7 @@
   .ib-range button { flex: 1 1 auto; white-space: nowrap; padding: 0 4px; min-height: 44px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-muted); font: 700 13px var(--font); cursor: pointer; }
   .ib-range button[aria-pressed="true"] { background: var(--surface-chip); color: var(--text); }
   .ib-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+  .ib-dates + .card { margin-top: 8px; }
   .ib-dates label { min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
   .ib-dates input { display: block; width: 100%; min-width: 0; height: 44px; margin-top: 4px; border: 0; border-radius: var(--radius-sm); background: var(--surface-chip); color: var(--text); font: 600 16px var(--font); padding: 0 10px; }
   /* 아이폰 날짜칸은 기본 모양을 꺼야 칸 너비를 따름 */
@@ -2616,13 +2619,12 @@
   .ib-btn.danger { background: var(--danger-weak); color: var(--danger); }
   .ib-btn:disabled { opacity: 0.4; cursor: default; }
   .ib-readout { min-height: 62px; }
+  .ib-readout .ib-k { display: block; }
   .ib-readout .ib-v { display: inline-block; font-size: 30px; margin-right: 8px; }
   .ib-readout .ib-d { display: inline-block; }
   .ib-plot { background: var(--chart-bg); border-radius: var(--radius-sm); margin: 8px -6px 0; padding: 0 6px; }
   .ib-chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; }
   .ib-chart text { font: 600 11px var(--font); fill: var(--text-muted); }
-  .ib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; margin-top: 8px; }
-  .ib-tools [hidden] { display: none; }
   .ib-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 44px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 13.5px var(--font); text-align: left; cursor: pointer; padding: 0; }
   .ib-row.head { position: sticky; top: env(safe-area-inset-top); z-index: 3; height: 34px; min-height: 0; border-top: 0; border-bottom: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 700; color: var(--text-sub); cursor: default; }
   .ib-row.head small { margin-left: 2px; font-weight: 500; color: var(--text-muted); }
@@ -2633,7 +2635,8 @@
   .ib-row b { white-space: nowrap; }
   .ib-row b small { margin-left: 5px; font-size: 11.5px; font-weight: 500; color: var(--text-muted); }
   .ib-row[aria-pressed="true"] { background: var(--accent-weak); }
-  .ib-row i { font-style: normal; color: var(--text-muted); }
+  .ib-row i { display: grid; justify-content: end; color: var(--text-muted); }
+  .ib-row[aria-pressed="true"] i { color: var(--accent); }
   .ib-listhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .ib-link { border: 0; background: none; color: var(--accent); font: 700 13px var(--font); min-height: 44px; padding: 0 8px; cursor: pointer; }
   .ib-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--text); }
@@ -3787,10 +3790,10 @@
     return !dir ? "" : d * dir > 0 ? "good" : "bad";
   }
   const ibDate = r => r.date.slice(2).replace(/-/g, ".");
-  // 지난 측정과의 차이: ▲▼와 단위를 붙인다
+  // 지난 측정과의 차이: 상세·비교와 같은 부호에 단위를 붙인다
   function ibChange(k, a, b) {
     const d = +(Number(b) - Number(a)).toFixed(2), u = IB_FIELD[k][2];
-    return d ? `${d > 0 ? "▲" : "▼"} ${Math.abs(d)}${u === "%" ? "%p" : u}` : "변화 없음";
+    return d ? `${ibDiff(0, d)}${u === "%" ? "%p" : u}` : "변화 없음";
   }
   const ibTime = r => r.time ? `${r.time.slice(0, 2)}:${r.time.slice(2, 4)}` : "";
   const ibLabel = r => `${ibDate(r)} (${DOW[parseYMD(r.date).getDay()]}) ${ibTime(r)}`.trim();
@@ -3810,6 +3813,10 @@
   function readBodyRecord(id) {
     try { return JSON.parse(localStorage.getItem(BODY_PREFIX + id)); } catch (_) { return null; }
   }
+
+  const ibIcon = (d, size = 20) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const IB_PREV = "M15 6l-6 6l6 6", IB_NEXT = "M9 6l6 6l-6 6", IB_DOWN_ARROW = "M6 9l6 6l6 -6";
+  const IB_OFF = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", IB_ON = IB_OFF + "M9 12l2 2l4 -4";
 
   const ibPicker = (cls, name, label, items, on) => `<div class="${cls}" role="group" aria-label="${label}">${items.map(([k, text]) =>
     `<button type="button" data-${name}="${k}" aria-pressed="${k === on}">${text}</button>`).join("")}</div>`;
@@ -3839,7 +3846,7 @@
         <div class="ib-d ${has(r, k) && prev ? ibTone(k, prev[k], r[k]) : ""}">${has(r, k) && prev ? ibDiff(prev[k], r[k]) : ""}${has(r, k) && prev && prev !== earlier[0] ? `<span class="ib-since-each">${ibDate(prev)} 대비</span>` : ""}</div></div>`;
     }).join("");
 
-    const line = ([k, label, unit]) => `<div class="ib-line"><span>${label}</span><b>${ibNum(k, r[k])}${unit ? " " + unit : ""}</b></div>`;
+    const line = ([k, label, unit]) => `<div class="ib-line"><span>${label}</span><b>${ibNum(k, r[k])}${unit ? `<small>${unit}</small>` : ""}</b></div>`;
     // 부위별: 인바디 결과지처럼 왼쪽은 왼편에 놓고, 근육과 지방을 한 칸에 보여 준다
     const parts = [["la", "왼팔", "LA"], ["tr", "몸통", "TR"], ["ra", "오른팔", "RA"], ["ll", "왼다리", "LL"], ["rl", "오른다리", "RL"]];
     const hasSeg = parts.some(([, , p]) => has(r, "m" + p) || has(r, "f" + p));
@@ -3854,12 +3861,12 @@
 
     bodyContent.innerHTML = `
       <div class="ib-nav">
-        <button type="button" data-step="-1" aria-label="이전 기록"${i === 0 ? " disabled" : ""}>‹</button>
-        <div class="ib-pick">${ibLabel(r)} ▾
+        <button type="button" data-step="-1" aria-label="이전 기록"${i === 0 ? " disabled" : ""}>${ibIcon(IB_PREV)}</button>
+        <div class="ib-pick">${ibLabel(r)} ${ibIcon(IB_DOWN_ARROW, 16)}
           <select id="ibJump" aria-label="기록 고르기">${records.slice().reverse().map(x =>
             `<option value="${bodyId(x)}"${x === r ? " selected" : ""}>${ibLabel(x)}${has(x, "weight") ? `  ${ibNum("weight", x.weight)}kg` : ""}</option>`).join("")}</select>
         </div>
-        <button type="button" data-step="1" aria-label="다음 기록"${i === records.length - 1 ? " disabled" : ""}>›</button>
+        <button type="button" data-step="1" aria-label="다음 기록"${i === records.length - 1 ? " disabled" : ""}>${ibIcon(IB_NEXT)}</button>
       </div>
       <div class="card ib-three">${three}${earlier.length ? `<div class="ib-since">지난 측정(${ibDate(earlier[0])})과 비교</div>` : ""}</div>
       ${r.memo ? `<div class="card ib-k">${escapeHtml(r.memo)}</div>` : ""}
@@ -3915,7 +3922,7 @@
       return `${head}<button type="button" class="ib-row" data-id="${id}"${ibPicked ? ` aria-pressed="${picked}"` : ""}>
         <b>${r.date.slice(5).replace("-", ".")}<small>${ibTime(r)}</small></b>
         ${IB_MAIN.map(k => `<span>${has(r, k) ? ibNum(k, r[k]) : "–"}</span>`).join("")}
-        <i>${ibPicked ? (picked ? "✓" : "○") : "›"}</i></button>`;
+        <i>${ibIcon(ibPicked ? (picked ? IB_ON : IB_OFF) : IB_NEXT, 16)}</i></button>`;
     }).join("");
 
     const allPicked = !!ibPicked && shown.every(r => ibPicked.has(bodyId(r)));
@@ -3931,10 +3938,7 @@
     bodyContent.innerHTML = `
       ${shown.length ? `<div class="card">
         ${ibPicker("ib-metrics", "metric", "보는 항목", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
-        ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div class="ib-plot" id="ibChartBox"></div>
-          <div class="ib-tools">
-            <button type="button" class="ib-link" id="ibZoomReset" hidden>전체 보기</button>
-          </div>`
+        ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div class="ib-plot" id="ibChartBox"></div>`
           : `<div class="body-empty">이 기간에는 ${label} 기록이 없어요.</div>`}
         ${range}
       </div>
@@ -3948,7 +3952,7 @@
 
     if (pts.length) drawIbChart(pts, ibMetric, label, unit);
     const redraw = () => { const y = window.scrollY; renderBodySection(); window.scrollTo(0, y); };
-    bodyContent.querySelectorAll("[data-range]").forEach(b => b.onclick = () => { ibRange = b.dataset.range; ibPicked = null; redraw(); });
+    bodyContent.querySelectorAll("[data-range]").forEach(b => b.onclick = () => { ibRange = b.dataset.range; ibPicked = null; ibZoom = null; redraw(); });
     bodyContent.querySelectorAll("[data-metric]").forEach(b => b.onclick = () => { ibMetric = b.dataset.metric; redraw(); });
     const from = document.getElementById("ibFrom"), to = document.getElementById("ibTo");
     if (from) from.onchange = () => { ibFrom = from.value; ibPicked = null; redraw(); };
@@ -3975,7 +3979,6 @@
   function drawIbChart(pts, key, label, unit) {
     const box = document.getElementById("ibChartBox");
     const readout = document.getElementById("ibReadout");
-    const reset = document.getElementById("ibZoomReset");
     const n = pts.length, vals = pts.map(r => Number(r[key]));
     const full = Math.max(n - 1, 1), minSpan = Math.min(full, 5), H = 180, L = 6, R = 34, T = 12, B = 24;
     const zoomKey = [key, n, bodyId(pts[0]), bodyId(pts[n - 1])].join("|");
@@ -4006,7 +4009,9 @@
       const from = Math.max(0, Math.ceil(Z.a - 0.01)), to = Math.min(n - 1, Math.floor(Z.b + 0.01));
       const seen = vals.slice(from, to + 1);
       let lo = Math.min(...seen), hi = Math.max(...seen);
-      const rough = ((hi - lo) || 1) / 3, pow = Math.pow(10, Math.floor(Math.log10(rough)));
+      // 축 폭은 최소 2 (kg·%·점): 0.2 차이가 화면 가득 급등처럼 보이지 않게
+      if (hi - lo < 2) { const mid = (hi + lo) / 2; lo = mid - 1; hi = mid + 1; }
+      const rough = (hi - lo) / 3, pow = Math.pow(10, Math.floor(Math.log10(rough)));
       const step = [1, 2, 5, 10].map(m => m * pow).find(m => m >= rough);
       const min = Math.floor((lo - step * 0.2) / step) * step, max = Math.ceil((hi + step * 0.2) / step) * step;
       y = v => T + (max - v) / (max - min) * (H - T - B);
@@ -4019,10 +4024,10 @@
       let marks;
       if (dots) {
         marks = `<path d="${d}" fill="none" stroke="var(--chart-link)" stroke-width="2"/>` +
-          vals.map((v, i) => i < from - 1 || i > to + 1 ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="var(--chart-lo)" stroke="var(--chart-bg)" stroke-width="1.5"/>`).join("");
+          vals.map((v, i) => i < from - 1 || i > to + 1 ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="var(--accent)" stroke="var(--chart-bg)" stroke-width="1.5"/>`).join("");
       } else {
         const area = `${d}L${x(n - 1)},${H - B}L${x(0)},${H - B}Z`;
-        marks = `<path d="${area}" fill="var(--chart-lo)" opacity="0.14"/><path d="${d}" fill="none" stroke="var(--chart-lo)" stroke-width="1.8"/>`;
+        marks = `<path d="${area}" fill="var(--accent)" opacity="0.14"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="1.8"/>`;
       }
 
       // 날짜: 양 끝과 해가 바뀌는 곳
@@ -4040,9 +4045,8 @@
       svg.innerHTML = `<defs><clipPath id="ibPlotClip"><rect x="0" y="0" width="${W - R + 2}" height="${H - B + 2}"/></clipPath></defs>
         ${ticks.map(v => `<line x1="0" x2="${W - R + 2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--chart-grid)"/><text x="${W}" y="${y(v) + 4}" text-anchor="end">${+v.toFixed(2)}</text>`).join("")}
         <g clip-path="url(#ibPlotClip)">${marks}${sel ? `<line x1="${x(at)}" x2="${x(at)}" y1="0" y2="${H - B}" stroke="var(--text-muted)" stroke-dasharray="4 4"/>
-          <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="var(--chart-lo)" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
+          <circle cx="${x(at)}" cy="${y(vals[at])}" r="6" fill="var(--accent)" stroke="var(--chart-bg)" stroke-width="2"/>` : ""}</g>
         ${marksX.map(([i, t, a]) => `<text x="${x(i)}" y="${H - 7}" text-anchor="${a}">${t}</text>`).join("")}`;
-      reset.hidden = Z.b - Z.a >= full - 0.01;
       readout.innerHTML = `<span class="ib-k">${ibLabel(pts[at])}</span><span class="ib-v">${ibNum(key, vals[at])}<small>${unit || "점"}</small></span>${at ? `<span class="ib-d ${ibTone(key, vals[at - 1], vals[at])}">${ibChange(key, vals[at - 1], vals[at])}</span>` : ""}`;
     };
 
@@ -4114,7 +4118,6 @@
       at = Math.max(0, Math.min(n - 1, at + d));
       if (at < Z.a) setWindow(at, Z.b - Z.a); else if (at > Z.b) setWindow(at - (Z.b - Z.a), Z.b - Z.a); else paint();
     });
-    reset.onclick = () => setWindow(0, full);
     ibRedrawChart = () => { if (svg.isConnected && Math.round(svg.getBoundingClientRect().width) !== W && svg.getBoundingClientRect().width) drawIbChart(pts, key, label, unit); };
     paint();
   }
