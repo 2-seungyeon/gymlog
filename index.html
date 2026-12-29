@@ -2577,7 +2577,17 @@
   .ib-pick { position: relative; flex: 1; text-align: center; font-weight: 700; font-size: 15px; color: var(--text); padding: 10px 0; }
   .ib-pick select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
   .ib-pick:focus-within { outline: 2px solid var(--accent); border-radius: 8px; }
-  .ib-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  /* 세 칸을 카드 양 끝에 맞춰 벌려 오른쪽이 비지 않게 함 */
+  .ib-three { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; column-gap: 8px; }
+  #bodyContent .ib-three { padding: 18px 16px; }
+  .ib-three .ib-k { font-weight: 500; }
+  /* 고정폭 숫자는 1 옆이 벌어져 보여서 큰 숫자에는 쓰지 않음 */
+  .ib-three .ib-v { margin-top: 4px; font-size: 30px; font-weight: 700; line-height: 1.2; white-space: nowrap; font-variant-numeric: proportional-nums; }
+  .ib-three .ib-v small { margin-left: 2px; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+  .ib-three .ib-d { margin-top: 4px; font-size: 13px; font-weight: 600; font-variant-numeric: proportional-nums; }
+  .ib-three .ib-d.same { color: var(--text-muted); font-weight: 500; }
+  .ib-three .ib-since { margin-top: 16px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  @media (max-width: 359px) { .ib-three .ib-v { font-size: 25px; } }
   .ib-k { font-size: 13px; font-weight: 600; color: var(--text-sub); }
   .ib-v { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
   .ib-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
@@ -3844,7 +3854,7 @@
       const prev = earlier.find(x => has(x, k));
       return `<div><div class="ib-k">${label}</div>
         <div class="ib-v">${has(r, k) ? `${ibNum(k, r[k])}<small>${unit}</small>` : "–"}</div>
-        <div class="ib-d ${has(r, k) && prev ? ibTone(k, prev[k], r[k]) : ""}">${has(r, k) && prev ? ibDiff(prev[k], r[k]) : ""}${has(r, k) && prev && prev !== earlier[0] ? `<span class="ib-since-each">${ibDate(prev)} 대비</span>` : ""}</div></div>`;
+        <div class="ib-d ${has(r, k) && prev ? ibTone(k, prev[k], r[k]) : ""}">${has(r, k) && prev ? ibChange(k, prev[k], r[k]) : ""}${has(r, k) && prev && prev !== earlier[0] ? `<span class="ib-since-each">${ibDate(prev)} 대비</span>` : ""}</div></div>`;
     }).join("");
 
     const line = ([k, label, unit]) => `<div class="ib-line"><span>${label}</span><b>${ibNum(k, r[k])}${unit ? `<small>${unit}</small>` : ""}</b></div>`;
