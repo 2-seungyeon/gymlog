@@ -2161,6 +2161,8 @@
     color: var(--text-muted);
   }
   .body-date-input {
+    /* iOS는 값이 빈 날짜·시각 칸의 높이를 줄여버린다 */
+    height: 44px;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -2174,6 +2176,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
+  .body-modal-grid > * { min-width: 0; }
   .body-modal-actions {
     display: flex;
     gap: 8px;
@@ -3931,7 +3934,7 @@
     refreshToday();
     bodyModalTitle.textContent = rec ? "기록 수정" : "직접 입력";
     inpBodyDate.value = rec ? rec.date : todayYMD;
-    inpBodyTime.value = rec ? ibTime(rec) : new Date().toTimeString().slice(0, 5);
+    inpBodyTime.value = rec ? ibTime(rec) : "";
     IB_FIELDS.forEach(([k]) => { ibInput(k).value = has(rec, k) ? rec[k] : ""; });
     inpBodyMemo.value = rec && rec.memo ? rec.memo : "";
     document.getElementById("ibMore").open = false;
@@ -3963,7 +3966,7 @@
       renderBodySection();
     };
     if (id !== editingBodyId && readBodyRecord(id)) {
-      openDialog({ title: "같은 시각의 기록이 있어요", desc: "지금 입력한 값으로 바꿀까요?", cancelText: "취소", confirmText: "바꾸기", onConfirm: write });
+      openDialog({ title: time ? "같은 시각의 기록이 있어요" : "같은 날짜의 기록이 있어요", desc: "지금 입력한 값으로 바꿀까요?", cancelText: "취소", confirmText: "바꾸기", onConfirm: write });
     } else write();
   }
 
