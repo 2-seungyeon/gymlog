@@ -2923,12 +2923,13 @@
         <button type="button" class="btn-save backup-primary" id="btnExport">내보내기</button>
         <div class="backup-restore">
           <h3 class="backup-h">가져오기</h3>
-          <p class="backup-desc">저장해 둔 백업 파일(.json)에서 기록을 가져와요.</p>
+          <p class="backup-desc">내보내기로 저장한 파일에서 <b>운동 기록</b>과 <b>인바디 기록</b>을 가져와요. 파일을 고른 뒤 항목을 선택할 수 있어요.</p>
           <button type="button" class="body-toggle-all" id="btnImport">가져오기</button>
         </div>
       </div>
       <div id="backupImport" class="hidden">
         <p class="backup-desc">파일에서 가져올 항목을 골라 주세요.</p>
+        <p class="backup-last" id="importRange"></p>
         <div id="importChoices"></div>
         <p class="backup-note" id="importNote"></p>
         <fieldset class="backup-conflict hidden" id="importConflict">
@@ -5507,6 +5508,9 @@
       importEntries = entries;
       importPicked = new Set(["log", "body"]);
       document.querySelector('input[name="conflict"][value="keep"]').checked = true;
+      const dates = entries.map(([, v]) => v.date).sort();
+      const from = fmtBackupDate(dates[0]), to = fmtBackupDate(dates[dates.length - 1]);
+      document.getElementById("importRange").textContent = `파일에 담긴 기록: ${from === to ? from : `${from} ~ ${to}`}`;
       renderImportPanel();
       showImportPanel(true);
       return;
