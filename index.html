@@ -3516,7 +3516,7 @@
     viewVideo.classList.toggle("hidden", tab !== "video");
     viewSettings.classList.toggle("hidden", tab !== "settings");
     fabWrap.classList.toggle("hidden", tab !== "log");
-    document.getElementById("btnToday").style.visibility = tab === "body" ? "hidden" : "";
+    document.getElementById("btnToday").style.visibility = tab === "log" ? "" : "hidden";
     if (tab === "stats") renderStats();
     if (tab === "body") renderBodySection();
     if (tab === "settings") syncThemeButtons();
