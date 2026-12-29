@@ -2161,6 +2161,8 @@
     color: var(--text-muted);
   }
   .body-date-input {
+    /* iOS는 값이 빈 날짜·시각 칸의 높이를 줄여버린다 */
+    height: 44px;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -2173,6 +2175,58 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+  }
+  .body-modal-grid > * { min-width: 0; }
+  /* 인바디 CSV 가져오기 안내 */
+  #csvGuideBackdrop .sheet { max-height: 92dvh; }
+  .csvg-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .csvg-track::-webkit-scrollbar { display: none; }
+  .csvg-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+  .csvg-slide h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .csvg-slide h3 i {
+    flex: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--blue-weak); color: var(--blue-ink);
+    font-style: normal; font-size: 12px; display: grid; place-items: center;
+  }
+  .csvg-slide p { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); word-break: keep-all; }
+  .csvg-shot {
+    position: relative;
+    aspect-ratio: 920 / 800;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+  }
+  .csvg-shot img { display: block; width: 100%; height: 100%; }
+  .csvg-spot {
+    position: absolute;
+    box-sizing: border-box;
+    border: 2.5px solid var(--blue);
+    border-radius: 14px;
+    box-shadow: 0 0 0 999px rgba(17, 22, 32, 0.34);
+    pointer-events: none;
+  }
+  .csvg-file { display: grid; place-content: center; justify-items: center; gap: 12px; }
+  .csvg-file svg { width: 72px; height: 72px; color: var(--blue); }
+  .csvg-file b { font-size: 14px; font-weight: 700; }
+  .csvg-file span { font-size: 12px; color: var(--text-muted); margin-top: -8px; }
+  .csvg-dots { display: flex; justify-content: center; margin-top: 8px; }
+  .csvg-dots button { border: none; background: none; padding: 8px 3px; cursor: pointer; }
+  .csvg-dots button::before {
+    content: ""; display: block; width: 6px; height: 6px; border-radius: 3px;
+    background: var(--border); transition: width .2s, background-color .2s;
+  }
+  .csvg-dots button[aria-current="true"]::before { width: 18px; background: var(--blue); }
+  .csvg-next { margin-top: 6px; }
+  .csvg-skip {
+    display: block; margin: 6px auto -8px; border: none; background: none; padding: 8px 12px;
+    font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer;
   }
   .body-modal-actions {
     display: flex;
@@ -3087,6 +3141,46 @@
   </div>
 </div>
 
+<!-- BODY / INBODY: CSV 가져오기 안내 -->
+<div class="modal-backdrop" id="csvGuideBackdrop" role="dialog" aria-modal="true" aria-labelledby="csvGuideTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="csvGuideTitle">CSV 파일 가져오기</h2>
+      <button type="button" class="btn-close" id="btnCloseCsvGuide" aria-label="닫기">✕</button>
+    </div>
+    <div class="csvg-track" id="csvGuideTrack">
+      <section class="csvg-slide" aria-label="1단계">
+        <h3><i>1</i>인바디 앱에서 ‘상세’ 열기</h3>
+        <p>헬스리포트 화면 위쪽의 ‘상세’ 탭을 눌러요.</p>
+        <div class="csvg-shot"><img src="guide/inbody-1.webp" width="840" height="730" alt="인바디 앱 위쪽의 상세 탭" /><span class="csvg-spot" style="left:24.78%;top:14.50%;width:26.74%;height:15.50%"></span></div>
+      </section>
+      <section class="csvg-slide" aria-label="2단계">
+        <h3><i>2</i>데이터 내보내기 누르기</h3>
+        <p>결과지 아래까지 내리면 버튼이 있어요.</p>
+        <div class="csvg-shot"><img src="guide/inbody-2.webp" width="840" height="730" alt="결과지 아래의 데이터 내보내기 버튼" /><span class="csvg-spot" style="left:2.39%;top:61.25%;width:95.22%;height:19.00%"></span></div>
+      </section>
+      <section class="csvg-slide" aria-label="3단계">
+        <h3><i>3</i>기간 고르기</h3>
+        <p>‘전체’를 누르면 모든 기록이 담겨요.</p>
+        <div class="csvg-shot"><img src="guide/inbody-3.webp" width="840" height="730" alt="기간과 전체 선택, 시작 날짜와 끝 날짜" /><span class="csvg-spot" style="left:1.96%;top:4.12%;width:96.09%;height:68.25%"></span></div>
+      </section>
+      <section class="csvg-slide" aria-label="4단계">
+        <h3><i>4</i>내보내기 누르기</h3>
+        <p>맨 아래 버튼을 누르면 다운로드 폴더에 저장돼요.</p>
+        <div class="csvg-shot"><img src="guide/inbody-4.webp" width="840" height="730" alt="화면 맨 아래의 내보내기 버튼" /><span class="csvg-spot" style="left:2.39%;top:69.38%;width:95.22%;height:19.12%"></span></div>
+      </section>
+      <section class="csvg-slide" aria-label="5단계">
+        <h3><i>5</i>저장한 파일 고르기</h3>
+        <p>아래 버튼을 누르고 다운로드 폴더에서 찾아요.</p>
+        <div class="csvg-shot csvg-file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2"/><path d="M12 11v6m-3-3 3 3 3-3"/></svg><b>InBody-날짜.csv</b><span>예: InBody-20261229.csv</span></div>
+      </section>
+    </div>
+    <div class="csvg-dots" id="csvGuideDots"><button type="button" aria-label="1단계 보기"></button><button type="button" aria-label="2단계 보기"></button><button type="button" aria-label="3단계 보기"></button><button type="button" aria-label="4단계 보기"></button><button type="button" aria-label="5단계 보기"></button></div>
+    <button type="button" class="btn-save csvg-next" id="btnCsvGuideNext">다음</button>
+    <button type="button" class="csvg-skip" id="btnCsvGuideSkip">바로 파일 선택</button>
+  </div>
+</div>
+
 <!-- BODY / INBODY CENTER MODAL -->
 <div class="modal-backdrop" id="bodyModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="bodyModalTitle">
   <div class="sheet">
@@ -3931,7 +4025,7 @@
     refreshToday();
     bodyModalTitle.textContent = rec ? "기록 수정" : "직접 입력";
     inpBodyDate.value = rec ? rec.date : todayYMD;
-    inpBodyTime.value = rec ? ibTime(rec) : new Date().toTimeString().slice(0, 5);
+    inpBodyTime.value = rec ? ibTime(rec) : "";
     IB_FIELDS.forEach(([k]) => { ibInput(k).value = has(rec, k) ? rec[k] : ""; });
     inpBodyMemo.value = rec && rec.memo ? rec.memo : "";
     document.getElementById("ibMore").open = false;
@@ -3963,7 +4057,7 @@
       renderBodySection();
     };
     if (id !== editingBodyId && readBodyRecord(id)) {
-      openDialog({ title: "같은 시각의 기록이 있어요", desc: "지금 입력한 값으로 바꿀까요?", cancelText: "취소", confirmText: "바꾸기", onConfirm: write });
+      openDialog({ title: time ? "같은 시각의 기록이 있어요" : "같은 날짜의 기록이 있어요", desc: "지금 입력한 값으로 바꿀까요?", cancelText: "취소", confirmText: "바꾸기", onConfirm: write });
     } else write();
   }
 
@@ -4030,7 +4124,40 @@
   document.getElementById("btnCloseIbAdd").addEventListener("click", closeIbAdd);
   ibAddBackdrop.addEventListener("click", e => { if (e.target === ibAddBackdrop) closeIbAdd(); });
   document.getElementById("btnIbManual").addEventListener("click", () => { closeIbAdd(); openBodyModal(null); });
-  document.getElementById("btnIbCsv").addEventListener("click", () => { closeIbAdd(); ibCsvFile.click(); });
+  // ----- CSV 가져오기 안내 -----
+  const csvGuide = document.getElementById("csvGuideBackdrop");
+  const csvTrack = document.getElementById("csvGuideTrack");
+  const csvDots = [...document.querySelectorAll("#csvGuideDots button")];
+  const csvNext = document.getElementById("btnCsvGuideNext");
+  const csvSkip = document.getElementById("btnCsvGuideSkip");
+  let csvStep = 0;
+  const showCsvStep = i => {
+    csvStep = i;
+    const last = i === csvDots.length - 1;
+    csvDots.forEach((d, n) => d.setAttribute("aria-current", String(n === i)));
+    [...csvTrack.children].forEach((s, n) => s.inert = n !== i);
+    csvNext.textContent = last ? "파일 선택하기" : "다음";
+    csvSkip.style.visibility = last ? "hidden" : "";
+  };
+  const goCsvStep = i => csvTrack.scrollTo({ left: i * csvTrack.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const closeCsvGuide = () => csvGuide.classList.remove("open");
+  const pickCsv = () => { closeCsvGuide(); ibCsvFile.click(); };
+  csvTrack.addEventListener("scroll", () => {
+    if (!csvTrack.clientWidth) return;
+    const i = Math.round(csvTrack.scrollLeft / csvTrack.clientWidth);
+    if (i !== csvStep) showCsvStep(i);
+  }, { passive: true });
+  csvDots.forEach((d, i) => d.addEventListener("click", () => goCsvStep(i)));
+  csvNext.addEventListener("click", () => csvStep === csvDots.length - 1 ? pickCsv() : goCsvStep(csvStep + 1));
+  csvSkip.addEventListener("click", pickCsv);
+  document.getElementById("btnCloseCsvGuide").addEventListener("click", closeCsvGuide);
+  csvGuide.addEventListener("click", e => { if (e.target === csvGuide) closeCsvGuide(); });
+  document.getElementById("btnIbCsv").addEventListener("click", () => {
+    closeIbAdd();
+    csvGuide.classList.add("open");
+    csvTrack.scrollLeft = 0;
+    showCsvStep(0);
+  });
   ibCsvFile.addEventListener("change", () => {
     const f = ibCsvFile.files[0];
     ibCsvFile.value = "";
