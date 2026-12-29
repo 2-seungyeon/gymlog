@@ -2514,8 +2514,8 @@
   .ib-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-left: 1px; }
   .ib-d { font-size: 13.5px; font-weight: 700; color: var(--text); min-height: 18px; }
   .ib-h { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
-  .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 14px 0 4px; }
-  .ib-line { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14.5px; color: var(--text-sub); }
+  .ib-sub { font-size: 13px; font-weight: 700; color: var(--text-sub); padding: 26px 0 6px; }
+  .ib-line { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border); font-size: 14.5px; color: var(--text-sub); }
   .ib-line b { color: var(--text); }
   .ib-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .ib-pills button { min-height: 34px; border: 0; border-radius: 99px; padding: 0 10px; background: var(--surface-chip); color: var(--text-sub); font: 600 13px var(--font); cursor: pointer; }
@@ -2536,18 +2536,24 @@
   .ib-chart { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; }
   .ib-chart text { font: 600 11px var(--font); fill: var(--text-muted); }
   .ib-chart text.val { font-weight: 700; fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
-  .ib-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 46px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 14.5px var(--font); text-align: left; cursor: pointer; padding: 4px; }
-  .ib-row.head { min-height: 0; border-top: 0; font-size: 12.5px; color: var(--text-muted); cursor: default; }
-  .ib-row b small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+  .ib-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr 18px; align-items: center; gap: 4px; width: 100%; min-height: 60px; border: 0; border-top: 1px solid var(--border); background: transparent; color: var(--text); font: 500 15px var(--font); text-align: left; cursor: pointer; padding: 4px; }
+  .ib-row.head { min-height: 0; border-top: 0; font-size: 12.5px; color: var(--text-muted); cursor: default; padding-top: 10px; }
+  .ib-year { font-size: 16px; font-weight: 800; color: var(--text); padding: 26px 4px 8px; border-bottom: 2px solid var(--text); }
+  .ib-year + .ib-row { border-top: 0; }
+  .ib-row.head + .ib-year { padding-top: 12px; }
+  .ib-bar { position: fixed; left: 0; right: 0; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 20; display: flex; max-width: 760px; margin: 0 auto; padding: 10px 16px 12px; background: var(--bg); }
+  .ib-bar .ib-btn.danger { border: 1px solid var(--danger); }
+  .ib-space { height: 68px; }
+  .ib-row b small { display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
   .ib-row[aria-pressed="true"] { background: var(--accent-weak); }
   .ib-row i { font-style: normal; color: var(--text-muted); }
   .ib-listhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .ib-link { border: 0; background: none; color: var(--accent); font: 700 13px var(--font); min-height: 36px; cursor: pointer; }
+  .ib-link { border: 0; background: none; color: var(--accent); font: 700 13px var(--font); min-height: 44px; padding: 0 8px; cursor: pointer; }
   .ib-table { width: 100%; border-collapse: collapse; font-size: 14.5px; color: var(--text); }
   .ib-table th { font-size: 12.5px; font-weight: 700; color: var(--text-muted); text-align: right; padding: 0 0 6px 6px; }
-  .ib-table td { border-top: 1px solid var(--border); padding: 9px 0 9px 6px; text-align: right; }
+  .ib-table td { border-top: 1px solid var(--border); padding: 12px 0 12px 6px; text-align: right; }
   .ib-table td:first-child, .ib-table th:first-child { text-align: left; padding-left: 0; color: var(--text-sub); }
-  .ib-table td.ib-sub { padding-top: 18px; border-top: 0; color: var(--text-sub); font-size: 12.5px; }
+  .ib-table td.ib-sub { padding-top: 28px; border-top: 0; color: var(--text-sub); font-size: 12.5px; }
   .ib-table td.old { color: var(--text-sub); }
   .ib-table td.chg { font-weight: 700; }
   .good { color: var(--blue-ink); }
@@ -3758,8 +3764,8 @@
   function inRange(records) {
     if (ibRange === "all") return records;
     if (ibRange === "custom") return records.filter(r => (!ibFrom || r.date >= ibFrom) && (!ibTo || r.date <= ibTo));
-    // 기간은 가장 최근 측정일을 기준으로 센다
-    const from = addDays(records[records.length - 1].date, -({ "1m": 31, "3m": 92, "1y": 366 }[ibRange]));
+    // 기간은 오늘부터 거슬러 센다
+    const from = addDays(toYMD(new Date()), -({ "1m": 31, "3m": 92, "1y": 366 }[ibRange]));
     return records.filter(r => r.date >= from);
   }
 
@@ -3772,7 +3778,7 @@
     let year = "";
     const listRows = rows.map(r => {
       const id = bodyId(r), y = r.date.slice(0, 4);
-      const head = y !== year ? `<div class="ib-row head"><span>${(year = y)}년</span><span>체중</span><span>골격근</span><span>체지방률</span><span></span></div>` : "";
+      const head = y !== year ? `<div class="ib-year">${(year = y)}년</div>` : "";
       const picked = ibPicked && ibPicked.has(id);
       return `${head}<button type="button" class="ib-row" data-id="${id}"${ibPicked ? ` aria-pressed="${picked}"` : ""}>
         <b>${r.date.slice(5).replace("-", ".")}<small>${ibTime(r)}</small></b>
@@ -3780,22 +3786,28 @@
         <i>${ibPicked ? (picked ? "✓" : "○") : "›"}</i></button>`;
     }).join("");
 
+    const allPicked = !!ibPicked && shown.every(r => ibPicked.has(bodyId(r)));
+    const newest = records[records.length - 1];
+    const none = `<div class="body-empty">이 기간에 측정한 기록이 없어요.<br/>마지막 측정은 ${ibDate(newest)}이에요.</div>
+      <button type="button" class="ib-btn ib-all" id="ibShowAll">전체 기록 보기</button>`;
+
     bodyContent.innerHTML = `
       ${ibPills("range", [["1m", "1개월"], ["3m", "3개월"], ["1y", "1년"], ["all", "전체"], ["custom", "직접 선택"]], ibRange)}
       ${ibRange === "custom" ? `<div class="ib-dates">
         <label>시작일<input type="date" id="ibFrom" value="${ibFrom}"></label>
         <label>종료일<input type="date" id="ibTo" value="${ibTo}"></label></div>` : ""}
-      <div class="card">
+      ${shown.length ? `<div class="card">
         ${ibPills("metric", ["weight", "muscle", "fatPct", "fatMass", "score"].map(k => [k, k === "score" ? "점수" : IB_FIELD[k][1]]), ibMetric)}
         ${pts.length ? `<div class="ib-readout" id="ibReadout" aria-live="polite"></div><div id="ibChartBox"></div>`
           : `<div class="body-empty">이 기간에는 ${label} 기록이 없어요.</div>`}
       </div>
       <div class="card">
-        <div class="ib-listhead"><span class="ib-h" style="margin:0">기록 ${shown.length}건</span>
-          ${shown.length ? `<button type="button" class="ib-link" id="ibSelect">${ibPicked ? "취소" : "선택 삭제"}</button>` : ""}</div>
-        ${listRows || `<div class="body-empty">이 기간에는 기록이 없어요.</div>`}
-      </div>
-      ${ibPicked ? `<div class="ib-actions"><button type="button" class="ib-btn danger" id="ibDeletePicked"${ibPicked.size ? "" : " disabled"}>${ibPicked.size}건 삭제</button></div>` : ""}`;
+        <div class="ib-listhead"><span class="ib-h" style="margin:0">${ibPicked ? `${ibPicked.size}건 선택` : `기록 ${shown.length}건`}</span>
+          <span>${ibPicked ? `<button type="button" class="ib-link" id="ibPickAll">${allPicked ? "전체 해제" : "전체 선택"}</button>` : ""}<button type="button" class="ib-link" id="ibSelect">${ibPicked ? "취소" : "선택 삭제"}</button></span></div>
+        <div class="ib-row head"><span>날짜</span><span>체중</span><span>골격근</span><span>체지방률</span><span></span></div>
+        ${listRows}
+      </div>` : `<div class="card">${none}</div>`}
+      ${ibPicked ? `<div class="ib-space"></div><div class="ib-bar"><button type="button" class="ib-btn danger" id="ibDeletePicked"${ibPicked.size ? "" : " disabled"}>${ibPicked.size}건 삭제</button></div>` : ""}`;
 
     if (pts.length) drawIbChart(pts, ibMetric, label, unit);
     const redraw = () => { const y = window.scrollY; renderBodySection(); window.scrollTo(0, y); };
@@ -3812,6 +3824,10 @@
       ibPicked.has(id) ? ibPicked.delete(id) : ibPicked.add(id);
       redraw();
     });
+    const pickAll = document.getElementById("ibPickAll");
+    if (pickAll) pickAll.onclick = () => { ibPicked = new Set(allPicked ? [] : shown.map(bodyId)); redraw(); };
+    const showAll = document.getElementById("ibShowAll");
+    if (showAll) showAll.onclick = () => { ibRange = "all"; redraw(); };
     const del = document.getElementById("ibDeletePicked");
     if (del) del.onclick = () => deleteBodyRecords([...ibPicked], `고른 기록 ${ibPicked.size}건을 삭제할까요?`, () => { ibPicked = null; });
   }
